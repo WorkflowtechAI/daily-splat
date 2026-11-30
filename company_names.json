@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-11-23",
+ "reviewed": "2026-11-30",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -7441,6 +7441,494 @@
    "vt": null,
    "confidence": "high",
    "notes": "Bellevue WA publisher and licensing arm of The Pokémon Company (Japan); its Greenhouse board is pokemoncareers, which splat.py labels with this name. Both spellings are listed because the name matcher turns the accent into a space. USAspending has no recipient named Pokemon Company International."
+  },
+  {
+   "id": "canonical",
+   "names": [
+    "Canonical"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Canonical Group Limited",
+    "Canonical USA Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "J7L5ZXNFYBL3",
+     "name": "CANONICAL GROUP LIMITED (5 New Street Square, London)",
+     "level": "P"
+    },
+    {
+     "uei": "LZJQB53EHEF7",
+     "name": "CANONICAL GROUP LIMITED",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Ubuntu publisher, cards are Canonical's remote engineering roles (via Jobicy). Parent is Canonical Group Limited (England); its US subsidiary is Canonical USA Inc., per canonical.com/legal/companies. Both CANONICAL GROUP LIMITED registrations are Canonical's: their awards are Ubuntu Pro and Ubuntu Landscape subscriptions (DoD, NASA, Commerce). USAspending has no Canonical USA Inc. record."
+  },
+  {
+   "id": "icf",
+   "names": [
+    "ICF"
+   ],
+   "kind": "public company",
+   "legal": [
+    "ICF International, Inc.",
+    "ICF Incorporated, L.L.C.",
+    "ICF Macro, Inc.",
+    "SemanticBits, LLC",
+    "Creative Systems and Consulting, LLC",
+    "Incentive Technology Group, LLC",
+    "ICF ESAC, LLC"
+   ],
+   "avoid": [
+    "ICF Inc"
+   ],
+   "avoid_notes": [
+    "ICF Inc (the bare name 'ICF' after the suffix drops; several USAspending registrations use it, e.g. a 1999 Watertown MA record F1J7E7HQCKL5 and no-UEI ICF, INC. records, that cannot be tied to this employer)"
+   ],
+   "ueis": [
+    {
+     "uei": "K76NME5D2UK8",
+     "name": "ICF INTERNATIONAL, INC. (Reston VA)",
+     "level": "P"
+    },
+    {
+     "uei": "S48EJAG5DJ11",
+     "name": "ICF INTERNATIONAL, INC.",
+     "level": "P"
+    },
+    {
+     "uei": "DQ7YZMCK5D23",
+     "name": "ICF MACRO INC (Reston VA)",
+     "level": "P"
+    },
+    {
+     "uei": "CCQBGD21CZR9",
+     "name": "CREATIVE SYSTEMS AND CONSULTING L.L.C. (Arlington VA)",
+     "level": "P"
+    },
+    {
+     "uei": "NMGXLL6YNB47",
+     "name": "INCENTIVE TECHNOLOGY GROUP LLC",
+     "level": "P"
+    },
+    {
+     "uei": "C4KLXJ2N4G91",
+     "name": "SEMANTICBITS LLC (Reston VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Reston VA consulting and federal IT contractor (NASDAQ: ICFI); cards link to its own Workday board. ICF International, Inc. has two parent registrations. Units it bought and still owns: Incentive Technology Group (2020), ESAC (2021, now ICF ESAC, LLC under the parent), Creative Systems and Consulting (2022) and SemanticBits (2022); Creative, ICF Macro and one ITG record file as their own parents, so they are listed. Applied Energy Group (bought from Ameresco in 2025) has no USAspending record that could be tied to it. ICF Incorporated, L.L.C. reduces to the bare name 'ICF', which other registrations share, so it is blocked for name matching; ICF International, Inc. still matches, and contracts match by UEI."
+  },
+  {
+   "id": "dragos",
+   "names": [
+    "Dragos"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Dragos, Inc.",
+    "Network Perception, Inc.",
+    "Phosphorus Cybersecurity Inc.",
+    "NetRise, Inc.",
+    "runZero, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "YG1TWWQ6NV66",
+     "name": "DRAGOS INC (1745 Dorsey Rd, Hanover MD)",
+     "level": "P"
+    },
+    {
+     "uei": "UVU3JGMU34N1",
+     "name": "NETRISE INC (1806 Ferdinand St, Austin TX)",
+     "level": "P"
+    },
+    {
+     "uei": "WZVJG5LKDJN6",
+     "name": "PHOSPHORUS CYBERSECURITY INC. (Nashville TN)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Hanover MD industrial (OT) cybersecurity company; cards link to its own Greenhouse board. Accenture took a majority stake in 2026; Accenture's UEIs are not listed, since its contracts are not Dragos's. Units it bought and owns: Network Perception (October 2024; its USAspending record JYRJGBUKAMH8 holds only NSF grants and is not listed), Phosphorus (June 2026) and NetRise and runZero (closed September 2026). runZero has no USAspending record. A 'Dragos Public Sector LLC' federal subsidiary was reported by the second pass but not confirmed here and is left out."
+  },
+  {
+   "id": "shi-international-corp",
+   "names": [
+    "SHI International Corp."
+   ],
+   "kind": "private company",
+   "legal": [
+    "SHI International Corp.",
+    "SHI Government Solutions, Inc.",
+    "Software House International, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "CEFCD41CLDJ8",
+     "name": "SHI INTERNATIONAL CORP (290 Davidson Ave, Somerset NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "GY5HSKJ5TX85",
+     "name": "SHI INTERNATIONAL CORP.",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Somerset NJ IT reseller and services firm, formerly Software House International; cards link to its own Workday board. SHI Government Solutions, Inc. (Austin TX, Z6K1RLFXLWK9) files under the Somerset parent, so it is already counted. Stratascale (consulting subsidiary since 2020) and its purchases Vector0 (2023) and Moot (2024) have no contract-holding USAspending record."
+  },
+  {
+   "id": "osc-technical-solutions",
+   "names": [
+    "OSC Technical Solutions"
+   ],
+   "kind": "private company",
+   "legal": [
+    "OSC Technical Solutions, LLC",
+    "North Wind Solutions, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "QRZNA223RAR3",
+     "name": "OSC TECHNICAL SOLUTIONS, LLC (3240 Richardson Rd, Richland WA)",
+     "level": "P"
+    },
+    {
+     "uei": "HGMTFRPMANP1",
+     "name": "OSC TECHNICAL SOLUTIONS, LLC (1425 Higham St, Idaho Falls ID)",
+     "level": "P"
+    },
+    {
+     "uei": "PUNCXXLP4JS9",
+     "name": "OSC TECHNICAL SOLUTIONS, LLC (2800 Solway Rd, Knoxville TN)",
+     "level": "P"
+    },
+    {
+     "uei": "D5PGAYH2MUC6",
+     "name": "NORTH WIND SOLUTIONS, LLC (501 W Broadway, San Diego CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Richland WA IT and cybersecurity contractor serving the Hanford site, launched in 2025-2026 from North Wind's Hanford team (press dates differ); owned by CIRI (Cook Inlet Region, Inc.), an Alaska Native corporation. Cards link to the oscglobal BambooHR board, department 'OSC Technical Solutions'. Three USAspending registrations carry the name OSC Technical Solutions, LLC, formerly North Wind Solutions, LLC, at North Wind offices; a fourth still named North Wind Solutions, LLC (San Diego) is Alaska Native owned and 8(a), matching the Navy San Diego work the Idaho Falls registration holds, so it is listed too. These UEIs show no prime contract obligations in FY2025 to FY2027 (only FY2024 deobligations); its Hanford work does not appear as prime contracts under them. Sister companies on the same board (OSC Edge, OSC Edgetech, R666FLF4LAZ3) and the CIRI parent are left out."
+  },
+  {
+   "id": "aerospike",
+   "names": [
+    "Aerospike"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Aerospike, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Mountain View CA real-time database company; cards link to its own Rippling board (aerospike-inc). USAspending has no Aerospike record."
+  },
+  {
+   "id": "backblaze",
+   "names": [
+    "Backblaze"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Backblaze, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "San Mateo CA cloud storage company (NASDAQ: BLZE); cards link to its own Greenhouse board. USAspending's only BACKBLAZE, INC. record (San Mateo) has no UEI and its $2.3M is SBA COVID-19 assistance, so there is no contract UEI to list."
+  },
+  {
+   "id": "chainalysis",
+   "names": [
+    "Chainalysis"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Chainalysis Inc.",
+    "Chainalysis Government Solutions, LLC",
+    "Abaxx Associates, LLC",
+    "Excygent, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "KCJLLAYLT1B9",
+     "name": "CHAINALYSIS INC. (114 5th Ave, New York NY)",
+     "level": "P"
+    },
+    {
+     "uei": "CHM7ABBBKK71",
+     "name": "CHAINALYSIS GOVERNMENT SOLUTIONS LLC",
+     "level": "P"
+    },
+    {
+     "uei": "Z7YXHHPVP932",
+     "name": "EXCYGENT, LLC (Ashburn VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "New York blockchain analytics company; cards link to its own Ashby board. Chainalysis Government Solutions, LLC (Ashburn VA, WKJMZC2CH6Z9 under parent CHM7ABBBKK71) is the former Abaxx Associates, bought in February 2022. Excygent, LLC (Ashburn VA), bought October 2021 and still owned, files as its own parent. Hexagate (2024) and Alterya (2025) have no USAspending records."
+  },
+  {
+   "id": "coalfire",
+   "names": [
+    "Coalfire"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Coalfire Systems, Inc.",
+    "Coalfire Government Systems, Inc.",
+    "Veris Group, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "E3TKG91NV1J3",
+     "name": "COALFIRE SYSTEMS, INC. (Chicago IL)",
+     "level": "P"
+    },
+    {
+     "uei": "JXBLC1GKAJL5",
+     "name": "COALFIRE GOVERNMENT SYSTEMS, INC. (Sedalia CO)",
+     "level": "P"
+    },
+    {
+     "uei": "P2BGLMB7JN52",
+     "name": "VERIS GROUP, LLC (13800 Coppermine Rd, Herndon VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Cybersecurity advisory and FedRAMP assessment firm, owned by Apax funds since 2020; cards link to its own Lever board. Coalfire Government Systems is its federal subsidiary (kept separate because the owner is foreign). Veris Group, LLC (Herndon VA, bought 2017, operating as Coalfire Federal) files as its own parent in USAspending, so its UEI is listed. The Sedalia CO address of the government unit could not be tied to a Coalfire office, hence medium. Coalfire Pizza and other 'Coalfire' records are unrelated."
+  },
+  {
+   "id": "coreweave",
+   "names": [
+    "CoreWeave"
+   ],
+   "kind": "public company",
+   "legal": [
+    "CoreWeave, Inc.",
+    "Weights and Biases, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "GVQXZSUGYZ63",
+     "name": "WEIGHTS AND BIASES INC (San Francisco CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Livingston NJ AI cloud provider (NASDAQ: CRWV); cards link to its own careers page (Greenhouse board coreweave). Weights and Biases, bought in May 2025, is its own unit. USAspending's only COREWEAVE, INC record (Springfield NJ) has no UEI. That record's $208,729 is SBA COVID-19 assistance, not contracts. Conductor Technologies (bought January 2023) has no USAspending record that could be tied to it. Its proposed purchase of Core Scientific was voted down in October 2025 and is not included."
+  },
+  {
+   "id": "forward-financing",
+   "names": [
+    "Forward Financing"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Forward Financing LLC",
+    "Forward Financing USA, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Boston MA small-business financing company; cards link to its own Ashby board. Its privacy policy names Forward Financing LLC and the affiliate Forward Financing USA, LLC. USAspending's FORWARD FINANCING LLC record (53 State St, Boston) has no UEI, so no contract UEI is listed."
+  },
+  {
+   "id": "function-health",
+   "names": [
+    "Function Health"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Function Health, Inc.",
+    "Ezra AI, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Austin TX consumer lab-testing and preventive health company; cards link to its own Gem board (function-health). Legal name confirmed on its Terms of Service (Function Health, Inc., a Delaware corporation). Bought Ezra AI, Inc. (full-body MRI, New York) in May 2025 and runs it as a subsidiary; USAspending's EZRA AI, INC. record has no UEI and $0, and Function Health has none. Function Health and Wellness LLC (Deltona FL) is a different company with a different normalized name."
+  },
+  {
+   "id": "kalles-group",
+   "names": [
+    "Kalles Group"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Kalles Group, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Seattle WA cybersecurity consulting firm; cards link to its own Greenhouse board (kallesgroup). USAspending's KALLES GROUP LLC record (1420 5th Ave, Seattle) has no UEI, so no contract UEI is listed. The LLC suffix comes from that record, not the company's own pages, hence medium. Kalles Properties is unrelated."
+  },
+  {
+   "id": "ge-vernova",
+   "names": [
+    "GE Vernova"
+   ],
+   "kind": "public company",
+   "legal": [
+    "GE Vernova Inc.",
+    "GE Vernova Operations LLC",
+    "GE Grid Solutions, LLC",
+    "GE Renewables US LLC",
+    "GE Energy Power Conversion USA Inc.",
+    "GE Energy Management Services, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "NUSAC9QAV8W8",
+     "name": "GE VERNOVA OPERATIONS LLC (Schenectady NY)",
+     "level": "P"
+    },
+    {
+     "uei": "C13HKCJPCEY3",
+     "name": "GE VERNOVA ELECTRIFICATION SOFTWARE, LLC (Cambridge MA)",
+     "level": "P"
+    },
+    {
+     "uei": "MLDNFN7LN5V5",
+     "name": "GE VERNOVA INTERNATIONAL LLC",
+     "level": "P"
+    },
+    {
+     "uei": "FWGNN5K7K1L9",
+     "name": "GE VERNOVA INTERNATIONAL LLC",
+     "level": "P"
+    },
+    {
+     "uei": "K9WTZ1SD8QX7",
+     "name": "GE VERNOVA INTERNATIONAL, LLC. (Schenectady NY)",
+     "level": "P"
+    },
+    {
+     "uei": "ULMMYLB8X2J1",
+     "name": "GE VERNOVA INTERNATIONAL, LLC (Cambridge MA)",
+     "level": "C"
+    },
+    {
+     "uei": "CJ3LHGDB75X5",
+     "name": "GE GRID SOLUTIONS LLC",
+     "level": "P"
+    },
+    {
+     "uei": "TWA8Z4ANM3Y4",
+     "name": "GE RENEWABLES US LLC",
+     "level": "C"
+    },
+    {
+     "uei": "UQJRPM3V5K38",
+     "name": "GE RENEWABLES GRID LLC",
+     "level": "P"
+    },
+    {
+     "uei": "E3A9N1Y5UZ48",
+     "name": "GE HYDRO POWER, INC.",
+     "level": "C"
+    },
+    {
+     "uei": "ECREKDEN5NN6",
+     "name": "GE STEAM POWER INC",
+     "level": "C"
+    },
+    {
+     "uei": "U864F3HRME53",
+     "name": "GE ENERGY POWER CONVERSION USA INC.",
+     "level": "P"
+    },
+    {
+     "uei": "YH3CKLY36T18",
+     "name": "GE ENERGY POWER CONVERSION NAVAL SYSTEMS INC.",
+     "level": "P"
+    },
+    {
+     "uei": "GFJNMHZW78T6",
+     "name": "GE PACKAGED POWER, LLC",
+     "level": "C"
+    },
+    {
+     "uei": "RX1ZPAYG83N9",
+     "name": "GE ENERGY MANAGEMENT SERVICES, LLC (600 Galleria Pkwy, Atlanta GA)",
+     "level": "C"
+    },
+    {
+     "uei": "QXYHYPYQ36T7",
+     "name": "GE VERNOVA OPERATIONS LLC (300 Garlington Rd, Greenville SC)",
+     "level": "R"
+    },
+    {
+     "uei": "HCLXLMK73DQ9",
+     "name": "GE STEAM POWER HOLDING INC. (Windsor CT)",
+     "level": "P"
+    },
+    {
+     "uei": "ZQR8DTH23ZR5",
+     "name": "ALSTOM POWER INC (8000 E Maplewood, Greenwood Village CO)",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Energy equipment company spun off from General Electric in April 2024 (NYSE: GEV); cards link to its own Workday board. Many of its US units still file in USAspending under the GENERAL ELECTRIC COMPANY parent (JRZ1WHXAKBM3), which is now GE Aerospace; that parent is left out and the Vernova units are listed one by one (Grid Solutions, Renewables, Hydro, Steam Power, Power Conversion and its Naval Systems unit, Packaged Power, the Vernova-named registrations). GE Energy Management Services (Atlanta, Grid software support for DOE) and the Alstom Power / Steam Power Holding records at Vernova sites are listed too. The Proficy software business was sold to TPG in March 2026; its older awards sit under the Electrification Software UEI (formerly GE Digital), so watch that UEI for awards that are TPG's. Nexus Controls and Prolec GE are not listed (no contract money in the window, or no record). The GE Vernova Hitachi Nuclear Energy Americas joint venture (H46STXEYLCC3) is left out. General Electric Company itself is not a legal name here: its pre-2024 records belong to GE Aerospace too."
   }
  ],
  "unclear": [
@@ -7487,6 +7975,10 @@
   {
    "name": "FP Markets",
    "why": "Forex and CFD broker group founded in Sydney, Australia; its Workable postings are remote EMEA or hybrid Limassol, Cyprus roles (the card's United States tag is not on Workable), and no US legal entity could be found."
+  },
+  {
+   "name": "Weekday",
+   "why": "Weekday (Weekday AI) posts these Workable roles for an unnamed client, described as a leading AI research lab, so the actual employer behind a card cannot be identified."
   }
  ]
 }
