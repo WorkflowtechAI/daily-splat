@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-11-30",
+ "reviewed": "2026-12-03",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -7929,6 +7929,293 @@
    "vt": null,
    "confidence": "medium",
    "notes": "Energy equipment company spun off from General Electric in April 2024 (NYSE: GEV); cards link to its own Workday board. Many of its US units still file in USAspending under the GENERAL ELECTRIC COMPANY parent (JRZ1WHXAKBM3), which is now GE Aerospace; that parent is left out and the Vernova units are listed one by one (Grid Solutions, Renewables, Hydro, Steam Power, Power Conversion and its Naval Systems unit, Packaged Power, the Vernova-named registrations). GE Energy Management Services (Atlanta, Grid software support for DOE) and the Alstom Power / Steam Power Holding records at Vernova sites are listed too. The Proficy software business was sold to TPG in March 2026; its older awards sit under the Electrification Software UEI (formerly GE Digital), so watch that UEI for awards that are TPG's. Nexus Controls and Prolec GE are not listed (no contract money in the window, or no record). The GE Vernova Hitachi Nuclear Energy Americas joint venture (H46STXEYLCC3) is left out. General Electric Company itself is not a legal name here: its pre-2024 records belong to GE Aerospace too."
+  },
+  {
+   "id": "lambda",
+   "names": [
+    "Lambda"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Lambda, Inc.",
+    "Lambda Labs, Inc."
+   ],
+   "avoid": [
+    "Lambda Corporation"
+   ],
+   "avoid_notes": [
+    "Lambda Corporation (St Louis MO, a different company registered in USAspending under the same bare name)"
+   ],
+   "ueis": [
+    {
+     "uei": "JNJCXKMFG233",
+     "name": "LAMBDA INC (2510 Zanker Rd, San Jose CA; also recorded as LAMBDA LABS INC.)",
+     "level": "P"
+    },
+    {
+     "uei": "JR9CBUQ1Y8Z6",
+     "name": "LAMBDA INC (no address on file; USAspending records it as the parent of the San Jose UEI on Lambda's FY2023-2025 awards)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "GPU cloud company at 2510 Zanker Rd, San Jose CA (its terms of service name Lambda, Inc., a Delaware company); branded Lambda Labs until 2025. Cards link to jobs.ashbyhq.com/Lambda with San Jose, San Francisco and Bellevue offices. JR9CBUQ1Y8Z6 has no address but is the parent recorded on its San Jose awards (GPU servers for DoD and HHS). Other companies share the bare name Lambda (Lambda Corporation of St Louis MO, a LAMBDA INC of Big Indian NY), so Lambda Corporation is in avoid and the name-matched sources for Lambda, Inc. read as cannot be told apart; contracts match by UEI."
+  },
+  {
+   "id": "prizepicks",
+   "names": [
+    "PrizePicks"
+   ],
+   "kind": "private company",
+   "legal": [
+    "SidePrize LLC",
+    "Performance Predictions, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Atlanta fantasy-sports and prediction company. Its terms of service define PrizePicks as SidePrize LLC d/b/a PrizePicks, a Georgia limited liability company, with subsidiaries including Performance Predictions LLC. Allwyn bought a majority stake in 2025-2026; Allwyn's other units are left out. No federal contractor registration found."
+  },
+  {
+   "id": "sailpoint",
+   "names": [
+    "SailPoint"
+   ],
+   "kind": "public company",
+   "legal": [
+    "SailPoint, Inc.",
+    "SailPoint Technologies, Inc.",
+    "SailPoint Technologies Holdings, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "K7ZRW8DEMLZ3",
+     "name": "SAILPOINT TECHNOLOGIES, INC. (11120 Four Points Dr, Austin TX)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Austin TX identity-security company. SailPoint, Inc. is the issuer of its February 2025 IPO (converted from SailPoint Parent, LP); SailPoint Technologies Holdings, Inc. was the public parent before Thoma Bravo took it private in 2022; SailPoint Technologies, Inc. is the operating company. Federal sales go mostly through resellers, so direct contract totals are small."
+  },
+  {
+   "id": "cotiviti",
+   "names": [
+    "Cotiviti"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Cotiviti, Inc.",
+    "Cotiviti, LLC",
+    "Cotiviti GOV Services, LLC",
+    "Edifecs, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "MQL5DMJGJJL5",
+     "name": "COTIVITI GOV SERVICES, LLC (South Jordan UT; formerly IntegriGuard, LLC)",
+     "level": "P"
+    },
+    {
+     "uei": "MXFGRDVE6XL6",
+     "name": "COTIVITI INC (South Jordan UT)",
+     "level": "P"
+    },
+    {
+     "uei": "G7KHFL97G518",
+     "name": "COTIVITI, LLC (Wilton CT; formerly Connolly, LLC)",
+     "level": "P"
+    },
+    {
+     "uei": "NM2UD6JRTH76",
+     "name": "COTIVITI INC. (also recorded as Verscend Technologies Inc.)",
+     "level": "P"
+    },
+    {
+     "uei": "JTEHNKNA6YB4",
+     "name": "EDIFECS, INC. (1756 114th Ave SE, Bellevue WA)",
+     "level": "P"
+    },
+    {
+     "uei": "L5HQQRMM4RX6",
+     "name": "EDIFECS INC. (no address; its only child is Edifecs, Inc. JTEHNKNA6YB4, Bellevue WA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Healthcare payment-accuracy and analytics company, South Jordan UT, owned by Veritas Capital and KKR. Its federal work (CMS program-integrity contracts) sits with Cotiviti GOV Services, LLC, its own parent in USAspending, formerly IntegriGuard. Cotiviti, LLC (formerly Connolly) is its own, and NM2UD6JRTH76 (no address, once recorded as Verscend Technologies) is the parent of its South Jordan and Wilton records. Edifecs, Inc. (Bellevue WA) was bought in March 2025 and is its own, with both of its parent records. Verscend took the Cotiviti name in 2018, outside the five-year window, so it is not in legal."
+  },
+  {
+   "id": "glean",
+   "names": [
+    "Glean"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Glean Technologies, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Palo Alto enterprise AI search company; its terms and privacy statement name Glean Technologies, Inc. Cards link to job-boards.greenhouse.io/gleanwork. No federal contractor registration found."
+  },
+  {
+   "id": "helix",
+   "names": [
+    "Helix"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Helix OpCo, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "EVK2ALWXCT21",
+     "name": "HELIX OPCO LLC (400 S El Camino Real, San Mateo CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Population-genomics company, San Mateo CA, with its sequencing lab in San Diego; the cards' jobs.gem.com/helix board describes the genomics business and links helix.com's privacy policy. Its federal contracts are NIH and CDC COVID testing and viral-surveillance work; a $68M deobligation in FY2026 nets that year below zero, which the panel shows as $0. The bare name Helix is shared by many companies, so only Helix OpCo, LLC is listed."
+  },
+  {
+   "id": "jama-software",
+   "names": [
+    "Jama Software"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Jama Software, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "F7DTS5UKVJN4",
+     "name": "JAMA SOFTWARE, INC (125 High St, Boston MA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Portland OR requirements-management software company, bought by Francisco Partners in 2024. Its only USAspending registration, Jama Software, Inc., carries a Boston MA address (125 High St) rather than Portland; its awards are for Jama's own products (Jama Contour licenses, Jama Connect subscriptions), and no other company with the name was found."
+  },
+  {
+   "id": "mindful-support-services",
+   "names": [
+    "Mindful Support Services"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Mindful Support Services, LLC",
+    "Mindful Support Services, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Mountlake Terrace WA company that runs the business side of the Mindful Therapy Group brand. The group's March 2026 privacy policy names it Mindful Support Services, LLC, an affiliate of the clinical practice Mindful Therapy Group P.C.; a USAspending non-contract record and its trademarks use Mindful Support Services, Inc., so both are listed. The member therapists are separate businesses and are not covered. No federal contractor registration found."
+  },
+  {
+   "id": "tanium",
+   "names": [
+    "Tanium"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Tanium Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Endpoint-management and security company, Kirkland WA and Emeryville CA. An aggregator lists it as registered with UEI MEA9WBRMCH97 (Emeryville CA, not confirmed in SAM.gov), but USAspending shows no prime contracts or IDVs under that UEI or the name (searched 2026-12-03); its federal sales go through resellers, so the panel shows no direct contracts and the UEI is not listed."
+  },
+  {
+   "id": "the-voleon-group",
+   "names": [
+    "The Voleon Group"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Voleon Capital Management LP",
+    "Voleon Securities Markets LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Berkeley CA quantitative hedge fund. Its jobs page says The Voleon Group name is a trademark of Voleon Capital Management LP, the SEC-registered adviser (Delaware). Voleon Securities Markets LLC (Berkeley, SEC-registered 2025, CRD 332480) is its market-making affiliate. No federal contractor registration found."
+  },
+  {
+   "id": "turing-enterprise-inc",
+   "names": [
+    "Turing Enterprise Inc."
+   ],
+   "kind": "private company",
+   "legal": [
+    "Turing Enterprises, Inc."
+   ],
+   "avoid": [
+    "Turing Enterprises, Inc."
+   ],
+   "avoid_notes": [
+    "Turing Enterprises, Inc. (2329 Nostrand Ave, Brooklyn NY, a different company in USAspending with the identical name)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Turing (turing.com), Palo Alto AI-data and developer-services company; its privacy policy names Turing Enterprises, Inc. The cards are remote cybersecurity-expert contract roles on Workable for its own AI-training work. A Brooklyn NY company has the identical legal name, so it is in avoid and the name-matched sources read as cannot be told apart. Other companies using Turing in their names (Turing Video, Turing College) are not included."
+  },
+  {
+   "id": "age-solutions",
+   "names": [
+    "AGE Solutions"
+   ],
+   "kind": "private company",
+   "legal": [
+    "AGE Solutions LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "JA6DRAGJ4JJ1",
+     "name": "AGE SOLUTIONS LLC (6416 Grovedale Dr, Alexandria VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Alexandria VA defense IT contractor (network engineering at the Pentagon and other DoD sites); cards link to job-boards.greenhouse.io/agecareers. Its SAM registration is AGE Solutions LLC, CAGE 8WS81."
   }
  ],
  "unclear": [
@@ -7979,6 +8266,18 @@
   {
    "name": "Weekday",
    "why": "Weekday (Weekday AI) posts these Workable roles for an unnamed client, described as a leading AI research lab, so the actual employer behind a card cannot be identified."
+  },
+  {
+   "name": "n8n",
+   "why": "Workflow-automation company n8n GmbH of Berlin; no US legal entity could be confirmed and USAspending has no record of it."
+  },
+  {
+   "name": "NTT DATA",
+   "why": "Cards link to two different NTT units' boards (NTT Managed Services Americas, LLC on Workday and NTT DATA, Inc. on its own site), and the Japanese group's US federal unit was sold in 2021, so one US employer and its records cannot be pinned."
+  },
+  {
+   "name": "Siemens",
+   "why": "The jobs.siemens.com board covers many separate US units of Siemens AG, and its postings' Siemens Corporation shares its bare name with other registrations (Siemens PLC, Siemens Ltd, Siemens, Inc.), so the card name cannot be tied to one employer's records."
   }
  ]
 }
