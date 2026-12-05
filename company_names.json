@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-03",
+ "reviewed": "2026-12-05",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -8216,6 +8216,810 @@
    "vt": null,
    "confidence": "high",
    "notes": "Alexandria VA defense IT contractor (network engineering at the Pentagon and other DoD sites); cards link to job-boards.greenhouse.io/agecareers. Its SAM registration is AGE Solutions LLC, CAGE 8WS81."
+  },
+  {
+   "id": "hii",
+   "names": [
+    "HII"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Huntington Ingalls Industries, Inc.",
+    "Huntington Ingalls Incorporated",
+    "HII Mission Technologies Corp.",
+    "HII Fleet Support Group LLC",
+    "HII Technical Solutions Corporation",
+    "HII Unmanned Systems, Inc.",
+    "HII San Diego Shipyard Inc.",
+    "HII Nuclear Inc.",
+    "Fulcrum IT Services, LLC",
+    "Continental Maritime of San Diego, LLC",
+    "Alion Science and Technology Corporation"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "F9SDJAZFTLG6",
+     "name": "HUNTINGTON INGALLS INDUSTRIES, INC (4101 Washington Ave, Newport News VA)",
+     "level": "P"
+    },
+    {
+     "uei": "MV7LRD46KGF7",
+     "name": "CONTINENTAL MARITIME OF SAN DIEGO LLC (parent record, no address; parent of HII shipbuilding and Mission Technologies awards)",
+     "level": "P"
+    },
+    {
+     "uei": "HEJREFFVP618",
+     "name": "ALION SCIENCE AND TECHNOLOGY CORPORATION (Chicago IL)",
+     "level": "P"
+    },
+    {
+     "uei": "HHT6NC9UT8Z5",
+     "name": "HII MISSION TECHNOLOGIES CORP (Huntsville AL, formerly Camber)",
+     "level": "P"
+    },
+    {
+     "uei": "Z6USGD96KM25",
+     "name": "HII MISSION TECHNOLOGIES CORP (Fairborn OH, formerly MacAulay-Brown)",
+     "level": "P"
+    },
+    {
+     "uei": "KACXJ37MMX83",
+     "name": "HII MISSION TECHNOLOGIES CORP. (Alexandria VA, formerly Commonwealth Technology)",
+     "level": "P"
+    },
+    {
+     "uei": "ELKLUX6CPEH5",
+     "name": "HII MISSION TECHNOLOGIES CORP (Annapolis Junction MD, formerly G2, Inc.)",
+     "level": "P"
+    },
+    {
+     "uei": "C17YSNK69P77",
+     "name": "HII TECHNICAL SOLUTIONS CORPORATION (Virginia Beach VA)",
+     "level": "P"
+    },
+    {
+     "uei": "WN18KN7KQLG9",
+     "name": "HII UNMANNED SYSTEMS, INC (Pocasset MA, formerly Hydroid, Inc.)",
+     "level": "P"
+    },
+    {
+     "uei": "WM4JRG59ZLK6",
+     "name": "FULCRUM IT SERVICES, LLC (Fairfax VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "G6XGNM6YH9D4",
+    "G9NARF68REN6"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "HII (Huntington Ingalls Industries, Inc., NYSE: HII, Newport News VA) builds Navy ships and runs a federal IT and defense-services arm. The cards come from jobs.hii-tsd.com, Fairfax VA, which is HII Mission Technologies (Camber, Alion with MacAulay-Brown, G2, Fulcrum and Enlighten folded together); the entry covers HII as a whole. Newport News Shipbuilding and Ingalls Shipbuilding are divisions of Huntington Ingalls Incorporated (UEIs C3NLZNSMU254 MS, WMXDDH6HJNA5 VA, children of F9SDJAZFTLG6); their old self-named UEIs JK19LLUJCCF3 and Q1HVZHJC3GT1 received nothing in FY2024-26. The HII parent UEI carries the shipyards, HII Fleet Support Group, HII Mission Technologies (G5H7HWC4L2R5 Fairfax VA, GS7HBMNZEMK3 IL), Enlighten, LLC (Columbia MD), HII San Diego Shipyard / Continental Maritime and HII Technical Solutions. MV7LRD46KGF7 is a Continental Maritime parent record with no address whose alternate names are HII's own units; awards under it go to HII units, so it is listed. Self-parented records of HII's own that hold contracts are listed too: Alion's parent record (bought Aug 2021), four HII Mission Technologies records (ex-Camber, ex-MacAulay-Brown, ex-Commonwealth Technology, ex-G2), HII Technical Solutions, HII Unmanned Systems (Hydroid, Inc., bought 2020) and Fulcrum IT Services (bought Feb 2019). Excluded: Newport News Nuclear BWXT-Los Alamos LLC (G6XGNM6YH9D4, JV with BWXT, $9.9M in the window) and Universal Field Services Inc (G9NARF68REN6, Tulsa OK, a UniversalPegasus unit; HII sold UPI to PMC Capital in Feb 2021). The parent's child list also holds dozens of Northrop Grumman records (HII spun off from Northrop in 2011); none received money in FY2024-26. Left out: Spatial Integrated Systems Inc (PR5MRFMCH3W7, Broadlands VA): HII bought only its autonomy business (Dec 2020), the company itself stays independent. W International was an asset purchase (Jan 2025, now Newport News Shipbuilding Charleston Operations). Trusted Security Alliance LLC (MMNWMHZ9FMV8, at G2's Annapolis Junction address, child of HII) shows -$28K in the window; whether it is an HII unit or a JV could not be confirmed, so it is neither listed nor excluded. Former names kept out of legal because they collide with other recipients: Camber Corporation (another Camber Corporation in Wexford PA), Hydroid (Hydroid, LLC is Kongsberg's), G2, Inc., MacAulay-Brown, Inc. Enlighten, LLC is left out of legal (bare name too generic); its money is already counted under the parent."
+  },
+  {
+   "id": "datadog",
+   "names": [
+    "Datadog"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Datadog, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "L8UFWSCC3JF5",
+     "name": "DATADOG, INC. (45th Floor, New York NY)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Datadog, Inc. (Nasdaq: DDOG), cloud monitoring and security software, HQ New York NY. One USAspending record, self-parented, $27K lifetime and $0 in FY2024-26: federal agencies buy Datadog through resellers, so the prime-contract figure understates its government business. No separate federal subsidiary found in USAspending (searched Datadog, Datadog Government, and acquisitions Sqreen, Cloudcraft, Seekret, Codiga, Metaplane, Eppo, Upwind: none hold contracts)."
+  },
+  {
+   "id": "serve-robotics",
+   "names": [
+    "Serve Robotics"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Serve Robotics Inc.",
+    "Serve Operating Co.",
+    "Patricia Acquisition Corp."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Serve Robotics Inc. (Nasdaq: SERV, Delaware), sidewalk delivery robots, HQ 730 Broadway, Redwood City CA; spun out of Postmates/Uber in 2021. Public through a 2023-07-31 reverse merger with the shell Patricia Acquisition Corp., which took the Serve Robotics Inc. name; the operating company became Serve Operating Co., a wholly owned subsidiary (10-K FY2025). Acquisitions: Voysys AB and Phantom Auto IP (Apr 2025), Vayu Robotics, Inc. (Aug 2025), Diligent Robotics, Inc. (Jan 2026, hospital robots, hires under its own brand, left out of legal). No USAspending recipient for Serve Robotics, Serve Operating, Vayu, Voysys or Diligent Robotics, so no UEIs."
+  },
+  {
+   "id": "johnson-and-johnson",
+   "names": [
+    "Johnson & Johnson"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Johnson & Johnson",
+    "Johnson & Johnson Health Care Systems Inc.",
+    "Janssen Pharmaceuticals, Inc.",
+    "Janssen Research & Development, LLC",
+    "Janssen Biotech, Inc.",
+    "Janssen Products, LP",
+    "Ethicon, Inc.",
+    "Ethicon US, LLC",
+    "DePuy Synthes Sales, Inc.",
+    "DePuy Synthes Products, Inc.",
+    "Biosense Webster, Inc.",
+    "Johnson & Johnson Vision Care, Inc.",
+    "Mentor Worldwide LLC",
+    "Abiomed, Inc.",
+    "Shockwave Medical, Inc.",
+    "Auris Health, Inc.",
+    "Intra-Cellular Therapies, Inc.",
+    "Actelion Pharmaceuticals US, Inc.",
+    "AMO Sales and Service, Inc."
+   ],
+   "avoid": [
+    "Johnson & Johnson, Inc.",
+    "Johnson & Johnson, LLC",
+    "Johnson & Johnson, LLP",
+    "Johnson & Johnson Services LLC",
+    "Johnson & Johnson Consumer Inc.",
+    "Ortho-Clinical Diagnostics, Inc.",
+    "Acclarent, Inc.",
+    "Johnson & Johnson"
+   ],
+   "avoid_notes": [
+    "Johnson & Johnson, Inc. (unrelated namesakes in Madison FL, Mount Pleasant SC and Lake City FL; also bare JOHNSON & JOHNSON records in Hamlin TX and Purdin MO)",
+    "Johnson & Johnson, LLC (Shelbyville TN, unrelated)",
+    "Johnson & Johnson, LLP (Beverly Hills CA law firm, unrelated)",
+    "Johnson & Johnson Services LLC (Brookhaven MS, unrelated; it blocks J&J's own Johnson & Johnson Services, Inc.)",
+    "Johnson & Johnson Consumer Inc. (Skillman NJ consumer health unit, now Kenvue's since the 2023 separation)",
+    "Ortho-Clinical Diagnostics, Inc. (sold to Carlyle in 2014, now QuidelOrtho)",
+    "Acclarent, Inc. (sold by Ethicon to Integra LifeSciences, closed 2024-04-01)",
+    "Johnson & Johnson (bare name shared with unrelated firms in Madison FL, Mount Pleasant SC, Lake City FL, Shelbyville TN and a Beverly Hills law firm)"
+   ],
+   "ueis": [
+    {
+     "uei": "F78LUT6M7HL6",
+     "name": "JOHNSON & JOHNSON (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "LKV3QN1ND7D1",
+     "name": "JOHNSON & JOHNSON HEALTHCARE (One Johnson & Johnson Plaza, New Brunswick NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "TVJCF48T79L9",
+     "name": "JOHNSON & JOHNSON HEALTH CARE SYSTEMS INC. (Raritan NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "C4N1VP5PJ993",
+     "name": "DEPUY SYNTHES SALES INC (Raynham MA)",
+     "level": "P"
+    },
+    {
+     "uei": "MYR3TZWCN7V1",
+     "name": "DEPUY SYNTHES SALES INC (Palm Beach Gardens FL)",
+     "level": "P"
+    },
+    {
+     "uei": "GWMDKLLK2KV6",
+     "name": "DEPUY MITEK INCORPORATED (Norwood MA)",
+     "level": "P"
+    },
+    {
+     "uei": "LZ77C6VQ3BL4",
+     "name": "ETHICON, INC. (parent record, no address; child Ethicon US LLC, Raritan NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "DL4EXLSMJJJ4",
+     "name": "ETHICON, INC (Somerville NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "ZRYSCMDFBNH7",
+     "name": "ETHICON US, LLC (Irvine CA)",
+     "level": "P"
+    },
+    {
+     "uei": "KBGSE7HJSDE3",
+     "name": "ABIOMED INC (Danvers MA)",
+     "level": "P"
+    },
+    {
+     "uei": "J2N7Y7NDNNW7",
+     "name": "AURIS HEALTH, INC (Santa Clara CA)",
+     "level": "P"
+    },
+    {
+     "uei": "JXWKNZ9CNDD5",
+     "name": "SHOCKWAVE MEDICAL, INC. (Santa Clara CA)",
+     "level": "P"
+    },
+    {
+     "uei": "LU6KBGZ1A362",
+     "name": "BIOSENSE WEBSTER, INC. (Irvine CA)",
+     "level": "C"
+    },
+    {
+     "uei": "H5BMHLMMNA28",
+     "name": "ACTELION PHARMACEUTICALS US, INC. (Titusville NJ)",
+     "level": "P"
+    },
+    {
+     "uei": "G8XGKTUWPM14",
+     "name": "AMO SALES AND SERVICE, INC. (Irvine CA)",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [
+    "JG5JF2JQJ121",
+    "H7TKMH25XXJ4",
+    "GBXVPVMHNAH5",
+    "TUFES7FP9MN4",
+    "PQGUFCG4CXQ1",
+    "M3W4J3U6VQW8",
+    "M6LMYUSFDYJ1"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Health-care company HQ in New Brunswick NJ; the cards are corporate technology roles on its Workday board at Raritan NJ. USAspending files most units under two parent records, JOHNSON & JOHNSON (F78LUT6M7HL6) and JOHNSON & JOHNSON HEALTHCARE (LKV3QN1ND7D1), which cover Janssen Pharmaceuticals, Janssen Research & Development (BARDA work), Janssen Biotech, Ethicon, DePuy Synthes, Biosense Webster, Mentor, Actelion, Auris, NeuWave, Crossroads Extremity and the Dutch Janssen Vaccines unit. Self-parented records that hold contracts are listed too: Johnson & Johnson Health Care Systems Inc. (the big VA/DLA contract holder), DePuy Synthes Sales (Raynham MA and Palm Beach Gardens FL), DePuy Mitek, Ethicon (three records), Abiomed (bought 2022), Auris Health (2019) and Shockwave Medical (bought May 2024). Intra-Cellular Therapies (bought April 2025, VA5JXLCJHDK7, Bedminster NJ) is in legal but its UEI is left out: it has no contract money in FY2024-FY2026. Excluded: Ortho-Clinical Diagnostics (sold 2014, still linked to the J&J Healthcare parent and $13.6M in FY2024), Acclarent (sold to Integra 2024-04-01), Johnson & Johnson Consumer Inc. (Kenvue, separated 2023), LifeScan (sold 2018), Cordis (sold to Cardinal 2015) and Codman (sold to Integra 2017). Biosense Webster (LU6KBGZ1A362, Irvine CA), J&J's electrophysiology unit, is listed directly because most of its money sits under Cardinal Health parent records, apparently a leftover of the Cordis sale ($40.9M in FY2024-FY2026, $2.0M of it under J&J parents). Actelion Pharmaceuticals US (H5BMHLMMNA28, Titusville NJ, J&J's since 2017) and AMO Sales and Service (G8XGKTUWPM14, Irvine CA, J&J Surgical Vision, bought from Abbott in 2017) are self-parented for most of their money and listed too. The bare name Johnson & Johnson is in legal and in avoid, because unrelated firms carry it (a law firm, contractors in FL, SC and TN), so records under it read as cannot be told apart; Johnson & Johnson Services, Inc. stays out of legal because an unrelated Brookhaven MS firm has that name. The name-matched sources use the distinct US operating entities."
+  },
+  {
+   "id": "coinbase",
+   "names": [
+    "Coinbase"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Coinbase Global, Inc.",
+    "Coinbase, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "RK8DEMSWCAC5",
+     "name": "COINBASE GLOBAL INC (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "CCKXXH3LHEE9",
+     "name": "COINBASE INC (One Madison Ave, New York NY)",
+     "level": "P"
+    },
+    {
+     "uei": "GFX7AN5SG9K7",
+     "name": "COINBASE INC. (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "UNU1ZG4M2X18",
+     "name": "COINBASE INC. (parent record, no address)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Cryptocurrency exchange, remote-first, incorporated in Delaware; cards link to its own careers board. Its federal contracts (IRS, ICE, USMS and others) sit with Coinbase, Inc. (CCKXXH3LHEE9, New York NY), which USAspending files under four parent records over the years: Coinbase Global (RK8DEMSWCAC5), its own P record and two COINBASE INC. parent records with no address (GFX7AN5SG9K7, UNU1ZG4M2X18). Each of the four has only Coinbase, Inc. as a child, and the FY2024-FY2026 captured search returns only Coinbase, Inc. ($19.5M), so nothing is excluded. Acquisitions checked: One River Asset Management has only a no-UEI record with no contracts; Deribit, Liquifi, Coinbase Custody and Coinbase Credit have no USAspending records. collide.py finds no other company named Coinbase or Coinbase Global."
+  },
+  {
+   "id": "ashburn-consulting",
+   "names": [
+    "Ashburn Consulting"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Ashburn Consulting LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "YU7RW2KJTUU4",
+     "name": "ASHBURN CONSULTING LLC (42813 Forest Spring Dr, Leesburg VA)",
+     "level": "P"
+    },
+    {
+     "uei": "C9CSCB2YXZD7",
+     "name": "ASHBURN CONSULTING LLC (parent record, no address)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Minority-owned federal IT and network-security engineering firm founded 2002, registered at Leesburg VA (CAGE 33LY5); cards come from its SmartRecruiters board (AshburnConsulting), which places the jobs at Bluemont VA, also in Loudoun County. YU7RW2KJTUU4 holds its contracts ($9.9M all years, DHS, DOE, DoD and others), and C9CSCB2YXZD7 is an older parent record whose only child is YU7RW2KJTUU4. The FY2024-FY2026 captured search returns only Ashburn Consulting LLC ($500), so nothing is excluded. Namesakes Becky Washburn Consulting and Mashburn Consulting Inc are substring hits only and do not collide; the one no-UEI ASHBURN CONSULTING LLC record is at the same Leesburg address."
+  },
+  {
+   "id": "johnson-controls",
+   "names": [
+    "Johnson Controls"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Johnson Controls International plc",
+    "Johnson Controls, Inc.",
+    "Johnson Controls Building Solutions, LLC",
+    "Johnson Controls Building Automation Systems, LLC",
+    "Johnson Controls Government Systems, LLC",
+    "Johnson Controls Navy Systems, LLC",
+    "Johnson Controls Federal Systems, LLC",
+    "Johnson Controls Security Solutions LLC",
+    "Johnson Controls Fire Protection LP",
+    "Tyco Fire Products LP",
+    "Sensormatic Electronics, LLC",
+    "FM:Systems Group, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "SK1EKRJUEKA7",
+     "name": "JOHNSON CONTROLS INTERNATIONAL PUBLIC LIMITED COMPANY (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "XEQ3L57D2J24",
+     "name": "JOHNSON CONTROLS INTERNATIONAL PUBLIC LIMITED COMPANY (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "KN7HLHK919T8",
+     "name": "JOHNSON CONTROLS INTERNATIONAL PUBLIC LIMITED COMPANY (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "Z2N8C3NL8FW5",
+     "name": "JOHNSON CONTROLS INC (Milwaukee WI)",
+     "level": "P"
+    },
+    {
+     "uei": "QQK5CS2EWF43",
+     "name": "JOHNSON CONTROLS FIRE PROTECTION LP (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "LFD2YFMZJ1J3",
+     "name": "JOHNSON CONTROLS BUILDING AUTOMATION SYSTEMS, LLC (Huntsville AL)",
+     "level": "P"
+    },
+    {
+     "uei": "G15SWMLGAX81",
+     "name": "JOHNSON CONTROLS BUILDING AUTOMATION SYSTEMS, LLC (Rockville MD)",
+     "level": "P"
+    },
+    {
+     "uei": "SLD5KEGGLLZ3",
+     "name": "JOHNSON CONTROLS NAVY SYSTEMS, LLC (York PA)",
+     "level": "P"
+    },
+    {
+     "uei": "RXNUR4G46NG3",
+     "name": "JOHNSON CONTROLS GOVERNMENT SYSTEMS, LLC (Rockville MD)",
+     "level": "P"
+    },
+    {
+     "uei": "YV2MG1WKYEQ3",
+     "name": "JOHNSON CONTROLS SECURITY SOLUTIONS LLC (Alexandria VA)",
+     "level": "P"
+    },
+    {
+     "uei": "MZGNC7QAMPA7",
+     "name": "JOHNSON CONTROLS FEDERAL SYSTEMS, LLC (Rockville MD)",
+     "level": "P"
+    },
+    {
+     "uei": "SR2LLEYF5U46",
+     "name": "JOHNSON CONTROLS OF PUERTO RICO INC. (Guaynabo PR)",
+     "level": "P"
+    },
+    {
+     "uei": "QCTDSM55JWV9",
+     "name": "JOHNSON CONTROLS INTERNATIONAL (PTY) LTD (Modderfontein, South Africa)",
+     "level": "P"
+    },
+    {
+     "uei": "Q3SSLZJKKFW3",
+     "name": "JOHNSON CONTROLS BTS MEXICO (San Pedro Garza Garcia, Mexico)",
+     "level": "P"
+    },
+    {
+     "uei": "CYBTER4DEL99",
+     "name": "JOHNSON CONTROLS INTERNATIONAL (THAILAND) CO LTD (Bangkok, Thailand)",
+     "level": "P"
+    },
+    {
+     "uei": "CYC1K9AT5SZ1",
+     "name": "FM:SYSTEMS GROUP, LLC (Raleigh NC)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "P536NXJ4GCD7",
+    "FJL3CXTMYQN7"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Building technology company (HVAC equipment and controls, fire, security), domiciled in Cork, Ireland as Johnson Controls International plc, US operations run from 5757 N Green Bay Ave, Glendale/Milwaukee WI; cards come from its Workday board jci.wd5. USAspending splits it across three JCI plc parent records, a Johnson Controls Inc parent (Milwaukee), a Johnson Controls Fire Protection LP parent (the former SimplexGrinnell, renamed over 5 years ago, so SimplexGrinnell LP stays out of legal), and self-parented federal units: Building Automation Systems (Huntsville AL and Rockville MD registrations), Government Systems and Federal Systems (Rockville MD), Navy Systems (York PA), Security Solutions (Alexandria VA, the former ADT/Tyco integrated security), plus small self-parented units in Puerto Rico, South Africa, Mexico and Thailand. Each old parent record still captures FY2024-FY2026 money of JCI's own units, so all are listed. Children under these parents include Tyco Fire Products LP, Sensormatic Electronics and ShopperTrak (Sensormatic Solutions is still JCI's per its 2025-2026 releases), York (China) Trade, ADT Fire and Security plc (UK, ex-Tyco), and many site-level Johnson Controls, Inc. and Fire Protection LP registrations; all are JCI's own and kept. Excluded: Clarios, LLC (P536NXJ4GCD7, the battery business sold to Brookfield in 2019, still listed under the XEQ3L57D2J24 parent, $9.8M in the window) and Ward Mechanical Equipment, Inc. (FJL3CXTMYQN7, Ridgeland MS, under the same parent with $16K; no source ties it to JCI). The residential and light commercial HVAC business (including the Johnson Controls-Hitachi JV) went to Bosch on 2025-08-01 and Air Distribution Technologies was sold too; neither shows as a separate recipient in the window, so any of their sales recorded under Johnson Controls, Inc. site registrations before the sale cannot be split out. York International Corporation stays out of legal because I could not confirm which side of the Bosch sale that entity landed on; its records captured -$1,259 in the window. FM:Systems Group, LLC (Raleigh NC, bought from Accel-KKR in July 2023) is self-parented in USAspending and listed on its own; it received $5.5M in FY2024-FY2026. No conglomerate or PE parent sits above JCI plc."
+  },
+  {
+   "id": "cloudflare",
+   "names": [
+    "Cloudflare"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Cloudflare, Inc.",
+    "Area 1 Security, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "JV9YXS9MLA48",
+     "name": "CLOUDFLARE, INC. (San Francisco CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Network security and content delivery company, HQ 101 Townsend St, San Francisco CA. Its own registration JV9YXS9MLA48 is self-parented with no children and received $1.54M in FY2024-FY2026; most federal sales go through resellers and do not show under it. Area 1 Security, Inc. (Redwood City CA, bought April 2022) is kept in legal as a merged predecessor; its UEI JNJJH4UFPH22 holds no contract money in the window and is not listed. Searches for its other acquisitions (Zaraz, BastionZero, Kivera, Nefeli Networks, Baselime, Replicate) found no federal recipient of their own. Nothing to exclude."
+  },
+  {
+   "id": "ascend-technologies",
+   "names": [
+    "Ascend Technologies"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Ascend Technologies, LLC",
+    "Edafio Technologies, LLC",
+    "NvYA Technology, LLC",
+    "Switchfast Technologies, LLC"
+   ],
+   "avoid": [
+    "Ascend Technologies Group, L.L.C.",
+    "Ascend Technology Group"
+   ],
+   "avoid_notes": [
+    "Ascend Technologies Group, L.L.C. (Derwood MD federal contractor, UEI XLSZP8XNVHF3, unrelated; also a Fort Myers FL registration of the same name)",
+    "Ascend Technology Group (Omaha NE MSP, UEI LTMPJFB5DXG1, parent Holding The Rope, Inc; unrelated namesake)"
+   ],
+   "ueis": [
+    {
+     "uei": "QLH4SU6NTMJ5",
+     "name": "EDAFIO TECHNOLOGIES, LLC (5400 Northshore Dr, North Little Rock AR)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Central US managed IT and security services provider with a Chicago office, backed by M/C Partners; the card board teamascend.applytojob.com links to teamascend.com, whose footer and privacy policy name Ascend Technologies, LLC. Offices in Illinois, Michigan, Texas, Oklahoma, Nebraska and Arkansas. Formed 2019 from West Monroe's managed services unit and Gratia; merged with Infogressive (Lincoln NE, July 2020, older than 5 years so left out of legal), bought Switchfast Technologies (Chicago, 2021), merged with Edafio Technology Partners (North Little Rock AR, 2024) and NvYA Technology (Oklahoma City, October 2024), and bought Xamin (2026, legal name not confirmed). Ascend Technologies, LLC has no USAspending registration. Edafio Technologies, LLC (QLH4SU6NTMJ5, $6,379 lifetime, none in FY2024-FY2026) is listed; Switchfast and NvYA appear only as sub-award recipients without UEIs. The PE owner M/C Partners is left out. Confidence is medium only because no SEC or state filing confirmed the HQ street address; the identity itself is pinned by the board-to-website link."
+  },
+  {
+   "id": "capgemini",
+   "names": [
+    "Capgemini"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Capgemini America, Inc.",
+    "Capgemini Government Solutions LLC",
+    "Capgemini North America, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "KK4BAS3K1JJ4",
+     "name": "CAP GEMINI (parent record, no address; alt names Capgemini North America Inc., Capgemini Government Solutions LLC)",
+     "level": "P"
+    },
+    {
+     "uei": "DR6MQ56MGFA5",
+     "name": "CAPGEMINI GOVERNMENT SOLUTIONS LLC (McLean VA)",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "IT consulting and outsourcing; Capgemini SE is the Paris-listed parent. The cards (Dallas and Irving TX, Atlanta GA) are on careers.capgemini.com and each posting's Brand field reads Capgemini, not Sogeti, Capgemini Engineering, Capgemini Invent, frog or WNS; no posting names the legal employer. The US entity behind Capgemini-brand roles is Capgemini America, Inc. (New Jersey corporation, 79 Fifth Ave, New York, per Rhode Island and Kentucky registry filings), held by Capgemini North America, Inc.; Capgemini Government Solutions LLC (McLean VA) is the federal arm. Unlike Siemens and NTT DATA, the cards share one board and one brand and the US legal names collide with nothing, so the entry is pinned, at medium because the postings do not name the entity. USAspending files Capgemini Government Solutions under the group parent record CAP GEMINI (KK4BAS3K1JJ4), whose only other child is Sogeti USA LLC (Miamisburg OH, $0); FY2024-FY2026 money under both UEIs went only to Capgemini Government Solutions. Rudram-Capgemini JV LLC (Rockledge FL) is self-parented, so a search over these UEIs does not count it. Sogeti USA LLC, Altran/Capgemini Engineering and WNS (acquired 2025; no US WNS record found in USAspending) hire under their own brands and stay out of legal. IGATE became Capgemini in 2016, outside the five-year window, and no US entity named Capgemini Technology Services could be confirmed."
+  },
+  {
+   "id": "ping-identity",
+   "names": [
+    "Ping Identity"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Ping Identity Corporation",
+    "Ping Identity Holding Corp.",
+    "ForgeRock, Inc.",
+    "ForgeRock US, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "J9DGYVYCJ3Z8",
+     "name": "PING IDENTITY CORP (Denver CO)",
+     "level": "P"
+    },
+    {
+     "uei": "LVPJQFHNC8L5",
+     "name": "FORGEROCK INC. (San Francisco CA)",
+     "level": "P"
+    },
+    {
+     "uei": "JTWNCMBVQEK6",
+     "name": "FORGEROCK US, INC. (San Francisco CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Identity and access management software, HQ 1001 17th St, Denver CO. Ping Identity Holding Corp. was the public parent until Thoma Bravo took it private in October 2022; Thoma Bravo combined it with ForgeRock in August 2023, and Ping Identity Corporation is now the contracting party in Ping's subscription and ForgeRock training agreements. ForgeRock, Inc. and ForgeRock US, Inc. (201 Mission St, San Francisco) are merged predecessors with their own self-parented USAspending records. All three UEIs hold past contracts (Ping $4.4M all years) but received no contract money in FY2024-FY2026. The cards are on Ping's Greenhouse board (one on jobicy), including a FedRAMP program role. Thoma Bravo is left out: its many other portfolio companies would swamp the numbers."
+  },
+  {
+   "id": "voyager-technologies",
+   "names": [
+    "Voyager Technologies"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Voyager Technologies, Inc.",
+    "Voyager Space Holdings, Inc.",
+    "Nanoracks, LLC",
+    "XO Markets Holdings, Inc.",
+    "Altius Space Machines, Inc.",
+    "ZIN Technologies, Inc.",
+    "Valley Tech Systems, Inc.",
+    "Space Micro, Inc.",
+    "ElectroMagnetic Systems, Inc.",
+    "ExoTerra Resource LLC",
+    "Pioneer Invention, LLC",
+    "Voyager Energetics, Inc.",
+    "EOS Energetics, Inc.",
+    "Goex Industries LLC",
+    "LeoCloud, Inc.",
+    "Astrobotic Technology, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "JNUCTVJMEJX9",
+     "name": "VOYAGER TECHNOLOGIES, INC. (Denver CO)",
+     "level": "P"
+    },
+    {
+     "uei": "V9HCCUSRE4J6",
+     "name": "NANORACKS, LLC (Webster TX)",
+     "level": "P"
+    },
+    {
+     "uei": "CKZNBDKC3KC5",
+     "name": "XO MARKETS HOLDINGS INC. (parent record, no address; alt name Nanoracks LLC)",
+     "level": "P"
+    },
+    {
+     "uei": "NQFFR1EKKZH1",
+     "name": "ALTIUS SPACE MACHINES, INC (Denver CO)",
+     "level": "P"
+    },
+    {
+     "uei": "Y9Y3LLQKWDN1",
+     "name": "ZIN TECHNOLOGIES, INC. (Cleveland OH)",
+     "level": "P"
+    },
+    {
+     "uei": "XADCKF4YLAZ3",
+     "name": "VALLEY TECH SYSTEMS, INC. (Folsom CA)",
+     "level": "P"
+    },
+    {
+     "uei": "ED9EEK4ZRZG4",
+     "name": "SPACE MICRO INC (San Diego CA)",
+     "level": "P"
+    },
+    {
+     "uei": "LAK4RFWL81H8",
+     "name": "ELECTROMAGNETIC SYSTEMS, INC (El Segundo CA)",
+     "level": "P"
+    },
+    {
+     "uei": "NNMCZN2CS7D9",
+     "name": "OPTICAL PHYSICS COMPANY IN NEVADA (Simi Valley CA)",
+     "level": "P"
+    },
+    {
+     "uei": "KG3LJWXMHJ25",
+     "name": "EXOTERRA RESOURCE LLC (Littleton CO)",
+     "level": "P"
+    },
+    {
+     "uei": "K4K5TTXNDSM3",
+     "name": "PIONEER INVENTION, LLC (Lakewood CO)",
+     "level": "P"
+    },
+    {
+     "uei": "KVPVC6LALZL7",
+     "name": "VOYAGER ENERGETICS, INC. (Penrose CO)",
+     "level": "P"
+    },
+    {
+     "uei": "GA14AUW89YL8",
+     "name": "GOEX INDUSTRIES LLC (Minden LA)",
+     "level": "P"
+    },
+    {
+     "uei": "WPX4YMDRN551",
+     "name": "THE LAUNCH COMPANY LLC (Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "JAQ3W2MGVNV1",
+     "name": "ASTROBOTIC TECHNOLOGY INC (Pittsburgh PA)",
+     "level": "P"
+    },
+    {
+     "uei": "DPFFPV565K56",
+     "name": "ASTROBOTIC TECHNOLOGY INC (parent record of JAQ3W2MGVNV1, no address)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Defense, national security and space company, HQ 1225 17th St, Denver CO; NYSE: VOYG since June 2025; formerly Voyager Space Holdings, Inc.; converted from a Delaware to a Texas corporation on June 18, 2026. The UEIs are every US subsidiary on its FY2025 10-K Exhibit 21 that USAspending records as its own parent, each checked by address: Nanoracks and its holding company XO Markets, Altius, ZIN, Valley Tech, Space Micro, ElectroMagnetic Systems (bought August 2025), Optical Physics Company (May 2025), ExoTerra (October 2025), Pioneer Invention (Pioneer Astronautics), Voyager Energetics (formerly EOS Energetics; Estes Energetics deal November 2025) and Goex Industries, The Launch Company, plus Astrobotic Technology, Inc. (Pittsburgh), bought July 10, 2026 per the Q3 2026 10-Q, under both of its parent records. FY2024-FY2026 money under these UEIs went only to these units; no joint venture or sold unit appears, so exclude_ueis is empty. Starlab Space, LLC is the consolidated space-station joint venture and has no USAspending record; it is not in legal. Left out of legal: The Launch Company, LLC (its name reduces to Launch, shared with unrelated registrations) and Optical Physics Company, Inc. (a separate Reno NV registration under the bare name could not be tied to it); both UEIs stay. Left out of ueis: a second EXOTERRA RESOURCE LLC record (TNW9S2ZMKKZ3) with no address, Optimum Technologies LLC (Sterling VA; not on Exhibit 21 and no acquisition found), and the namesakes Voyager Space Technologies Inc (UC San Diego address) and Starlab Inc (Knoxville TN). LeoCloud, Inc. has no USAspending record."
+  },
+  {
+   "id": "ford-motor-company",
+   "names": [
+    "Ford Motor Company"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Ford Motor Company",
+    "Ford Motor Credit Company LLC",
+    "Ford Global Technologies, LLC",
+    "Troy Design & Manufacturing Co."
+   ],
+   "avoid": [
+    "BlueOval SK, LLC"
+   ],
+   "avoid_notes": [
+    "BlueOval SK, LLC (Ford and SK On battery joint venture, recipient-only record FP55UA9SD2Y4, not under Ford's UEIs)"
+   ],
+   "ueis": [
+    {
+     "uei": "NJRAXBU5ZS39",
+     "name": "FORD MOTOR COMPANY (1 American Rd, Dearborn MI)",
+     "level": "P"
+    },
+    {
+     "uei": "KTKSAXJJUM87",
+     "name": "FORD MOTOR COMPANY (1 American Rd, Dearborn MI)",
+     "level": "P"
+    },
+    {
+     "uei": "JGBRNSWKMB78",
+     "name": "FORD MOTOR CO (PO Box 1718, Dearborn MI)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "NN54WM3APJB7",
+    "QJZREFKP84Y4",
+    "G2W8NPZ7JZ75"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Automaker HQ in Dearborn MI; federal money is mostly fleet vehicle sales through FORD MOTOR CO QD3MLADL7366 (1 American Rd, Dearborn), a child of all three Dearborn parent records listed. Children under JGBRNSWKMB78 are Ford's own: Ford Motor Credit Company LLC (Atlanta GA), Ford Motor Land Development Corporation, Troy Design & Manufacturing Co. (Redford MI), the Washington DC government affairs office, Livonia MI, and Ford-Werke GmbH (Cologne). Every FORD MOTOR COMPANY record checked carries a Ford address; the one exception is a $10,000 no-UEI record at a Harper Woods MI house, left out. Excluded: Midway Ford Truck Center, Inc. NN54WM3APJB7 (independent Kansas City MO Ford truck dealer listed as a child of KTKSAXJJUM87, $7,820 FY2024-26); TransLoc Inc. QJZREFKP84Y4 (sold to Modaxo in March 2022); Princeton Lightwave Inc. G2W8NPZ7JZ75 (Argo AI unit, the Ford/VW venture shut in 2022). BlueOval SK is a joint venture and sits outside Ford's UEIs. Ford Pro and Latitude AI have no USAspending records of their own; Ford Global Technologies, LLC holds Ford's patents and appears in patent captions."
+  },
+  {
+   "id": "gainwell-technologies",
+   "names": [
+    "Gainwell Technologies"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Gainwell Technologies LLC"
+   ],
+   "avoid": [
+    "Health Management Systems, Inc.",
+    "Health Management Systems Corporation",
+    "HMS Holdings Corp"
+   ],
+   "avoid_notes": [
+    "Health Management Systems, Inc. (unrelated Detroit MI registrant VTA2QLGZNQ46 with the same name as Gainwell's HMS unit, so the bare name cannot tell them apart)",
+    "Health Management Systems Corporation (unrelated Plano TX firm J2QWMHXC5VM1, dba Korr Medical Technologies)",
+    "HMS Holdings Corp (unrelated Chicago IL small business at 6020 W Higgins, an SBA-loan registrant with no UEI)"
+   ],
+   "ueis": [
+    {
+     "uei": "R5J6HERC6MJ4",
+     "name": "GAINWELL TECHNOLOGIES LLC (225 E John Carpenter Fwy, Irving TX)",
+     "level": "P"
+    },
+    {
+     "uei": "ZHEDD9DHRMR7",
+     "name": "HMS HOLDINGS CORP. (5615 High Point Dr, Irving TX)",
+     "level": "P"
+    },
+    {
+     "uei": "GDC4XJGNZ863",
+     "name": "HEALTH MANAGEMENT SYSTEMS, INC. (225 E John Carpenter Fwy, Irving TX)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "MQL5DMJGJJL5"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Medicaid IT and services firm HQ in Irving TX, formed in 2020 when Veritas Capital bought DXC's US state and local health business; it bought HMS Holdings in April 2021. Most of its revenue is state Medicaid contracts, which USAspending does not carry, so the federal numbers are small. HMS Holdings Corp. (old HMS HQ address) and Health Management Systems, Inc. (Gainwell's own HQ address, self-parented) are both its own. Health Management Systems, Inc. stays out of legal because unrelated Detroit and Plano registrants share the name, and HMS Holdings Corp. stays out because an unrelated Chicago small business has that name; both HMS UEIs are still listed. In the 2021 deal Cotiviti took HMS's health-plan and federal lines (RAC, VA RAC), so Cotiviti Gov Services, LLC MQL5DMJGJJL5 (South Jordan UT, still listed as an HMS Holdings child) is excluded. HealthDataInsights, Inc. and Permedion, Inc. are also listed as HMS Holdings children; whether they went to Cotiviti is unconfirmed, and neither received money in FY2024-26. Veritas Capital, the PE owner, is left out because its other holdings would swamp the numbers; DXC Technology is a separate company."
+  },
+  {
+   "id": "levelblue",
+   "names": [
+    "LevelBlue"
+   ],
+   "kind": "private company",
+   "legal": [
+    "LevelBlue, LLC",
+    "Trustwave Holdings, Inc.",
+    "Trustwave Government Solutions, LLC",
+    "Stroz Friedberg, LLC",
+    "Elysium Digital L.L.C.",
+    "Cybereason Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "TKATEMXB2DF5",
+     "name": "TRUSTWAVE CORPORATION (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "F7UXBNKG25K9",
+     "name": "TRUSTWAVE GOVERNMENT SOLUTIONS, LLC (11600 Sunrise Valley Dr, Reston VA)",
+     "level": "C"
+    },
+    {
+     "uei": "ELARANYRLN75",
+     "name": "STROZ FRIEDBERG LLC (165 Broadway, New York NY)",
+     "level": "P"
+    },
+    {
+     "uei": "CW3SWNH5BRF6",
+     "name": "ELYSIUM DIGITAL L.L.C. (53 State St, Boston MA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Managed security services firm HQ in Dallas TX (311 S Akard), spun out of AT&T Cybersecurity in 2024 as a WillJam Ventures/AT&T venture; its contracting entity is LevelBlue, LLC. It bought Aon's Stroz Friedberg and Elysium Digital in 2025, closed Trustwave on 2025-08-19 and Cybereason on 2025-11-25. The cards' Dayforce tenant (namespace twh) names LevelBlue LLC as the employer. LevelBlue and Cybereason have no USAspending records. Trustwave Corporation TKATEMXB2DF5 parents Trustwave Holdings (Chicago), Trustwave Government Solutions (Reston VA) and old Trustwave buys; TGS is also listed directly because its records carry other parents (Temasek and a Singtel-era record F2P3CW9Y6MK9 with alt name Singapore Telecom USA Inc, left out). FY2024 money predates LevelBlue's ownership. Two other records named Stroz Friedberg LLC (E5UNQ46VW5J9, TB3NDM2CU9K1) are Aon-era parent records whose children are Aon units and Alvogen, so they stay out. LevelBlue's 2025-08-01 completion release names Stroz Friedberg and Elysium Digital as the Aon groups it bought. AT&T, a co-owner, is left out: its other business would swamp the numbers."
   }
  ],
  "unclear": [
