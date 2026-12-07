@@ -9030,7 +9030,6 @@
    "legal": [
     "IREN Limited",
     "IE US Operations, Inc.",
-    "Podtech Data Centers Inc.",
     "Iris Energy Limited"
    ],
    "avoid": [],
@@ -9039,7 +9038,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "medium",
-   "notes": "Nasdaq-listed AI cloud and data-center operator (Childress and Sweetwater TX), parent IREN Limited, an Australian company formerly Iris Energy Limited (renamed November 2024). Cards link to its HiBob board. Its US postings name the employing entity as IE US Operations, Inc., and some data-center postings name Podtech Data Centers Inc., both 'members of the IREN Group'. No USAspending recipient under IREN, Iris Energy, IE US Operations or Podtech; no federal contracts found, so $0 is expected. Other US subsidiaries in its 10-K Exhibit 21.1 (IE US Hardware 1 Inc., IE US Hardware 3 LLC, IE US Holdings Inc.) hold assets and contracts, not staff, and are left out."
+   "notes": "Nasdaq-listed AI cloud and data-center operator (Childress and Sweetwater TX), parent IREN Limited, an Australian company formerly Iris Energy Limited (renamed November 2024). Cards link to its HiBob board. Its US postings name the employing entity as IE US Operations, Inc.; Podtech Data Centers Inc., which employs its Canadian staff, is a Canadian company and left out. No USAspending recipient under IREN, Iris Energy or IE US Operations and no federal contracts, so $0 is expected. Other US subsidiaries in its 10-K Exhibit 21.1 (IE US Hardware 1 Inc., IE US Hardware 3 LLC, IE US Holdings Inc.) hold assets and contracts, not staff, and are left out."
   },
   {
    "id": "rapidfort",
@@ -9085,7 +9084,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "high",
-   "notes": "Cyber range and training platform company; cards link to its Ashby board (simspace-corporation). Moved its headquarters from Boston to Orlando FL in 2026, which matches the UEI's address; an older Boston record (320 Congress St) has no UEI. Army PCTE work and other DoD awards. No subsidiaries or name collisions found."
+   "notes": "Cyber range and training platform company; cards link to its Ashby board (simspace-corporation). Moved its headquarters from Boston to Orlando FL in 2026, which matches the UEI's address; an older Boston record (320 Congress St) has no UEI. Army PCTE work and other DoD awards. No subsidiaries or name collisions found. Its last prime contract money ($1.09M) was in FY2024, so FY2025 onward shows $0; its large PCTE award does not appear as a prime contract."
   },
   {
    "id": "bonneville-power-administration",
@@ -9167,15 +9166,27 @@
    ],
    "kind": "private company",
    "legal": [
+    "JSTOOGOOD LLC",
     "Joint Strategic Technologies"
    ],
    "avoid": [],
    "avoid_notes": [],
-   "ueis": [],
+   "ueis": [
+    {
+     "uei": "J7M9KNLGXKR4",
+     "name": "JSTOOGOOD LLC (596 N Kimball Ave, Southlake TX)",
+     "level": "P"
+    },
+    {
+     "uei": "YF9BYCMXL5W4",
+     "name": "JSTOOGOOD LLC",
+     "level": "P"
+    }
+   ],
    "exclude_ueis": [],
    "vt": null,
-   "confidence": "medium",
-   "notes": "Joint Strategic Technologies (JST, jstcorp.com), a small federal and national-security services firm founded 2013; its ApplicantPro board (jstcorp) describes the company as Joint Strategic Technologies (JST). Not the connector maker JST Corp. (Waukegan IL) or J.S.T. Mfg. USAspending has only an unregistered record under this name with no UEI, so it appears to work as a subcontractor and shows $0. The entity suffix is not confirmed; it does not affect matching."
+   "confidence": "high",
+   "notes": "Joint Strategic Technologies (JST, jstcorp.com), a small SDVOSB/WOSB federal and national-security services firm founded 2013; its ApplicantPro board (jstcorp) and site describe the company as Joint Strategic Technologies (JST). Its registered name is JSTOOGOOD LLC (Southlake TX; the site links to linkedin.com/company/jstoogood-llc), which holds its prime contracts; YF9BYCMXL5W4 is the parent USAspending gives J7M9KNLGXKR4, and an unregistered 'Joint Strategic Technologies' record shares the address of an unregistered JSTOOGOOD LLC record. Not the connector maker JST Corp. (Waukegan IL) or J.S.T. Mfg."
   },
   {
    "id": "mantech",
@@ -9188,7 +9199,8 @@
     "ManTech Advanced Systems International, Inc.",
     "Definitive Logic Corporation",
     "Gryphon Technologies, L.C.",
-    "Tapestry Technologies, Inc."
+    "Tapestry Technologies, Inc.",
+    "Elder Research, Inc."
    ],
    "avoid": [],
    "avoid_notes": [],
@@ -9232,6 +9244,11 @@
      "uei": "PLFNQLGL8373",
      "name": "TAPESTRY TECHNOLOGIES, INC. (Chambersburg PA)",
      "level": "P"
+    },
+    {
+     "uei": "ER1GY7796WG8",
+     "name": "ELDER RESEARCH, INC. (701 E Water St, Charlottesville VA)",
+     "level": "P"
     }
    ],
    "exclude_ueis": [
@@ -9252,7 +9269,7 @@
    ],
    "vt": null,
    "confidence": "high",
-   "notes": "Herndon VA defense and intelligence IT contractor, private since Carlyle bought it in September 2022; cards link to careers.mantech.com. MLA8BNWPUXD1 is the operating parent (ManTech Advanced Systems International and most units). KZA5CX3J8KE8 is a second ManTech International parent record that USAspending also attaches to other Carlyle portfolio companies (StandardAero units, Aero Turbine, Unison, IMIA, TCW, ECI Software, Net Health, Electron Beam Development); those are excluded. Its own acquisitions are kept: Tapestry Technologies (December 2020), Gryphon Technologies (2021, with Schafer Government Services and PGFM Solutions, which Gryphon bought in 2019) and Definitive Logic (September 2023). EWA-JV, LLC is a joint venture and excluded. The Carlyle Group itself is left out as a conglomerate parent."
+   "notes": "Herndon VA defense and intelligence IT contractor, private since Carlyle bought it in September 2022; cards link to careers.mantech.com. MLA8BNWPUXD1 is the operating parent (ManTech Advanced Systems International and most units). KZA5CX3J8KE8 is a second ManTech International parent record that USAspending also attaches to other Carlyle portfolio companies (StandardAero units, Aero Turbine, Unison, IMIA, TCW, ECI Software, Net Health, Electron Beam Development); those are excluded. Its own acquisitions are kept: Tapestry Technologies (December 2020), Gryphon Technologies (2021, with Schafer Government Services and PGFM Solutions, which Gryphon bought in 2019) Definitive Logic (September 2023) and Elder Research (December 2025), which USAspending still records as its own parent. EWA-JV, LLC is a joint venture and excluded. The Carlyle Group itself is left out as a conglomerate parent."
   },
   {
    "id": "the-tatitlek-corporation",
@@ -9269,7 +9286,9 @@
     "Tatitlek Management Services, LLC",
     "Tatitlek Universal Services, Inc.",
     "Tatitlek Management, Inc.",
-    "GeoNorth, LLC"
+    "GeoNorth, LLC",
+    "Tatitlek Training Services, Inc.",
+    "Port Fidalgo Constructors, Inc."
    ],
    "avoid": [],
    "avoid_notes": [],
@@ -9308,12 +9327,22 @@
      "uei": "NKCJJ6K1VB85",
      "name": "GEONORTH, LLC (Anchorage AK)",
      "level": "P"
+    },
+    {
+     "uei": "HZMLPMNZ37J8",
+     "name": "TATITLEK TRAINING SERVICES, INC. (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "RJ8YYC4VJ6F5",
+     "name": "PORT FIDALGO CONSTRUCTORS INC (10701 N Garnett St, Oklahoma City OK)",
+     "level": "P"
     }
    ],
    "exclude_ueis": [],
    "vt": null,
    "confidence": "high",
-   "notes": "Alaska Native village corporation in Anchorage whose operating subsidiaries do federal IT, logistics and support work (8(a)); cards link to its iCIMS board (careers-tatitlek), which hires for all of them. Parents JUR8UL7JVLG7 (Tatitlek Support Services, Tatitlek Management, GeoNorth, Port Fidalgo Constructors, Tatitlek Contractors and others) and G73YYQU737U4 (Tatitlek Technologies); Tatitlek Federal, Government, Management and Universal Services are self-parented at the same Anchorage address and listed separately. The Native Village of Tatitlek (the tribe) is a different body and does not share a normalized name."
+   "notes": "Alaska Native village corporation in Anchorage whose operating subsidiaries do federal IT, logistics and support work (8(a)); cards link to its iCIMS board (careers-tatitlek), which hires for all of them. Parents JUR8UL7JVLG7 (Tatitlek Support Services, Tatitlek Management, GeoNorth, Port Fidalgo Constructors, Tatitlek Contractors and others) and G73YYQU737U4 (Tatitlek Technologies); Tatitlek Federal, Government, Management, Universal and Training Services are self-parented at the same Anchorage address and listed separately. The Native Village of Tatitlek (the tribe) is a different body and does not share a normalized name. Port Fidalgo Constructors also has an Oklahoma City parent record (RJ8YYC4VJ6F5, alternate name Tatitlek Corporation) that carries part of its Anchorage unit's money, so it is listed too."
   },
   {
    "id": "1kosmos",
@@ -9322,8 +9351,7 @@
    ],
    "kind": "private company",
    "legal": [
-    "1Kosmos, Inc.",
-    "OneKosmos Inc."
+    "1Kosmos, Inc."
    ],
    "avoid": [],
    "avoid_notes": [],
@@ -9331,24 +9359,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "high",
-   "notes": "Identity verification and passwordless authentication company, Iselin NJ; cards link to its Workable board. Its site footer reads 1Kosmos, Inc. and its privacy policy names OneKosmos Inc., so both spellings are listed. It sells to the public sector through resellers; no USAspending recipient under either name, so $0."
-  },
-  {
-   "id": "ag-consulting-partners-inc",
-   "names": [
-    "AG Consulting Partners, Inc."
-   ],
-   "kind": "private company",
-   "legal": [
-    "AG Consulting Partners, Inc."
-   ],
-   "avoid": [],
-   "avoid_notes": [],
-   "ueis": [],
-   "exclude_ueis": [],
-   "vt": null,
-   "confidence": "medium",
-   "notes": "Redmond WA consulting firm founded 2009 that places W-2 consultants (program, project, change management, Power Platform) mostly on site at large Seattle-area clients; cards come through Workable. The cards name it as the employer, but the work is often done at a client, which the card does not name. USAspending has only an unregistered record under this name (Renton WA, no UEI), so no UEI and $0."
+   "notes": "Identity verification and passwordless authentication company, Edison NJ (399 Thornall St, per its privacy policy); cards link to its Workable board. Its privacy policy uses both 1Kosmos, Inc. and One Kosmos Inc.; the second spelling is left out because USAspending's unregistered One Kosmos Inc. records sit at a Jersey City apartment and cannot be tied to the company. It sells to government through Carahsoft (GSA schedule, Login.gov BPA); no USAspending recipient under its name, so $0."
   },
   {
    "id": "aflac",
@@ -9368,7 +9379,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "high",
-   "notes": "Columbus GA supplemental insurer (NYSE: AFL); cards link to careers.aflac.com. Its US insurers are American Family Life Assurance Company of Columbus, American Family Life Assurance Company of New York and Continental American Insurance Company (Aflac Group Insurance). USAspending has no registered recipient under any of these names; the records named Aflac are individual agents' DBAs, so no UEI and $0, which fits an insurer that sells to employers rather than to federal agencies."
+   "notes": "Columbus GA supplemental insurer (NYSE: AFL); cards link to careers.aflac.com. Its US insurers are American Family Life Assurance Company of Columbus, American Family Life Assurance Company of New York and Continental American Insurance Company (Aflac Group Insurance). USAspending has no registered recipient under any of these names; the records named Aflac are individual agents' DBAs, so no UEI and $0, which fits an insurer that sells to employers rather than to federal agencies. Tier One Insurance Company, another Aflac insurer (dental, vision, Medicare Supplement), is left out of legal because its name equals Tier One Insurance LLC of Overland Park KS, an unrelated firm."
   },
   {
    "id": "anaconda",
@@ -9395,7 +9406,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "high",
-   "notes": "Python data-science platform company (formerly Continuum Analytics, renamed 2017), Austin TX; cards link to its Rippling board. Its legal name equals that of an unrelated Anaconda Inc in Walnut Ridge AR once the suffix is dropped, so name-matched records cannot be told apart; contracts match by UEI. Many other Anaconda-named bodies (Anaconda MT county, housing authority, school district) do not share the normalized name."
+   "notes": "Python data-science platform company (formerly Continuum Analytics, renamed 2017), Austin TX; cards link to its Rippling board. Its legal name equals that of an unrelated Anaconda Inc in Walnut Ridge AR once the suffix is dropped, so name-matched records cannot be told apart; contracts match by UEI. Many other Anaconda-named bodies (Anaconda MT county, housing authority, school district) do not share the normalized name. It bought Outerbounds (Metaflow) in April 2026; Outerbounds has no USAspending recipient. PythonAnywhere and EduBlocks, earlier buys, are UK companies."
   },
   {
    "id": "antigen-security",
@@ -9404,7 +9415,24 @@
    ],
    "kind": "private company",
    "legal": [
-    "Antigen Security"
+    "Antigen Security, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Flint MI incident-response and managed detection firm founded 2020; cards link to its BambooHR board (antigensecurity). Its October 2025 press release names it Antigen Security, LLC. No USAspending recipient under the name, so $0."
+  },
+  {
+   "id": "airlock-digital",
+   "names": [
+    "Airlock Digital"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Airlock Digital, Inc."
    ],
    "avoid": [],
    "avoid_notes": [],
@@ -9412,7 +9440,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "medium",
-   "notes": "Flint MI incident-response and managed detection firm founded 2020; cards link to its BambooHR board (antigensecurity). The entity suffix is not confirmed (it does not affect matching). No USAspending recipient under the name, so $0."
+   "notes": "Application-allowlisting company founded in Adelaide, Australia (Airlock Digital Pty Ltd, ACN 169 643 770), with a US office in Atlanta GA; cards link to its Greenhouse postings via airlockdigital.com/openings (remote US, Denver). Its privacy policy names Airlock Digital Inc. (600 W Peachtree St NW, Atlanta) alongside the Pty Ltd. No USAspending recipient under the name, so $0. Confidence medium: the postings do not say which entity employs US hires."
   }
  ],
  "unclear": [
@@ -9477,8 +9505,8 @@
    "why": "The jobs.siemens.com board covers many separate US units of Siemens AG, and its postings' Siemens Corporation shares its bare name with other registrations (Siemens PLC, Siemens Ltd, Siemens, Inc.), so the card name cannot be tied to one employer's records."
   },
   {
-   "name": "Airlock Digital",
-   "why": "Australian application-allowlisting company (Airlock Digital Pty Ltd, Adelaide); its privacy policy and site name no US legal entity, and the Denver remote hires may run through an employer of record."
+   "name": "AG Consulting Partners, Inc.",
+   "why": "Redmond WA consulting firm whose cards are contract placements at clients it does not name (Microsoft on site, a healthcare operator), so the employer behind a card cannot be identified."
   }
  ]
 }
