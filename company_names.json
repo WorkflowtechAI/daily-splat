@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-05",
+ "reviewed": "2026-12-07",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -9020,6 +9020,399 @@
    "vt": null,
    "confidence": "medium",
    "notes": "Managed security services firm HQ in Dallas TX (311 S Akard), spun out of AT&T Cybersecurity in 2024 as a WillJam Ventures/AT&T venture; its contracting entity is LevelBlue, LLC. It bought Aon's Stroz Friedberg and Elysium Digital in 2025, closed Trustwave on 2025-08-19 and Cybereason on 2025-11-25. The cards' Dayforce tenant (namespace twh) names LevelBlue LLC as the employer. LevelBlue and Cybereason have no USAspending records. Trustwave Corporation TKATEMXB2DF5 parents Trustwave Holdings (Chicago), Trustwave Government Solutions (Reston VA) and old Trustwave buys; TGS is also listed directly because its records carry other parents (Temasek and a Singtel-era record F2P3CW9Y6MK9 with alt name Singapore Telecom USA Inc, left out). FY2024 money predates LevelBlue's ownership. Two other records named Stroz Friedberg LLC (E5UNQ46VW5J9, TB3NDM2CU9K1) are Aon-era parent records whose children are Aon units and Alvogen, so they stay out. LevelBlue's 2025-08-01 completion release names Stroz Friedberg and Elysium Digital as the Aon groups it bought. AT&T, a co-owner, is left out: its other business would swamp the numbers."
+  },
+  {
+   "id": "iren",
+   "names": [
+    "IREN"
+   ],
+   "kind": "public company",
+   "legal": [
+    "IREN Limited",
+    "IE US Operations, Inc.",
+    "Podtech Data Centers Inc.",
+    "Iris Energy Limited"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Nasdaq-listed AI cloud and data-center operator (Childress and Sweetwater TX), parent IREN Limited, an Australian company formerly Iris Energy Limited (renamed November 2024). Cards link to its HiBob board. Its US postings name the employing entity as IE US Operations, Inc., and some data-center postings name Podtech Data Centers Inc., both 'members of the IREN Group'. No USAspending recipient under IREN, Iris Energy, IE US Operations or Podtech; no federal contracts found, so $0 is expected. Other US subsidiaries in its 10-K Exhibit 21.1 (IE US Hardware 1 Inc., IE US Hardware 3 LLC, IE US Holdings Inc.) hold assets and contracts, not staff, and are left out."
+  },
+  {
+   "id": "rapidfort",
+   "names": [
+    "RAPIDFORT"
+   ],
+   "kind": "private company",
+   "legal": [
+    "RapidFort, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "QLTEAANJEWN9",
+     "name": "RAPIDFORT INC (440 N Wolfe Rd, Sunnyvale CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Software supply-chain and container security company, Sunnyvale CA; cards link to its Greenhouse board (rapidfortinc). Holds Air Force (AFRL) and other DoD contracts directly; the one USAspending registration is its own and self-parented. No subsidiaries or name collisions found."
+  },
+  {
+   "id": "simspace-corporation",
+   "names": [
+    "SimSpace Corporation"
+   ],
+   "kind": "private company",
+   "legal": [
+    "SimSpace Corporation"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "Z9SHQVD65NU9",
+     "name": "SIMSPACE CORP (2200 N Alafaya Trl, Orlando FL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Cyber range and training platform company; cards link to its Ashby board (simspace-corporation). Moved its headquarters from Boston to Orlando FL in 2026, which matches the UEI's address; an older Boston record (320 Congress St) has no UEI. Army PCTE work and other DoD awards. No subsidiaries or name collisions found."
+  },
+  {
+   "id": "bonneville-power-administration",
+   "names": [
+    "Bonneville Power Administration"
+   ],
+   "kind": "government",
+   "legal": [
+    "Bonneville Power Administration"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Federal power marketing administration within the US Department of Energy, Portland OR; cards link to USAJOBS. It is a federal agency, not a contractor: the USAspending record under its name (Y9ACL91VNGB8, child of 'Government of the United States') is the agency receiving funds, so no UEI is listed. Its employees' labor and discrimination cases go to the FLRA and EEOC, and federal court captions usually name the Secretary of Energy, so few records will match."
+  },
+  {
+   "id": "gormat",
+   "names": [
+    "Gormat"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Gormat, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "F1THJFAGJLE6",
+     "name": "GORMAT, LLC (24 Welwyn Way, Rockville MD)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Rockville MD cybersecurity and engineering firm (zero-trust and cleared work), on the MDA SHIELD vehicle; cards come through Himalayas. Its own prime obligations are tiny ($500). Axiom Consultants, Inc. (NAJ5CENB9E68, about $35M in contracts FY2024-FY2026) shares its Rockville address and GovTribe calls Gormat 'part of' Axiom, but USAspending does not link them and no primary source confirms ownership, so Axiom is left out. Confidence medium for that reason."
+  },
+  {
+   "id": "ishpi-information-technologies-inc-ishpi",
+   "names": [
+    "Ishpi Information Technologies, Inc. (ISHPI)"
+   ],
+   "kind": "private company",
+   "legal": [
+    "ISHPI Information Technologies, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "LN96DPZY5955",
+     "name": "ISHPI INFORMATION TECHNOLOGIES INC. (6900 Harbour View Blvd, Suffolk VA)",
+     "level": "P"
+    },
+    {
+     "uei": "SCR9NLDU36S4",
+     "name": "ISHPI INFORMATION TECHNOLOGIES, INC.",
+     "level": "P"
+    },
+    {
+     "uei": "EC77WZGA2EC7",
+     "name": "ISHPI INFORMATION TECHNOLOGIES, INC. (6900 Harbour View Blvd Ste E, Suffolk VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Service-disabled veteran-owned cyber and IT contractor, Mount Pleasant SC with its main operation in Suffolk VA; cards link to its iCIMS board (careers-ishpi). Three registrations of the company itself; SCR9NLDU36S4 is the parent USAspending gives LN96DPZY5955. Its joint ventures (STI Federal - ISHPI Alliance LLC, Interop-ISHPI JV LLC, Konark-ISHPI JV LLC) are separate entities and are not listed; none falls inside the search."
+  },
+  {
+   "id": "jst",
+   "names": [
+    "JST"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Joint Strategic Technologies"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Joint Strategic Technologies (JST, jstcorp.com), a small federal and national-security services firm founded 2013; its ApplicantPro board (jstcorp) describes the company as Joint Strategic Technologies (JST). Not the connector maker JST Corp. (Waukegan IL) or J.S.T. Mfg. USAspending has only an unregistered record under this name with no UEI, so it appears to work as a subcontractor and shows $0. The entity suffix is not confirmed; it does not affect matching."
+  },
+  {
+   "id": "mantech",
+   "names": [
+    "ManTech"
+   ],
+   "kind": "private company",
+   "legal": [
+    "ManTech International Corporation",
+    "ManTech Advanced Systems International, Inc.",
+    "Definitive Logic Corporation",
+    "Gryphon Technologies, L.C.",
+    "Tapestry Technologies, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "MLA8BNWPUXD1",
+     "name": "MANTECH INTERNATIONAL CORPORATION (2251 Corporate Park Dr, Herndon VA)",
+     "level": "P"
+    },
+    {
+     "uei": "KZA5CX3J8KE8",
+     "name": "MANTECH INTERNATIONAL CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "ZQARECWNRPP1",
+     "name": "MANTECH INTERNATIONAL CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "CSCCUJ2JNLF3",
+     "name": "MANTECH SRS TECHNOLOGIES, INC. (Herndon VA)",
+     "level": "P"
+    },
+    {
+     "uei": "LS7WLM8JFW99",
+     "name": "DEFINITIVE LOGIC CORPORATION (4121 Wilson Blvd, Arlington VA)",
+     "level": "P"
+    },
+    {
+     "uei": "ZNDDLJMNCJA7",
+     "name": "GRYPHON TECHNOLOGIES, L.C. (80 M St SE, Washington DC)",
+     "level": "P"
+    },
+    {
+     "uei": "DUN6EJ4H75K8",
+     "name": "GRYPHON TECHNOLOGIES, INC. (80 M St SE, Washington DC)",
+     "level": "P"
+    },
+    {
+     "uei": "PLFNQLGL8373",
+     "name": "TAPESTRY TECHNOLOGIES, INC. (Chambersburg PA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "DK4FFWX369H9",
+    "NX7AKKMMC9G1",
+    "NQMZHBRH6L67",
+    "C172RTVBFLZ3",
+    "KXHGPQE751V1",
+    "LUMJB673C9K9",
+    "WK4KLC4ZBNF8",
+    "LAE2E4PBDY23",
+    "EDNNTCM7SUS8",
+    "NRGUWZZZ7V13",
+    "C6H6R8PBFXD5",
+    "ZGF6ESMNCKU8",
+    "MQZXBXNMXUU9",
+    "MTXCER77JJ36"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Herndon VA defense and intelligence IT contractor, private since Carlyle bought it in September 2022; cards link to careers.mantech.com. MLA8BNWPUXD1 is the operating parent (ManTech Advanced Systems International and most units). KZA5CX3J8KE8 is a second ManTech International parent record that USAspending also attaches to other Carlyle portfolio companies (StandardAero units, Aero Turbine, Unison, IMIA, TCW, ECI Software, Net Health, Electron Beam Development); those are excluded. Its own acquisitions are kept: Tapestry Technologies (December 2020), Gryphon Technologies (2021, with Schafer Government Services and PGFM Solutions, which Gryphon bought in 2019) and Definitive Logic (September 2023). EWA-JV, LLC is a joint venture and excluded. The Carlyle Group itself is left out as a conglomerate parent."
+  },
+  {
+   "id": "the-tatitlek-corporation",
+   "names": [
+    "The Tatitlek Corporation"
+   ],
+   "kind": "private company",
+   "legal": [
+    "The Tatitlek Corporation",
+    "Tatitlek Support Services, Inc.",
+    "Tatitlek Technologies, LLC",
+    "Tatitlek Federal Services, LLC",
+    "Tatitlek Government Services, LLC",
+    "Tatitlek Management Services, LLC",
+    "Tatitlek Universal Services, Inc.",
+    "Tatitlek Management, Inc.",
+    "GeoNorth, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "JUR8UL7JVLG7",
+     "name": "THE TATITLEK CORPORATION (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "G73YYQU737U4",
+     "name": "TATITLEK CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "NWH9FNLK5KK1",
+     "name": "TATITLEK FEDERAL SERVICES LLC (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "MTERNXL8H5S7",
+     "name": "TATITLEK GOVERNMENT SERVICES, LLC (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "FETUZVEP11M6",
+     "name": "TATITLEK MANAGEMENT SERVICES, LLC (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "RN3HXJFWXMY4",
+     "name": "TATITLEK UNIVERSAL SERVICES INC (561 E 36th Ave, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "NKCJJ6K1VB85",
+     "name": "GEONORTH, LLC (Anchorage AK)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Alaska Native village corporation in Anchorage whose operating subsidiaries do federal IT, logistics and support work (8(a)); cards link to its iCIMS board (careers-tatitlek), which hires for all of them. Parents JUR8UL7JVLG7 (Tatitlek Support Services, Tatitlek Management, GeoNorth, Port Fidalgo Constructors, Tatitlek Contractors and others) and G73YYQU737U4 (Tatitlek Technologies); Tatitlek Federal, Government, Management and Universal Services are self-parented at the same Anchorage address and listed separately. The Native Village of Tatitlek (the tribe) is a different body and does not share a normalized name."
+  },
+  {
+   "id": "1kosmos",
+   "names": [
+    "1Kosmos"
+   ],
+   "kind": "private company",
+   "legal": [
+    "1Kosmos, Inc.",
+    "OneKosmos Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Identity verification and passwordless authentication company, Iselin NJ; cards link to its Workable board. Its site footer reads 1Kosmos, Inc. and its privacy policy names OneKosmos Inc., so both spellings are listed. It sells to the public sector through resellers; no USAspending recipient under either name, so $0."
+  },
+  {
+   "id": "ag-consulting-partners-inc",
+   "names": [
+    "AG Consulting Partners, Inc."
+   ],
+   "kind": "private company",
+   "legal": [
+    "AG Consulting Partners, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Redmond WA consulting firm founded 2009 that places W-2 consultants (program, project, change management, Power Platform) mostly on site at large Seattle-area clients; cards come through Workable. The cards name it as the employer, but the work is often done at a client, which the card does not name. USAspending has only an unregistered record under this name (Renton WA, no UEI), so no UEI and $0."
+  },
+  {
+   "id": "aflac",
+   "names": [
+    "Aflac"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Aflac Incorporated",
+    "American Family Life Assurance Company of Columbus",
+    "American Family Life Assurance Company of New York",
+    "Continental American Insurance Company"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Columbus GA supplemental insurer (NYSE: AFL); cards link to careers.aflac.com. Its US insurers are American Family Life Assurance Company of Columbus, American Family Life Assurance Company of New York and Continental American Insurance Company (Aflac Group Insurance). USAspending has no registered recipient under any of these names; the records named Aflac are individual agents' DBAs, so no UEI and $0, which fits an insurer that sells to employers rather than to federal agencies."
+  },
+  {
+   "id": "anaconda",
+   "names": [
+    "Anaconda"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Anaconda, Inc."
+   ],
+   "avoid": [
+    "Anaconda Inc"
+   ],
+   "avoid_notes": [
+    "Anaconda Inc (Walnut Ridge AR, 1741 Highway 91; unrelated, USAspending record without UEI)"
+   ],
+   "ueis": [
+    {
+     "uei": "LPYFLHTRV8Q3",
+     "name": "ANACONDA, INC (14205 N Mo Pac Expy, Austin TX; formerly Continuum Analytics)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Python data-science platform company (formerly Continuum Analytics, renamed 2017), Austin TX; cards link to its Rippling board. Its legal name equals that of an unrelated Anaconda Inc in Walnut Ridge AR once the suffix is dropped, so name-matched records cannot be told apart; contracts match by UEI. Many other Anaconda-named bodies (Anaconda MT county, housing authority, school district) do not share the normalized name."
+  },
+  {
+   "id": "antigen-security",
+   "names": [
+    "Antigen Security"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Antigen Security"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Flint MI incident-response and managed detection firm founded 2020; cards link to its BambooHR board (antigensecurity). The entity suffix is not confirmed (it does not affect matching). No USAspending recipient under the name, so $0."
   }
  ],
  "unclear": [
@@ -9082,6 +9475,10 @@
   {
    "name": "Siemens",
    "why": "The jobs.siemens.com board covers many separate US units of Siemens AG, and its postings' Siemens Corporation shares its bare name with other registrations (Siemens PLC, Siemens Ltd, Siemens, Inc.), so the card name cannot be tied to one employer's records."
+  },
+  {
+   "name": "Airlock Digital",
+   "why": "Australian application-allowlisting company (Airlock Digital Pty Ltd, Adelaide); its privacy policy and site name no US legal entity, and the Denver remote hires may run through an employer of record."
   }
  ]
 }
