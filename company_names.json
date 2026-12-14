@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-07",
+ "reviewed": "2026-12-14",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -9441,6 +9441,534 @@
    "vt": null,
    "confidence": "medium",
    "notes": "Application-allowlisting company founded in Adelaide, Australia (Airlock Digital Pty Ltd, ACN 169 643 770), with a US office in Atlanta GA; cards link to its Greenhouse postings via airlockdigital.com/openings (remote US, Denver). Its privacy policy names Airlock Digital Inc. (600 W Peachtree St NW, Atlanta) alongside the Pty Ltd. No USAspending recipient under the name, so $0. Confidence medium: the postings do not say which entity employs US hires."
+  },
+  {
+   "id": "booz-allen-hamilton",
+   "names": [
+    "Booz Allen Hamilton"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Booz Allen Hamilton Inc.",
+    "Booz Allen Hamilton Holding Corporation",
+    "Booz Allen Hamilton Engineering Services, LLC",
+    "Liberty IT Solutions, LLC",
+    "EverWatch Solutions Inc.",
+    "Analysis, Computing & Engineering Solutions, Inc.",
+    "EverWatch Corp.",
+    "PAR Government Systems Corporation",
+    "Ian, Evan & Alexander Corporation"
+   ],
+   "avoid": [
+    "Liberty IT Solutions, Inc."
+   ],
+   "avoid_notes": [
+    "Liberty IT Solutions, Inc. (unrelated Liberty MO company with the same name once the suffix is dropped)"
+   ],
+   "ueis": [
+    {
+     "uei": "MBPHTU7Y9S65",
+     "name": "BOOZ ALLEN HAMILTON HOLDING CORPORATION (MCLEAN VA)",
+     "level": "P"
+    },
+    {
+     "uei": "VWE7ANVJJ948",
+     "name": "BOOZ ALLEN HAMILTON INC. (ANNAPOLIS JUNCTION MD)",
+     "level": "P"
+    },
+    {
+     "uei": "GLGMWJ8EVMR9",
+     "name": "LIBERTY IT SOLUTIONS LLC (MC LEAN VA)",
+     "level": "P"
+    },
+    {
+     "uei": "Z8RWC4KKCDX3",
+     "name": "EVERWATCH SOLUTIONS INC. (ANNAPOLIS JUNCTION MD)",
+     "level": "P"
+    },
+    {
+     "uei": "HNMUABBHK5N6",
+     "name": "PAR GOVERNMENT SYSTEMS CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "LF26D96DXZL3",
+     "name": "IAN EVAN & ALEXANDER CORP (8283 Greensboro Dr, McLean VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "LJM9BNU47VP8",
+    "KVN6RKMNNJX4",
+    "JBKGB64VRMH6",
+    "PXDLCSHRA5X5",
+    "C2LQDYFJLNR5",
+    "DRDLRHD2BFD4"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Booz Allen Hamilton Holding Corporation (McLean VA) is the public parent; Booz Allen Hamilton Inc. is the operating company. Subsidiaries that USAspending records as their own parent: Liberty IT Solutions, LLC (bought June 2021, address 8283 Greensboro Dr, Booz Allen's headquarters), EverWatch Solutions Inc. (formerly Analysis, Computing & Engineering Solutions, Inc., an EverWatch unit; EverWatch bought 2022), PAR Government Systems Corporation (bought from PAR Technology June 7, 2024, so its FY2024 months before the sale were PAR Technology's), and a self-parented Booz Allen Hamilton Inc. record at 308 Sentinel Dr, Annapolis Junction MD, the same address as Booz Allen Hamilton Engineering Services. All are in the FY2026 10-K Exhibit 21. Other self-parented Booz Allen Hamilton Inc. records (Sunnyvale CA, Knoxville TN, Rockville MD, Falls Church VA) received nothing FY2024 to FY2026 of their own and are left out. Excluded: ThunderYard Liberty JV and ThunderYard Solutions LLC (Westlake OH; listed in Exhibit 21, but a service-disabled veteran-owned partnership that Booz Allen cannot own outright, used as a mentor-protege joint venture vehicle), Riverside Engineering LLC (a Soliel and Booz Allen joint venture per its contract brochure), Middle Bay Solutions LLC and Middle Bay Solutions II, LLC (under the Booz Allen parent in USAspending but not in Exhibit 21, Perry GA and Huntsville AL), and Rome Research, LLC (PAR Technology sold Rome Research Corporation to NexTech Solutions, not Booz Allen). Ian, Evan & Alexander Corporation (Exhibit 21, at Booz Allen's McLean headquarters) is filed under both the Booz Allen parent and its own parent record, which holds most of its FY2024 to FY2026 money, so that parent UEI is listed too. Aquilent, Inc. is an Exhibit 21 subsidiary and stays counted. Liberty IT Solutions, LLC is blocked as a name match by an unrelated Missouri company."
+  },
+  {
+   "id": "the-aerospace-corporation",
+   "names": [
+    "The Aerospace Corporation"
+   ],
+   "kind": "nonprofit federally funded research and development center",
+   "legal": [
+    "The Aerospace Corporation"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "YA8LJBJCND19",
+     "name": "THE AEROSPACE CORPORATION (EL SEGUNDO CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "The Aerospace Corporation, 2310 E El Segundo Blvd, El Segundo CA, operates the FFRDC for the Space Force; cards are in El Segundo, Chantilly VA and Colorado Springs. Its one child record (AEROSPACE CORPORATION, THE, 2350 E El Segundo Blvd) sits under the same parent. The legal name reduces to the bare word aerospace for name matching. USAspending's only other record with that key is an R-level AEROSPACE CORPORATION with $0 and a DUNS one digit off Aerospace's own (009556637 vs 009553637), probably a misregistration of the same organization; not confirmed."
+  },
+  {
+   "id": "arcfield",
+   "names": [
+    "Arcfield"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Analex Corporation",
+    "Arcfield Acquisition Corp.",
+    "CTFV Acquisition Corp.",
+    "Strategic Technology Consulting LLC",
+    "Rite-Solutions, Inc.",
+    "Orion Space Solutions LLC",
+    "Atmospheric & Space Technology Research Associates LLC"
+   ],
+   "avoid": [
+    "Rite Solutions, Inc."
+   ],
+   "avoid_notes": [
+    "Rite Solutions, Inc. (unrelated Midvale UT company, same name once punctuation and suffix are dropped)"
+   ],
+   "ueis": [
+    {
+     "uei": "CWLNZ4TJCLE4",
+     "name": "ANALEX CORPORATION (CHANTILLY VA)",
+     "level": "P"
+    },
+    {
+     "uei": "E79WJ8NWL474",
+     "name": "STRATEGIC TECHNOLOGY CONSULTING LLC (CHANTILLY VA)",
+     "level": "P"
+    },
+    {
+     "uei": "VGCPMJFD1NN5",
+     "name": "RITE-SOLUTIONS, INC. (MIDDLETOWN RI)",
+     "level": "P"
+    },
+    {
+     "uei": "DRYZNRMCBKL6",
+     "name": "ATMOSPHERIC & SPACE TECHNOLOGY RESEARCH ASSOCIATES LLC (282 Century Pl, Louisville CO)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Arcfield is the former Peraton systems engineering and integration business, carved out in 2021 to a Veritas Capital fund as CTFV Acquisition Corp. and renamed Arcfield; it has no relation to Camber Corporation (sold to HII in 2016). Its federal contracts are held by Analex Corporation, doing business as Arcfield, at 14295 Park Meadow Dr, Chantilly VA, Arcfield's headquarters. Strategic Technology Consulting LLC (bought 2023) is registered at the same building. Rite-Solutions, Inc. of Middletown RI was bought December 16, 2025, so its FY2024 to FY2026 totals are mostly from before Arcfield owned it; it fits the Newport RI and Kittery ME cards. Orion Space Solutions LLC (Louisville CO, bought November 29, 2023) was Atmospheric & Space Technology Research Associates LLC until 2022, and its contracts still sit under that UEI, which is listed; its October and November 2023 money predates Arcfield's ownership. Arcfield Acquisition Corp. (UEI LF4PHL6XWEJ7 per aggregators) has no USAspending record. The Veritas Capital parent is left out. Rite-Solutions is blocked as a name match by an unrelated Utah company. Two other Analex Corporation records are left out of ueis: a QinetiQ-era Washington DC record with $0, and a Colorado Springs CO record (5009 Centennial Blvd) with about $109K a year in FY2024 and FY2025 whose address could not be tied to Arcfield."
+  },
+  {
+   "id": "onyx-point",
+   "names": [
+    "Onyx Point"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Onyx Point, LLC",
+    "Onyx Point, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "EMHYSDGNGLW6",
+     "name": "ONYX POINT, LLC (HANOVER MD)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Onyx Point, LLC, 7050 Hi Tech Dr Ste 102, Hanover MD, the address on its own site and in USAspending; USAspending also lists Onyx Point, Inc. as an earlier name of the same record. Onyx Point bought Peloton Systems LLC (integration finished May 2023), which has no USAspending record. No sale of Onyx Point found. Sicura, a spinout, is a separate company."
+  },
+  {
+   "id": "dmi",
+   "names": [
+    "DMI"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Digital Management, LLC",
+    "Digital Management Holdings, LLC",
+    "GreenZone Solutions, LLC"
+   ],
+   "avoid": [
+    "Ambit Group LLC"
+   ],
+   "avoid_notes": [
+    "Ambit Group LLC (a Brooklyn NY company with the same name as DMI's Ambit unit, so the Ambit name stays out of legal)"
+   ],
+   "ueis": [
+    {
+     "uei": "EMACGJ3EEAT5",
+     "name": "DIGITAL MANAGEMENT LLC (MC LEAN VA)",
+     "level": "P"
+    },
+    {
+     "uei": "ME52LRZUF975",
+     "name": "AMBIT GROUP LLC (MC LEAN VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "C8LFSXN73XJ5",
+    "NVESECNR4CJ5"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "DMI is Digital Management, LLC, an IT and digital services contractor at 1600 International Drive, Suite 500, McLean VA (its privacy policy names Digital Management Holdings, LLC at that address); the cards link to its iCIMS board, careers-dminc.icims.com. DMI bought The Ambit Group in October 2022, and Ambit had merged with GreenZone Solutions in March 2021. USAspending lists both as DMI children at the same McLean address; Ambit's own self-parented record also holds contracts, so its UEI is listed. GreenZone Solutions LLC (VBPEVB3MVNQ9) is already counted under the DMI parent. Team GreenZone JV LLC (UEIs C8LFSXN73XJ5 and NVESECNR4CJ5, a child of Ambit in USAspending) is a joint venture and is excluded. OceanSound Partners, the private equity owner since 2021, is left out as a parent. Ambit Group is left out of legal because an unrelated Brooklyn NY company has the same name."
+  },
+  {
+   "id": "tenable",
+   "names": [
+    "Tenable"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Tenable Holdings, Inc.",
+    "Tenable, Inc.",
+    "Tenable Public Sector LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "MFF8VMAX1LN5",
+     "name": "TENABLE, INC. (COLUMBIA MD)",
+     "level": "P"
+    },
+    {
+     "uei": "TEF5FKYHVKV9",
+     "name": "TENABLE PUBLIC SECTOR LLC (COLUMBIA MD)",
+     "level": "P"
+    },
+    {
+     "uei": "V4TXW9QM4VW5",
+     "name": "TENABLE HOLDINGS, INC (COLUMBIA MD)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Exposure management software maker at 6100 Merriweather Drive, Columbia MD (Nasdaq: TENB); all three USAspending records sit at that address. Tenable sells to federal agencies mostly through resellers and distributors, whose awards are theirs and not Tenable's, so its own prime totals are small and FY2024 to FY2026 shows none. Tenable, Inc. was formerly Tenable Network Security, Inc. (a rename more than five years ago, so it is left out of legal; the old name is an alternate name on the same UEI). Acquired units Bit Discovery, Inc. (Santa Clara CA, bought 2022) and Indegy, Inc. (New York NY, bought 2019) have small self-parented records whose contracts predate the purchases, so they are left out; Vulcan Cyber, Eureka Security, Apex Security, Ermetic and Accurics have no USAspending record of their own. Tenable Security Inc of Cleveland OH is an unrelated company and does not share Tenable's normalized name."
+  },
+  {
+   "id": "dragonfli-group",
+   "names": [
+    "Dragonfli Group"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Dragonfli Group, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Small cybersecurity and IT consulting firm based at 300 New Jersey Ave NW, Washington DC, hiring forensics and incident response staff on its Comeet board. It works on federal programs mainly as a subcontractor (GovTribe lists subcontracts under Deloitte Consulting and Accenture Federal Services at the Department of Labor). SAM gives it UEI Z3WNH7NTXLV4 (per GovTribe, with a Williamsburg VA address), but USAspending has no prime award record under that UEI; its only USAspending records are two pre-UEI awards at the Washington DC address (about $246,000 in all). So no UEI is listed and the contract figure reads zero, which matches a subcontractor. Dragonfli Associates Inc. and Dragonfli Media Technologies are different companies whose names do not match after normalizing."
+  },
+  {
+   "id": "occ",
+   "names": [
+    "OCC"
+   ],
+   "kind": "private company (clearinghouse owned by options exchanges)",
+   "legal": [
+    "The Options Clearing Corporation"
+   ],
+   "avoid": [
+    "Office of the Comptroller of the Currency",
+    "OCC Limited"
+   ],
+   "avoid_notes": [
+    "Office of the Comptroller of the Currency (federal bank regulator that is also called OCC, unrelated)",
+    "OCC Limited (USAspending recipient named OCC, unrelated)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "OCC is The Options Clearing Corporation, the Delaware corporation at 125 S Franklin Street, Chicago IL that clears US listed options; it rebranded to OCC in 2011 but still files SEC rule changes under its full legal name. Its cards link to theocc.wd5.myworkdayjobs.com. It is a private clearinghouse, not the Office of the Comptroller of the Currency, and it holds no federal contracts: USAspending has no record under Options Clearing. The bare name OCC is not a legal name because other organizations use it."
+  },
+  {
+   "id": "fortive",
+   "names": [
+    "Fortive"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Fortive Corporation"
+   ],
+   "avoid": [
+    "Fortive LLC"
+   ],
+   "avoid_notes": [
+    "Fortive LLC (Dayton OH defense small business, UEI DNCWMWRNDYY5, MDA SHIELD order Dec 2025, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "T18RNS6UHH55",
+     "name": "FORTIVE CORP (parent of Fluke Electronics, Censis, ASP Services, Landauer, Accruent)",
+     "level": "P"
+    },
+    {
+     "uei": "GAL8BY4VFCW5",
+     "name": "FORTIVE CORPORATION (parent of Advanced Sterilization Products Italia)",
+     "level": "P"
+    },
+    {
+     "uei": "YA5LYT9J7TX5",
+     "name": "FLUKE ELECTRONICS CORP (6920 Seaway Blvd, Everett WA)",
+     "level": "C"
+    },
+    {
+     "uei": "PFLEHBVAT9R3",
+     "name": "FLUKE CORP (6920 Seaway Blvd, Everett WA)",
+     "level": "C"
+    },
+    {
+     "uei": "JC26PZMQGLH8",
+     "name": "ADVANCED STERILIZATION PRODUCTS SERVICES INC. (Irvine CA)",
+     "level": "C"
+    },
+    {
+     "uei": "CNBJU7PDKK91",
+     "name": "CENSIS TECHNOLOGIES, INC. (Franklin TN)",
+     "level": "P"
+    },
+    {
+     "uei": "QJRVRHZEULY7",
+     "name": "PROVATION SOFTWARE, INC. (Minneapolis MN)",
+     "level": "C"
+    },
+    {
+     "uei": "R8JXSHBYMJS2",
+     "name": "THE GORDIAN GROUP, INC. (Greenville SC)",
+     "level": "P"
+    },
+    {
+     "uei": "FKYLCP22DGR2",
+     "name": "ACCRUENT LLC (Austin TX)",
+     "level": "P"
+    },
+    {
+     "uei": "EUL7TR9MX1H9",
+     "name": "INDUSTRIAL SCIENTIFIC CORPORATION (Pittsburgh PA)",
+     "level": "P"
+    },
+    {
+     "uei": "NNRCNN4VW7S7",
+     "name": "LANDAUER, INC. (Glenwood IL)",
+     "level": "P"
+    },
+    {
+     "uei": "NBCNQA1ZDPM3",
+     "name": "INTELEX TECHNOLOGIES ULC (Toronto ON)",
+     "level": "P"
+    },
+    {
+     "uei": "GJVKG11AZ9N7",
+     "name": "ADVANCED STERILIZATION PRODUCTS ESPANA SL. (San Fernando de Henares, Spain)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "DY4KK2WP5RW5",
+    "ZR5PFWUPJMD3",
+    "EE6AGLN28JD1",
+    "KLMFMMXPYT15",
+    "G42SVPMNBDA1",
+    "MR4JCH77R5K1"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Everett WA industrial technology holding company. Its contracts sit with its operating companies: Fluke, Censis, Advanced Sterilization Products, Provation, Gordian (with 4Clicks), Accruent (with VFA), Industrial Scientific, Landauer and Intelex, several of which USAspending records as their own parents, so each is listed. Provation is listed by its own UEI because its parent records (CY9UQJX735U4, R3D4NM3EW4Z3, both named Fortive Corporation) also carry Clearlake Capital portfolio companies such as Cornerstone OnDemand and Perforce, which are not Fortive's; those two parent UEIs are left out. Excluded: Pacific Scientific Energetic Materials (two UEIs), Setra Systems and Iris Power, which went to Ralliant in the spin-off completed June 28, 2025 (their FY2024 and FY2025 money before the spin also comes off), and Thomson Linear and American Precision Industries, Danaher motion units that went to Altra on October 1, 2018. Vontier (2020) units do not appear in the search. Fortive LLC of Dayton OH has the same name once the suffix is dropped and is on the avoid list, so the name-matched sources cannot tell the two apart."
+  },
+  {
+   "id": "mondelez-international",
+   "names": [
+    "Mondelēz International"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Mondelēz International, Inc.",
+    "Mondelez International, Inc.",
+    "Mondelēz Global LLC",
+    "Mondelez Global LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "PM9ELBJXELU3",
+     "name": "KRAFT FOODS INC. (the company renamed Mondelez International, Inc. in October 2012)",
+     "level": "P"
+    },
+    {
+     "uei": "EKJNJAQK5QM3",
+     "name": "MONDELEZ PUERTO RICO LLC (San Juan PR, formerly Kraft Foods (Puerto Rico), LLC)",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [
+    "XJKTML484RJ1",
+    "H65CVJCTYRR4"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Chicago IL snack maker. It sells little to the federal government: USAspending has no recipient named Mondelez beyond the Puerto Rico unit, and the old Kraft Foods Inc. parent record (the legal entity renamed Mondelez International in 2012) and its children received no contract money in FY2024 through FY2026, so $0 here is real, not a missing UEI. Two children of that parent are excluded: Kraft Foods Global, Inc., renamed Kraft Foods Group, Inc. in March 2012 and now part of Kraft Heinz, and C B 2 Inc (Callard & Bowser-Suchard), sold to Wrigley in 2004. Mondelez Global LLC is its main US operating subsidiary."
+  },
+  {
+   "id": "connection",
+   "names": [
+    "Connection"
+   ],
+   "kind": "public company",
+   "legal": [
+    "PC Connection, Inc.",
+    "GovConnection, Inc.",
+    "PC Connection Sales Corporation",
+    "MoreDirect, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "JFR1N64FD363",
+     "name": "PC CONNECTION (730 Milford Rd, Merrimack NH)",
+     "level": "P"
+    },
+    {
+     "uei": "GLGWMH9BMP76",
+     "name": "GOVCONNECTION INC (2275 Research Blvd, Rockville MD)",
+     "level": "P"
+    },
+    {
+     "uei": "KYJEWXM244X7",
+     "name": "PC CONNECTION, INC (parent of MoreDirect, Inc., Boca Raton FL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Merrimack NH IT solutions provider that trades as Connection; its legal name is still PC Connection, Inc. (FY2025 10-K). Its federal sales run through GovConnection, Inc., which USAspending records as its own parent in recent years, so both are listed. MoreDirect, Inc. and PC Connection Sales Corporation are its wholly owned subsidiaries per its 10-K Exhibit 21. Connection, Inc., an unrelated recipient, is not a legal name here."
+  },
+  {
+   "id": "ensono",
+   "names": [
+    "Ensono"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Ensono, Inc.",
+    "Ensono, LP"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Downers Grove IL managed IT and mainframe services company, owned by KKR since 2018. USAspending holds no recipient named Ensono; its SAM registration as Ensono, Inc. (UEI ZLE7D6CNL8Z3, expired) returns no records, and ExperSolve Inc., which it acquired in 2022, has none in the years shown. Its privacy policy names Ensono, Inc.; Ensono, LP, named in its 2019 data protection policy, is an earlier or affiliated entity and is still registered as a Texas DIR vendor. The remoteOK card is the same employer."
+  },
+  {
+   "id": "compunet-inc",
+   "names": [
+    "CompuNet, Inc."
+   ],
+   "kind": "private company",
+   "legal": [
+    "CompuNet, Inc."
+   ],
+   "avoid": [
+    "CompuNet Inc",
+    "CompuNet L.L.C.",
+    "CompuNet Ltd",
+    "CompuNet Limited"
+   ],
+   "avoid_notes": [
+    "CompuNet Inc (unrelated Alton IL company, 1904 State St, in USAspending with $5.2M)",
+    "CompuNet L.L.C. (unrelated Indianapolis IN company)",
+    "CompuNet Ltd (unrelated Clearwater FL company)",
+    "CompuNet Limited (unrelated company in Mosta, Malta)"
+   ],
+   "ueis": [
+    {
+     "uei": "HXH9ZN8AC6S9",
+     "name": "COMPUNET, INC (GRANGEVILLE ID)",
+     "level": "P"
+    },
+    {
+     "uei": "DHAHCYNLKL57",
+     "name": "COMPUNET, INC. (GRANGEVILLE ID)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "IT solutions provider and managed service provider with its corporate office at 1111 South Silverstone Way, Meridian ID, and about 20 offices across the West. The company was founded in Grangeville ID, and both USAspending records for COMPUNET, INC. carry Grangeville addresses (505 S Florence St and 901 S C St); the Idaho Secretary of State lists one CompuNet, Inc. (formed 1998, mailing address 1111 S Silverstone Way, Meridian) whose registered agent is at 505 S Florence St, Grangeville, which ties both records to the employer. DHAHCYNLKL57 holds Cisco and VoIP contracts from the Idaho National Guard and DOJ from 2010 to 2019; HXH9ZN8AC6S9 holds FCC E-rate and Rural Health Care assistance, which is not a contract. Neither received prime contract money in FY2024 to FY2026, so the panel shows $0 correctly. Several unrelated companies share the bare name CompuNet (Alton IL, Indianapolis, Clearwater FL, Malta), so the name-matched sources cannot tell them apart. CompuNetix Inc (Pennsylvania) and CompuNet Clinical Laboratories are different names and unrelated."
+  },
+  {
+   "id": "clickhouse",
+   "names": [
+    "ClickHouse"
+   ],
+   "kind": "private company",
+   "legal": [
+    "ClickHouse, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Open-source analytical database company, ClickHouse, Inc. per its privacy policy, a Delaware corporation in the San Francisco Bay Area. It acquired PeerDB (July 2024), HyperDX (March 2025) and Langfuse (January 2026); USAspending has no record under ClickHouse or any of the three, so no UEI is listed and the panel shows $0. The acquired companies' own legal entity names were not confirmed, so they are not in legal. The one USAspending name hit, ClickHouse Consulting of Temple Hills MD, is a different name once normalized and does not collide."
+  },
+  {
+   "id": "cyclotron",
+   "names": [
+    "Cyclotron"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Cyclotron, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "San Francisco Microsoft partner and consultancy (security, Purview compliance, identity, M&A), founded 2014, headquartered at 505 Montgomery St, San Francisco (earlier 315 Montgomery St); its privacy policy names Cyclotron Inc. USAspending has only two recipient-level records without a UEI under CYCLOTRON, INC and CYCLOTRON, both at Montgomery St, San Francisco, which are the employer itself; no UEI and no prime contracts were found, so the panel shows $0. Other USAspending names containing Cyclotron (Texas A&M Univ Cyclotron Institute, Advanced Cyclotron Systems, Cyclotronics, Cyclotron Products, Houston Cyclotron Partners, Wisconsin Medical Cyclotron) are different names once normalized and unrelated."
   }
  ],
  "unclear": [
