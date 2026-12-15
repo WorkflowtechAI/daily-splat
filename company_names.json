@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-14",
+ "reviewed": "2026-12-15",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -4161,7 +4161,8 @@
   {
    "id": "pure-storage",
    "names": [
-    "Pure Storage"
+    "Pure Storage",
+    "Everpure"
    ],
    "kind": "public company",
    "legal": [
@@ -9969,6 +9970,251 @@
    "vt": null,
    "confidence": "high",
    "notes": "San Francisco Microsoft partner and consultancy (security, Purview compliance, identity, M&A), founded 2014, headquartered at 505 Montgomery St, San Francisco (earlier 315 Montgomery St); its privacy policy names Cyclotron Inc. USAspending has only two recipient-level records without a UEI under CYCLOTRON, INC and CYCLOTRON, both at Montgomery St, San Francisco, which are the employer itself; no UEI and no prime contracts were found, so the panel shows $0. Other USAspending names containing Cyclotron (Texas A&M Univ Cyclotron Institute, Advanced Cyclotron Systems, Cyclotronics, Cyclotron Products, Houston Cyclotron Partners, Wisconsin Medical Cyclotron) are different names once normalized and unrelated."
+  },
+  {
+   "id": "kong",
+   "names": [
+    "Kong"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Kong Inc."
+   ],
+   "avoid": [
+    "The Kong Company, LLC"
+   ],
+   "avoid_notes": [
+    "The Kong Company, LLC (Colorado dog-toy maker, unrelated; its name is identical to Kong Inc.'s once the suffix is dropped)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Kong Inc., San Francisco API-gateway software company (Kong Konnect); all four cards link to jobs.ashbyhq.com/kong. Its legal name equals the dog-toy maker's once the suffix is dropped, so the legal name is also on the avoid list and the panel says labor and court records cannot be told apart. No USAspending recipient found for Kong Inc."
+  },
+  {
+   "id": "mercury-insurance",
+   "names": [
+    "Mercury Insurance"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Mercury General Corporation",
+    "Mercury Insurance Services, LLC",
+    "Mercury Casualty Company",
+    "Mercury Insurance Company"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Mercury Insurance is the brand of Mercury General Corporation (Los Angeles; operations in Brea CA). Management services staff sit in Mercury Insurance Services, LLC, a subsidiary of Mercury Casualty Company. Cards link to careers-mercuryinsurance.icims.com. No USAspending recipient found. Not Mercury Systems or other Mercury-named companies."
+  },
+  {
+   "id": "the-trade-desk",
+   "names": [
+    "The Trade Desk"
+   ],
+   "kind": "public company",
+   "legal": [
+    "The Trade Desk, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Ad-tech company (Ventura CA, Nevada corporation); cards link to job-boards.greenhouse.io/thetradedesk. No USAspending recipient found."
+  },
+  {
+   "id": "abacus-technology",
+   "names": [
+    "Abacus Technology"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Abacus Technology Corporation"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "WDAKBC8NA214",
+     "name": "ABACUS TECHNOLOGY CORPORATION (5404 Wisconsin Ave, Chevy Chase MD)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Chevy Chase MD IT and advisory contractor (Hanscom AFB NC3 work); cards link to careers-abacustech.icims.com. A second USAspending record with the identical name, GWD3K4D2KSL7 (Midwest City OK, $93K lifetime), is not added because it could not be tied to this company, and the identical name cannot be blocked."
+  },
+  {
+   "id": "legion-intelligence",
+   "names": [
+    "Legion Intelligence"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Legion Intelligence, Inc.",
+    "Yurts Technologies, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "KFQXK9DPP866",
+     "name": "YURTS TECHNOLOGIES, INC. (127 Kinross Dr, San Rafael CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Agentic-AI software for defense customers, rebranded from Yurts in April 2025. USAspending still files its contracts under the former name Yurts Technologies, Inc. (San Rafael CA). Cards are Jobicy aggregator listings, so the board could not be checked; the legal names come from a capability statement and press releases, not a filing."
+  },
+  {
+   "id": "planet-technologies",
+   "names": [
+    "Planet Technologies"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Planet Technologies, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "K7U4K35DBUM4",
+     "name": "PLANET TECHNOLOGIES, INC. (9801 Washingtonian Blvd, Gaithersburg MD)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Maryland Microsoft-cloud services partner for federal and commercial customers; cards link to jobs.lever.co/planettechnologies. Other USAspending names such as Smart Planet Technologies and New Planet Technologies are different companies."
+  },
+  {
+   "id": "bnsf-railway",
+   "names": [
+    "BNSF Railway"
+   ],
+   "kind": "private company",
+   "legal": [
+    "BNSF Railway Company",
+    "Burlington Northern and Santa Fe Railway Company",
+    "Burlington Northern Santa Fe, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "QK94CM28HSK9",
+     "name": "BNSF RAILWAY COMPANY (parent record, no address)",
+     "level": "P"
+    },
+    {
+     "uei": "JWKLQVCKLC88",
+     "name": "BNSF RAILWAY COMPANY (2650 Lou Menk Dr, Fort Worth TX)",
+     "level": "C"
+    },
+    {
+     "uei": "C81BLCKZWXH7",
+     "name": "BNSF RAILWAY COMPANY (176 E 5th St, St Paul MN)",
+     "level": "C"
+    },
+    {
+     "uei": "MHFMADFNJ4W5",
+     "name": "BURLINGTON NORTHERN AND SANTA FE (2650 Lou Menk Dr, Fort Worth)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Fort Worth railroad owned by Berkshire Hathaway. Berkshire's own UEI (UU26FKF1MML6) is deliberately not listed: it would count all of Berkshire. The Belt Railway Company of Chicago, which USAspending lists as a child of the BNSF parent record, is jointly owned and is not BNSF's; it did not appear in the FY2024-26 search."
+  },
+  {
+   "id": "clearfocus-technologies",
+   "names": [
+    "ClearFocus Technologies"
+   ],
+   "kind": "private company",
+   "legal": [
+    "ClearFocus Technologies, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "XG6JSNKVN4N7",
+     "name": "CLEARFOCUS TECHNOLOGIES LLC (305 Harrison St SE, Leesburg VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Leesburg VA cybersecurity contractor (HHS OIG and other federal work); cards link to its clearfocustechnologies.catsone.com board. The cards' 'Portland' locations do not match the company's Virginia address. ClearFocus Innovations Inc., ClearFocus Group LLC and the other ClearFocus names in USAspending are different companies."
+  },
+  {
+   "id": "coalition",
+   "names": [
+    "Coalition"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Coalition, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "San Francisco cyber-insurance company; cards link to coalitioninc.com/job-posting (Greenhouse). The bare name 'Coalition' is shared by many unrelated organizations, so a records match on the name alone may be someone else; no USAspending recipient found."
+  },
+  {
+   "id": "doma",
+   "names": [
+    "Doma"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Doma Holdings, Inc.",
+    "Doma Title Insurance, Inc.",
+    "Doma Technology LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Title-insurance and mortgage technology company, taken private by Title Resources Group in September 2024; its technology side became Doma Technology LLC. Cards link to job-boards.greenhouse.io/doma. Doma Technologies, LLC of Virginia Beach (UEI ZL4UC4TMFY19, a federal contractor) is a different company."
+  },
+  {
+   "id": "endava",
+   "names": [
+    "Endava"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Endava Inc.",
+    "Endava plc"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "UK-headquartered software services group (NYSE: DAVA); its US operating company is Endava Inc. Cards link to jobs.smartrecruiters.com/Endava. No USAspending recipient found; Endavant, LLC is a different company."
   }
  ],
  "unclear": [
@@ -10035,6 +10281,18 @@
   {
    "name": "AG Consulting Partners, Inc.",
    "why": "Redmond WA consulting firm whose cards are contract placements at clients it does not name (Microsoft on site, a healthcare operator), so the employer behind a card cannot be identified."
+  },
+  {
+   "name": "Computer Technologies Consultants, Inc. (CTC)",
+   "why": "IT staffing and services firm whose cards are numbered requisitions without a named client, so the employer behind a card cannot be pinned to one company's records."
+  },
+  {
+   "name": "Careerflow.ai",
+   "why": "Startup whose legal entity name could not be confirmed from any filing or its own legal page, and USAspending has no record of it."
+  },
+  {
+   "name": "CertiK",
+   "why": "New York and Singapore web3 security firm whose US legal entity could not be confirmed, and cards are aggregator listings with no board to check."
   }
  ]
 }
