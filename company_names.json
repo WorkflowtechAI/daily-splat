@@ -9984,7 +9984,8 @@
     "The Kong Company, LLC"
    ],
    "avoid_notes": [
-    "The Kong Company, LLC (Colorado dog-toy maker, unrelated; its name is identical to Kong Inc.'s once the suffix is dropped)"
+    "The Kong Company, LLC (Colorado dog-toy maker, unrelated; its name is identical to Kong Inc.'s once the suffix is dropped)",
+    "Kong Inc. of Alexandria VA (two small USAspending records with no UEI, unrelated)"
    ],
    "ueis": [],
    "exclude_ueis": [],
@@ -10163,23 +10164,6 @@
    "notes": "Leesburg VA cybersecurity contractor (HHS OIG and other federal work); cards link to its clearfocustechnologies.catsone.com board. The cards' 'Portland' locations do not match the company's Virginia address. ClearFocus Innovations Inc., ClearFocus Group LLC and the other ClearFocus names in USAspending are different companies."
   },
   {
-   "id": "coalition",
-   "names": [
-    "Coalition"
-   ],
-   "kind": "private company",
-   "legal": [
-    "Coalition, Inc."
-   ],
-   "avoid": [],
-   "avoid_notes": [],
-   "ueis": [],
-   "exclude_ueis": [],
-   "vt": null,
-   "confidence": "low",
-   "notes": "San Francisco cyber-insurance company; cards link to coalitioninc.com/job-posting (Greenhouse). The bare name 'Coalition' is shared by many unrelated organizations, so a records match on the name alone may be someone else; no USAspending recipient found."
-  },
-  {
    "id": "doma",
    "names": [
     "Doma"
@@ -10196,7 +10180,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "medium",
-   "notes": "Title-insurance and mortgage technology company, taken private by Title Resources Group in September 2024; its technology side became Doma Technology LLC. Cards link to job-boards.greenhouse.io/doma. Doma Technologies, LLC of Virginia Beach (UEI ZL4UC4TMFY19, a federal contractor) is a different company."
+   "notes": "Title-insurance and mortgage technology company, taken private by Title Resources Group in September 2024; its technology side became Doma Technology LLC. Cards link to job-boards.greenhouse.io/doma. Doma Technologies, LLC of Virginia Beach (UEI ZL4UC4TMFY19, a federal contractor) is a different company. Doma Shred LLC is also unrelated."
   },
   {
    "id": "endava",
@@ -10206,7 +10190,10 @@
    "kind": "public company",
    "legal": [
     "Endava Inc.",
-    "Endava plc"
+    "Endava plc",
+    "Levvel LLC",
+    "GalaxE Group, Inc.",
+    "GalaxE Solutions LLC"
    ],
    "avoid": [],
    "avoid_notes": [],
@@ -10214,7 +10201,7 @@
    "exclude_ueis": [],
    "vt": null,
    "confidence": "medium",
-   "notes": "UK-headquartered software services group (NYSE: DAVA); its US operating company is Endava Inc. Cards link to jobs.smartrecruiters.com/Endava. No USAspending recipient found; Endavant, LLC is a different company."
+   "notes": "UK-headquartered software services group (NYSE: DAVA); its US operating company is Endava Inc. Cards link to jobs.smartrecruiters.com/Endava. No USAspending recipient found; Endavant, LLC is a different company. Levvel LLC (acquired 2021) and GalaxE (acquired 2024) are its own US units per its SEC filings."
   }
  ],
  "unclear": [
@@ -10293,6 +10280,10 @@
   {
    "name": "CertiK",
    "why": "New York and Singapore web3 security firm whose US legal entity could not be confirmed, and cards are aggregator listings with no board to check."
+  },
+  {
+   "name": "Coalition",
+   "why": "San Francisco cyber insurer Coalition, Inc., but its legal name reduces to the bare word 'Coalition', which many unrelated organizations share, so labor, court and PAC records could not be pinned to it."
   }
  ]
 }
