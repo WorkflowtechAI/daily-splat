@@ -1435,8 +1435,9 @@ class FakeWorkday:
 
 def check_workday_zones() -> tuple[int, int]:
     """src_workday asks per zone (oregon, pnw, remote, in that order) with the
-    zone's location facets in one list, under the location parameter with the
-    most kept facets; it reads a small zone whole and keyword-searches a big one."""
+    zone's location facets in one list per location parameter that has kept
+    facets; it reads a zone of up to WD_READ_ALL_PAGES pages whole and
+    keyword-searches a bigger one."""
     checks = []
     facets = [("locations", "hil", "Hillsboro, Oregon"), ("locations", "pdx", "Portland, Oregon"),
               ("locations", "sea", "Seattle, Washington"), ("locations", "aus", "Austin, Texas"),
