@@ -1509,8 +1509,8 @@ def check_workday_zones() -> tuple[int, int]:
                    [(z, *f) for z, f, _ in splat.wd_zones(stub(None, {"limit": 1})["facets"], ("oregon", "pnw"))],
                    [("oregon", "locations"), ("oregon", "locationRegion"), ("pnw", "locations")]))
 
-    # A zone whose no-keyword total takes more pages than there are keywords is searched.
-    pages = len(splat.WD_QUERIES)
+    # A zone whose no-keyword total takes more than WD_READ_ALL_PAGES pages is searched.
+    pages = splat.WD_READ_ALL_PAGES
     big = [(f"Payroll Clerk {n}", f"/job/Portland/Clerk_R{n}", {"locations": ["pdx"]}, "Portland, Oregon")
            for n in range(pages * 20 + 1)]
     big += [("Cloud Security Engineer", "/job/Portland/CSE_R1", {"locations": ["pdx"]}, "Portland, Oregon")]
@@ -1520,18 +1520,18 @@ def check_workday_zones() -> tuple[int, int]:
     texts = [c.get("searchText") for c in stub.calls[1:]]
     checks.append(("src_workday: a big zone gets its first page, then one search per keyword",
                    (texts[0], texts[1:], len(rows)), ("", list(splat.WD_QUERIES), 21)))
-    # Exactly as many pages as keywords: read whole, 17 pages and no keyword.
+    # Exactly WD_READ_ALL_PAGES pages: read whole, no keyword.
     stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big[:pages * 20])
     with wd_stub(stub):
         rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
-    checks.append(("src_workday: a zone of WD_QUERIES pages is read whole, stopping at its total",
+    checks.append(("src_workday: a zone of WD_READ_ALL_PAGES pages is read whole, stopping at its total",
                    (len(stub.calls), {c.get("searchText") for c in stub.calls}, len(rows)), (1 + pages, {""}, pages * 20)))
-    # local mode reads every job under the zone, whatever its size.
+    # local mode reads every job under the zone, up to its 1,000 cap.
     stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big)
     with wd_stub(stub):
         rows = splat.src_workday("acme", "wd5", "External", "Acme", "local")
     checks.append(("src_workday: local mode reads the zone whole", (len(rows), {c.get("searchText") for c in stub.calls}),
-                   (len(big), {""})))
+                   (1000, {""})))
 
     bad = 0
     for label, g, w in checks:

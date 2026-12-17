@@ -1065,6 +1065,11 @@ def _wd_older(s: str) -> int | None:
 WD_GAP = 7.5          # seconds between two requests to one Workday host
 WD_BACKOFF = 90.0     # seconds a host rests after a 429
 WD_RETRIES = 3        # a request that keeps answering 429 is retried this often, then the tenant fails
+# A search tenant's zone is read whole up to this many pages of 20 (the walk's
+# 1,000 cap) and searched by keyword only above it. Keyword searches cost at
+# least one request each and usually more: on 2026-12-17 Micron's 618 WA/ID
+# jobs took 109 keyword requests (14 minutes of wd1's turn) against 31 to read them whole.
+WD_READ_ALL_PAGES = 50
 WD_FINAL = re.compile(r"HTTP Error (?:401|403|404|410|422)\b")   # retrying will not change the answer
 
 
@@ -1224,7 +1229,7 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
         if mode == "search":
             top = wd_post(host, base, {"appliedFacets": facets, "limit": WD_PAGE, "offset": 0, "searchText": ""}, st)
             total = top.get("total")
-            if isinstance(total, int) and -(-total // WD_PAGE) <= len(WD_QUERIES):
+            if isinstance(total, int) and -(-total // WD_PAGE) <= WD_READ_ALL_PAGES:
                 answers = [walk(facets, "", 1000, top)]
             else:
                 answers = [[top]] + [walk(facets, q, 400) for q in WD_QUERIES]

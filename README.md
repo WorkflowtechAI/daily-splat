@@ -158,14 +158,14 @@ label, so a job in Hillsboro and Austin is Oregon's. An "N Locations" row is
 named by its group's facet when the group has one, else by its zone ("2
 Locations, Oregon", "2 Locations, Washington or Idaho", "2 Locations, Remote
 US"): which of several facets holds the job is unknown. A search tenant's group is read whole
-when its total fits in as many pages of 20 as there are keywords in
-`WD_QUERIES` (17), and the title rules sort the rows; a bigger group is
-searched one keyword at a time, since Workday's searchText has no OR. A local
-tenant reads its groups whole. On the 2026-12-17 census that comes to at
-least 103 requests on `wd1` (13 minutes), 81 on `wd5`, 30 on `wd12` and 22
-or fewer on each other host it covered (Avangrid, alone on `wd3`, answered
-429 to the census); a keyword that returns more than one page adds a request
-per page. Each
+when its total fits in `WD_READ_ALL_PAGES` (50) pages of 20, and the title
+rules sort the rows; a bigger group is searched one keyword at a time
+(`WD_QUERIES`), since Workday's searchText has no OR. Keyword searches cost
+more than they look: Micron's 618 WA/ID jobs took 109 keyword requests on
+2026-12-17 and take 31 read whole. A local tenant reads its groups whole. A
+dry run from the server on 2026-12-17, before that threshold, read 34 of 35
+tenants with no 429 in 24 minutes, `wd1` the longest; Avangrid, alone on
+`wd3`, answers 429 to every request from the server. Each
 Workday source's `requests` and `http_429` are in `jobs.json` under
 `sources`, and on its line in the journal.
 
