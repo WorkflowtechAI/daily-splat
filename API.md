@@ -187,7 +187,9 @@ One entry for each source the run tried, sorted by `id`.
 | `ok` | boolean | False when the source failed this run. Check this rather than `error`. |
 | `fetched` | integer | Rows the source returned before any rule. 0 when `ok` is false. |
 | `kept` | integer | Fresh rows on today's list credited to this source. Carried rows are not counted. |
-| `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. |
+| `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. A Workday source that ran out of the run's Workday time says `Workday time budget spent`. |
+| `requests` | integer | Workday sources only (`workday:*`): list requests sent this run, retries included. Absent on other sources. |
+| `http_429` | integer | Workday sources only: requests Workday answered with 429 Too Many Requests. Each one rests that Workday host 90 seconds before the next request. Absent on other sources. |
 
 ### jev and reader
 

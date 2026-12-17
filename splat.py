@@ -1053,6 +1053,100 @@ def _wd_older(s: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+# Workday limits requests per source IP per host (wd1, wd5, ...), not per tenant.
+# Measured from the server on 2026-12-17, after every tenant began answering 429
+# on 2026-11-19: about 10 requests in quick succession to one host, and every
+# tenant on that host answers 429 (nike then intel on wd1) while other hosts
+# answer 200; 2.8 s apart still trips it, 7.2 s apart ran 24 of 24. No
+# Retry-After header. A blocked host clears within 30 s to a few minutes, and
+# requests during the block keep it blocked. So every Workday request waits its
+# turn on its host, WD_GAP apart across all threads, and a 429 pushes that
+# host's next turn WD_BACKOFF out.
+WD_GAP = 7.5          # seconds between two requests to one Workday host
+WD_BACKOFF = 90.0     # seconds a host rests after a 429
+WD_RETRIES = 3        # a request that keeps answering 429 is retried this often, then the tenant fails
+# A search tenant's zone is read whole up to this many pages of 20 (the walk's
+# 1,000 cap) and searched by keyword only above it. Keyword searches cost at
+# least one request each and usually more: on 2026-12-17 Micron's 618 WA/ID
+# jobs took 109 keyword requests (14 minutes of wd1's turn) against 31 to read them whole.
+WD_READ_ALL_PAGES = 50
+WD_FINAL = re.compile(r"HTTP Error (?:401|403|404|410|422)\b")   # retrying will not change the answer
+
+
+class WdBudgetSpent(RuntimeError):
+    """No Workday turn is left before the pacer's deadline."""
+
+
+class WdPacer:
+    """One turn at a time per Workday host. clock and sleep are injectable so
+    the tests run on a fake clock. deadline (a clock reading) ends the Workday
+    fetch, and later the read pass: a turn at or past it raises WdBudgetSpent
+    ("Workday time budget spent")."""
+
+    def __init__(self, gap: float = WD_GAP, backoff: float = WD_BACKOFF, clock=time.monotonic, sleep=time.sleep):
+        self.gap, self.backoff, self.clock, self.sleep = gap, backoff, clock, sleep
+        self.deadline: float | None = None
+        self._next: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def spent(self) -> bool:
+        return self.deadline is not None and self.clock() >= self.deadline
+
+    def wait(self, host: str) -> float:
+        """Block until host's next turn and take it; returns the clock reading it was taken at.
+        Re-checks after each sleep, so a 429 that pushed the turn out meanwhile is honored."""
+        while True:
+            with self._lock:
+                now = self.clock()
+                slot = max(now, self._next.get(host, now))
+                if self.deadline is not None and slot >= self.deadline:
+                    raise WdBudgetSpent("Workday time budget spent")
+                if slot <= now:
+                    self._next[host] = now + self.gap
+                    return now
+            self.sleep(slot - now)
+
+    def limited(self, host: str) -> None:
+        """The host answered 429: its next turn is WD_BACKOFF from now."""
+        with self._lock:
+            self._next[host] = max(self._next.get(host, 0.0), self.clock() + self.backoff)
+
+
+_WD = WdPacer()
+
+
+def wd_call(host: str, send, st: dict | None = None, tries: int = 3):
+    """send() once per turn on its Workday host (_WD), which is every Workday
+    request: the list requests and the read pass's posting reads. A 429 rests
+    the host and sends again, WD_RETRIES times at most; any other failure is
+    sent tries times in all. st counts the requests sent and the 429s seen
+    ("requests", "http_429")."""
+    st = st if st is not None else {}
+    limited = failed = 0
+    while True:
+        _WD.wait(host)
+        st["requests"] = st.get("requests", 0) + 1
+        try:
+            return send()
+        except RuntimeError as e:
+            if "HTTP Error 429" in str(e):
+                st["http_429"] = st.get("http_429", 0) + 1
+                _WD.limited(host)
+                limited += 1
+                if limited > WD_RETRIES:
+                    raise
+            else:
+                failed += 1
+                if failed >= tries or WD_FINAL.search(str(e)):
+                    raise
+
+
+def wd_post(host: str, url: str, body: dict, st: dict | None = None) -> dict:
+    """One Workday list request (wd_call): three tries for a failure other than
+    a 429, as http_json gives."""
+    return wd_call(host, lambda: http_json(url, body, tries=1), st)
+
+
 WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "systems engineer", "devops", "reliability",
               "support", "administrator", "help desk",
               # The PM track (2026-11-03). 'local' and 'all_oregon' tenants read every job and need no keyword.
@@ -1061,49 +1155,101 @@ WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "system
               "sales engineer", "solutions engineer", "solutions architect")
 
 
-def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "search") -> list[dict]:
-    """mode 'search': every PNW or remote location facet, one keyword search at a time.
-    'local': the PNW facets only, every job under them, no keywords; an Oregon
-    employer's local list is short, and eleven searches per facet would blow the
-    unit's time budget across 25 tenants. 'all_oregon': no facet at all, every job."""
+WD_ZONES = ("oregon", "pnw", "remote")   # visited in this order: a job in two zones takes the first one's label
+WD_PAGE = 20
+# An "N Locations" row found under several facets at once names its zone: which
+# facet holds the job is unknown, and naming the group's first facet put jobs in
+# a city they are not in. where() reads each of these as its zone.
+WD_ZONE_PLACE = {"oregon": "Oregon", "pnw": "Washington or Idaho", "remote": "Remote US"}
+
+
+def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str | None]]:
+    """[(zone, appliedFacets, descriptor)] for a tenant, in WD_ZONES order (the
+    descriptor of the group's one facet, None for a group of several):
+    each zone's kept location facets of one location parameter in ONE list
+    (Workday ORs the ids in a list, probed on Cisco 2026-12-17), one group per
+    parameter that has any, parameters in the order the facet list gives them.
+    Workday ANDs two parameters in one appliedFacets, so each parameter is its
+    own request: NVIDIA and HP expose several, Pax8's remote jobs sit partly
+    under Location_Type and partly under locations, and Nordstrom's remote
+    facet is under locationHierarchy2 only (census 2026-12-17)."""
+    leaves = [(p, i, d, z) for p, i, d in _wd_facets(facets, [])
+              if p and "location" in p.lower() and (z := where(d)) in keep]
+    params = list(dict.fromkeys(p for p, *_ in leaves))
+    out = []
+    for zone in WD_ZONES:
+        for param in params:
+            group = [(i, d) for p, i, d, z in leaves if p == param and z == zone]
+            ids = list(dict.fromkeys(i for i, _ in group))
+            if ids:
+                out.append((zone, {param: ids}, group[0][1] if len(ids) == 1 else None))
+    return out
+
+
+def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "search", st: dict | None = None) -> list[dict]:
+    """Every request goes through wd_post, paced per Workday host; st counts them.
+
+    mode 'search' (zones oregon, pnw, remote) and 'local' (oregon, pnw): one
+    request for the facet list, then per zone, in WD_ZONES order, and per
+    location parameter, every kept location facet of that zone and parameter in
+    one appliedFacets list (wd_zones). 'local' reads every job under the group
+    (1000 at most). 'search' asks first for the group's no-keyword page: when
+    its total takes no more than WD_READ_ALL_PAGES pages, it reads every job
+    under the group (the title rules sort them out later); else it runs each of
+    WD_QUERIES over the group (400 a query at most; searchText has no OR, so one
+    keyword a request). A job under two groups is kept once, and a job in two
+    zones keeps the first zone's label. "N Locations" becomes the group's facet
+    name when the group has one facet, else "N Locations, <zone>" (WD_ZONE_PLACE).
+    'all_oregon': no facet at all, every job, each placed in Oregon."""
     base = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+
+    def walk(facets: dict, q: str, cap: int, head: dict | None = None):
+        """The answers for one search, a page at a time, until a short page, the
+        offset-0 answer's total, or cap. head: its offset-0 answer, already asked."""
+        offset, total = 0, None
+        while offset < cap:
+            d = head if offset == 0 and head is not None else wd_post(
+                host, base, {"appliedFacets": facets, "limit": WD_PAGE, "offset": offset, "searchText": q}, st)
+            if offset == 0:
+                total = d.get("total")
+            yield d
+            offset += WD_PAGE
+            if len(d.get("jobPostings") or []) < WD_PAGE or (isinstance(total, int) and offset >= total):
+                break
+
     if mode == "all_oregon":
-        targets = [(None, None, "Oregon")]
+        zones = [(None, {}, "Oregon")]
     else:
-        first = http_json(base, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""})
-        keep = ("oregon", "pnw") if mode == "local" else ("oregon", "pnw", "remote")
-        targets = [(p, i, d) for p, i, d in _wd_facets(first.get("facets") or [], [])
-                   if p and "location" in p.lower() and where(d) in keep]
-    all_oregon = mode == "all_oregon"
-    queries = WD_QUERIES if mode == "search" else ("",)
-    cap = 400 if mode == "search" else 1000
+        first = wd_post(host, base, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}, st)
+        zones = wd_zones(first.get("facets") or [], ("oregon", "pnw") if mode == "local" else WD_ZONES)
+        if not zones:
+            raise RuntimeError("no PNW or remote location facet found")
     out, seen = [], set()
-    for param, fid, desc in targets:
-        for q in queries:
-            offset = 0
-            while offset < cap:
-                facets = {param: [fid]} if param else {}
-                d = http_json(base, {"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": q})
-                rows = d.get("jobPostings") or []
-                for j in rows:
-                    path = j.get("externalPath") or ""
-                    if path in seen:
-                        continue
-                    seen.add(path)
-                    loc = j.get("locationsText") or ""
-                    if all_oregon and not where(loc):
-                        loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
-                    out.append(posting(title=j.get("title"), company=name,
-                                       url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
-                                       location=desc if re.match(r"\d+ Locations", loc) else loc,
-                                       remote=bool(REMOTE.search(desc)), posted=_wd_days(j.get("postedOn")),
-                                       older_than=_wd_older(j.get("postedOn"))))
-                if len(rows) < 20:
-                    break
-                offset += 20
-                time.sleep(0.3)
-    if not targets:
-        raise RuntimeError("no PNW or remote location facet found")
+    for zone, facets, desc in zones:
+        if mode == "search":
+            top = wd_post(host, base, {"appliedFacets": facets, "limit": WD_PAGE, "offset": 0, "searchText": ""}, st)
+            total = top.get("total")
+            if isinstance(total, int) and -(-total // WD_PAGE) <= WD_READ_ALL_PAGES:
+                answers = [walk(facets, "", 1000, top)]
+            else:
+                answers = [[top]] + [walk(facets, q, 400) for q in WD_QUERIES]
+        else:
+            answers = [walk(facets, "", 1000)]
+        for d in (d for a in answers for d in a):
+            for j in d.get("jobPostings") or []:
+                path = j.get("externalPath") or ""
+                if path in seen:
+                    continue
+                seen.add(path)
+                loc = j.get("locationsText") or ""
+                if zone is None and not where(loc):
+                    loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
+                out.append(posting(title=j.get("title"), company=name,
+                                   url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
+                                   location=(desc or f"{loc}, {WD_ZONE_PLACE[zone]}") if re.match(r"\d+ Locations", loc)
+                                   else loc,
+                                   remote=zone is not None and (zone == "remote" or bool(REMOTE.search(loc))),
+                                   posted=_wd_days(j.get("postedOn")), older_than=_wd_older(j.get("postedOn"))))
     return out
 
 
@@ -2000,7 +2146,11 @@ def _ashby_read(m) -> dict | None:
 
 
 def _workday_read(m) -> dict:
-    d = host_get(f"https://{m[1]}.{m[2]}.myworkdayjobs.com/wday/cxs/{m[1]}/{m[3]}/{m[4]}")
+    """Paced on its Workday host like the list requests (wd_call): Workday's
+    limit is per host, and the read pass's posting reads count against it.
+    One try for any failure but a 429, as host_get gives; tomorrow tries again."""
+    url = f"https://{m[1]}.{m[2]}.myworkdayjobs.com/wday/cxs/{m[1]}/{m[3]}/{m[4]}"
+    d = wd_call(m[2].lower(), lambda: host_get(url), tries=1)
     info = d.get("jobPostingInfo") or {}
     rt = (info.get("remoteType") or "").lower()
     return {"body": body_text(info.get("jobDescription")),
@@ -2466,6 +2616,36 @@ READ_BUDGET = 15 * 60  # seconds for the read pass; what is left waits for tomor
 RUN_BUDGET = 40 * 60   # the unit allows 45 minutes; the read pass ends in time to write
 _READ_END = [float("inf")]
 _STUCK = [False]  # a read worker never finished: exit without waiting for it
+# Workday reads run on their own workers per wdN host, beside the 16-thread pool:
+# the pacer lets one through per WD_GAP, so in the pool they would sleep on its
+# threads. Three per host, so one worker's Jev questions overlap the next read's
+# wait; the pacer still keeps the host's requests WD_GAP apart.
+WD_READ_WORKERS = 3
+
+
+def wd_read_host(p: dict) -> str | None:
+    """The Workday host (wd1, wd5, ...) the reader fetches this posting from, or None."""
+    if p.get("ref") or len(p.get("body") or "") >= READ_MIN:
+        return None
+    m = WD_URL.search(p.get("url") or "")
+    return m[2].lower() if m else None
+
+
+def start_reads(todo: list, job) -> tuple[dict, list]:
+    """Submit job(p) for each (k, p) of todo: Workday reads (wd_read_host) on
+    WD_READ_WORKERS threads per host, the rest on a 16-thread pool. Returns
+    ({future: (k, p)}, the executors), for main() to wait on and shut down."""
+    pool = ThreadPoolExecutor(16)
+    exs, futs, by_host = [pool], {}, {}
+    for k, p in todo:
+        if host := wd_read_host(p):
+            if host not in by_host:
+                by_host[host] = ThreadPoolExecutor(WD_READ_WORKERS, thread_name_prefix=f"wdread-{host}")
+                exs.append(by_host[host])
+            futs[by_host[host].submit(job, p)] = (k, p)
+        else:
+            futs[pool.submit(job, p)] = (k, p)
+    return futs, exs
 
 
 def read_facts(p: dict, key: str, keep_body: bool = False) -> dict:
@@ -2476,6 +2656,8 @@ def read_facts(p: dict, key: str, keep_body: bool = False) -> dict:
     out: dict = {}
     try:
         return _read_facts(p, key, keep_body, out)
+    except WdBudgetSpent:  # its Workday host has no turn left before the pass ends
+        return {"read": False, "error": "deadline", "tokens": 0}
     except Exception as e:  # noqa: BLE001 - a parsing surprise in one posting never fails the run
         return {"read": False, "error": f"reader: {str(e)[:100]}", "tokens": out.get("tokens", 0)}
 
@@ -2486,6 +2668,8 @@ def _read_facts(p: dict, key: str, keep_body: bool, out: dict) -> dict:
     if len(body) < READ_MIN:
         try:
             got = fetch_posting(p) or {}
+        except WdBudgetSpent:
+            raise
         except Exception as e:  # noqa: BLE001 - one posting never fails the run
             out["error"] = str(e)[:120]
         body = (got.get("body") or "") if len(got.get("body") or "") > len(body) else body
@@ -3023,6 +3207,71 @@ def source_answered(j: dict, stats: dict) -> bool:
     return next((s["ok"] for s in stats.values() if s["label"] == j.get("source")), True)
 
 
+WD_DEADLINE_MIN = 25   # no Workday request after this many minutes into the fetch phase
+
+
+def run_source(src, st: dict | None = None) -> tuple[list, str | None, float]:
+    """(rows, error or None, seconds) for one source; st goes to a Workday tenant."""
+    _, _, fn, a = src
+    t0 = time.time()
+    try:
+        rows = fn(*a, st=st) if st is not None else fn(*a)
+        return rows, None, time.time() - t0
+    except Exception as e:  # noqa: BLE001 - one source never fails the run
+        return [], str(e)[:200], time.time() - t0
+
+
+def fetch_sources(sources: list) -> list[tuple]:
+    """[(source, rows, error, seconds, Workday counts or None)] in the order of sources.
+
+    The Workday tenants run on their own threads, one per Workday host, beside
+    the 16-thread pool that runs everything else: a host takes one request per
+    WD_GAP (_WD), so a tenant spends most of its time waiting, and in the pool
+    it would hold a thread the other sources need. One thread per host is
+    enough, since the host serializes its tenants anyway. No Workday request
+    starts after WD_DEADLINE_MIN: a tenant not started, or not finished, by then
+    fails with "Workday time budget spent" and is carried on grace."""
+    _WD.deadline = _WD.clock() + WD_DEADLINE_MIN * 60
+    out: dict[int, tuple] = {}
+    by_host: dict[str, list[int]] = {}
+    rest = []
+    for n, s in enumerate(sources):
+        if s[0].startswith("workday:"):
+            by_host.setdefault(s[3][1], []).append(n)
+        else:
+            rest.append(n)
+
+    def host_worker(ns: list[int]) -> None:
+        for n in ns:
+            st = {"requests": 0, "http_429": 0}
+            out[n] = ([], "Workday time budget spent", 0.0, st) if _WD.spent() else (*run_source(sources[n], st), st)
+
+    with ThreadPoolExecutor(max(1, len(by_host))) as wex:
+        futs = [wex.submit(host_worker, ns) for ns in by_host.values()]
+        # Foorilla and Amazon pace themselves; the boards are separate hosts.
+        with ThreadPoolExecutor(16) as ex:
+            for n, r in zip(rest, ex.map(run_source, [sources[n] for n in rest])):
+                out[n] = (*r, None)
+        for f in futs:
+            f.result()
+    return [(s, *out[n]) for n, s in enumerate(sources)]
+
+
+def source_stats(label: str, rows: list, err: str | None, secs: float, wd: dict | None = None) -> dict:
+    """A source's entry in stats (jobs.json "sources", less secs). A Workday
+    tenant adds its requests and 429s (wd_post), so a day of limits shows there."""
+    s = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0, "error": err, "secs": round(secs, 1)}
+    if wd is not None:
+        s |= {"requests": wd.get("requests", 0), "http_429": wd.get("http_429", 0)}
+    return s
+
+
+def source_line(sid: str, s: dict) -> str:
+    """The journal's line for one source."""
+    paced = f" [{s['requests']} req, {s['http_429']} x429, {s['secs']:.0f}s]" if "requests" in s else ""
+    return f"{sid:32} {'OK ' if s['ok'] else 'ERR'} {s['fetched']:6}{paced} {s['error'] or ''}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -3052,23 +3301,10 @@ def main() -> int:
     stats: dict[str, dict] = {}
     raw: list[tuple[str, dict]] = []
 
-    def run(src):
-        sid, label, fn, a = src
-        t0 = time.time()
-        try:
-            rows = fn(*a)
-            return sid, label, rows, None, time.time() - t0
-        except Exception as e:  # noqa: BLE001 - one source never fails the run
-            return sid, label, [], str(e)[:200], time.time() - t0
-
-    # Foorilla and Amazon pace themselves; the boards are separate hosts. 16, not
-    # 8, since 2026-10-21 added 25 Workday tenants and the unit allows 45 minutes.
-    with ThreadPoolExecutor(16) as ex:
-        for sid, label, rows, err, secs in ex.map(run, sources):
-            stats[sid] = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0,
-                          "error": err, "secs": round(secs, 1)}
-            raw += [(sid, r) for r in rows]
-            print(f"{sid:32} {'OK ' if err is None else 'ERR'} {len(rows):6} {err or ''}", file=sys.stderr)
+    for (sid, label, _, _), rows, err, secs, wd in fetch_sources(sources):
+        stats[sid] = source_stats(label, rows, err, secs, wd)
+        raw += [(sid, r) for r in rows]
+        print(source_line(sid, stats[sid]), file=sys.stderr)
 
     # The found boards are not counted (listed_answered).
     if fails_closed(stats, only):
@@ -3129,10 +3365,13 @@ def main() -> int:
         # finishes, say) is left behind, not waited for: the run writes the page anyway.
         budget = max(60.0, min(READ_BUDGET, RUN_BUDGET - (time.monotonic() - _T0) - 180))
         _READ_END[0] = time.monotonic() + budget
-        ex = ThreadPoolExecutor(16)
-        futs = {ex.submit(read_facts, p, key, bool(args.dump_bodies)): (k, p) for k, p in todo}
+        # Workday reads take turns on their hosts until the pass ends; one still
+        # waiting then is "deadline" (read_facts) and is read tomorrow.
+        _WD.deadline = _READ_END[0]
+        futs, exs = start_reads(todo, lambda p: read_facts(p, key, bool(args.dump_bodies)))
         done, pending = wait(futs, timeout=budget + 120)
-        ex.shutdown(wait=False, cancel_futures=True)
+        for ex in exs:
+            ex.shutdown(wait=False, cancel_futures=True)
         read_stats["abandoned"] = len(pending)
         _STUCK[0] = any(f.running() for f in pending)
         for fut in done:

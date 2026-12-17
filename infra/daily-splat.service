@@ -25,6 +25,7 @@ ExecStart=/usr/bin/python3 /home/foundry/daily-splat/splat.py
 # filters, it writes nothing and exits non-zero. Yesterday's page stands and the
 # reason lands in `journalctl -u daily-splat.service`.
 #
-# A normal day is a few minutes. The first run asks Jev about every posting,
-# so it is the slow one.
+# Workday requests are paced 7.5 s apart per Workday host and stop 25 minutes
+# in (WD_DEADLINE_MIN); the read pass ends by 40 minutes (RUN_BUDGET), inside
+# this timeout. The first run asks Jev about every posting, so it is the slow one.
 TimeoutStartSec=45min

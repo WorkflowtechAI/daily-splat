@@ -6,8 +6,12 @@ Every case below is a real location or title string a source returned on
 2026-10-02, most of them a bug the first sample run shipped.
 """
 
+import concurrent.futures
+import contextlib
 import importlib.util
+import itertools
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -1371,6 +1375,413 @@ def check_auto_boards() -> tuple[int, int]:
     return bad, len(checks)
 
 
+class FakeClock:
+    """A clock that moves only when something sleeps on it: the Workday pacer's
+    gaps and back-offs cost no real time in these tests."""
+
+    def __init__(self):
+        self.t = 0.0
+        self.lock = threading.Lock()
+
+    def __call__(self) -> float:
+        with self.lock:
+            return self.t
+
+    def sleep(self, d: float) -> None:
+        with self.lock:
+            self.t += max(0.0, d)
+
+
+@contextlib.contextmanager
+def wd_stub(fake_http, clock: "FakeClock | None" = None):
+    """splat.http_json answered by fake_http, and the Workday pacer on a fake clock."""
+    clock = clock or FakeClock()
+    real = splat.http_json, splat._WD
+    splat.http_json, splat._WD = fake_http, splat.WdPacer(clock=clock, sleep=clock.sleep)
+    try:
+        yield clock
+    finally:
+        splat.http_json, splat._WD = real
+
+
+LIMITED = "HTTPError: HTTP Error 429: Too Many Requests"
+
+
+class FakeWorkday:
+    """A stub Workday /jobs endpoint. facets: [(param, id, descriptor)]; jobs:
+    [(title, externalPath, {param: [facet ids]}, locationsText)]. Several ids in
+    one appliedFacets list are ORed, as Workday does (probed on Cisco, 2026-12-17);
+    searchText matches the title; "total" comes with offset 0 only."""
+
+    def __init__(self, facets, jobs):
+        self.facets, self.jobs, self.calls = facets, jobs, []
+
+    def __call__(self, url, body=None, *a, **k):
+        body = body or {}
+        self.calls.append(body)
+        if body.get("limit") == 1:
+            return {"total": len(self.jobs), "jobPostings": [],
+                    "facets": [{"facetParameter": p, "values": [{"id": i, "descriptor": d}]} for p, i, d in self.facets]}
+        hits = [j for j in self.jobs
+                if all(set(ids) & set(j[2].get(p, [])) for p, ids in (body.get("appliedFacets") or {}).items())]
+        q = (body.get("searchText") or "").lower()
+        if q:
+            hits = [j for j in hits if q in j[0].lower()]
+        off = body.get("offset", 0)
+        return {"total": len(hits) if off == 0 else 0,
+                "jobPostings": [{"title": t, "externalPath": p, "locationsText": loc, "postedOn": "Posted Today"}
+                                for t, p, _, loc in hits[off:off + body.get("limit", 20)]]}
+
+
+def check_workday_zones() -> tuple[int, int]:
+    """src_workday asks per zone (oregon, pnw, remote, in that order) with the
+    zone's location facets in one list per location parameter that has kept
+    facets; it reads a zone of up to WD_READ_ALL_PAGES pages whole and
+    keyword-searches a bigger one."""
+    checks = []
+    facets = [("locations", "hil", "Hillsboro, Oregon"), ("locations", "pdx", "Portland, Oregon"),
+              ("locations", "sea", "Seattle, Washington"), ("locations", "aus", "Austin, Texas"),
+              ("locations", "rem", "Remote - US"),
+              # A second location parameter: its own request, after the first one's in the zone.
+              ("locationRegion", "or", "Oregon")]
+    jobs = [
+        # In Hillsboro and Austin: the Oregon zone's. Its group holds two facets,
+        # so the row names the zone, not a city it may not be in.
+        ("Cloud Engineer", "/job/Hillsboro/Cloud_R1", {"locations": ["hil", "aus"]}, "2 Locations"),
+        # In Seattle and remote: the PNW zone's, whose one facet names it, and not
+        # remote by its own text.
+        ("Network Engineer", "/job/Seattle/Network_R2", {"locations": ["sea", "rem"]}, "2 Locations"),
+        # In Portland and remote, with a place the row names itself.
+        ("Security Analyst", "/job/Portland/Security_R3", {"locations": ["pdx", "rem"]}, "Portland, Oregon"),
+        # Remote only: the remote zone's, labeled by its own text, remote.
+        ("Site Reliability Engineer", "/job/Remote/SRE_R4", {"locations": ["rem"]}, "Remote - US"),
+        # Austin only: in no kept zone, never fetched.
+        ("Help Desk Technician", "/job/Austin/Help_R5", {"locations": ["aus"]}, "Austin, Texas"),
+    ]
+    stub = FakeWorkday(facets, jobs)
+    st: dict = {}
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search", st)
+    got = [(p["title"], p["location"], p["remote"]) for p in rows]
+    checks.append(("src_workday: zones in precedence order, one row per posting, 'N Locations' named by its zone",
+                   got, [("Cloud Engineer", "2 Locations, Oregon", False), ("Security Analyst", "Portland, Oregon", False),
+                         ("Network Engineer", "Seattle, Washington", False), ("Site Reliability Engineer", "Remote - US", True)]))
+    checks.append(("src_workday: each 'N Locations' label sits in its zone",
+                   [splat.where(p["location"], p["remote"]) for p in rows], ["oregon", "oregon", "pnw", "remote"]))
+
+    # A job that is not in its group's first facet: in Boise and Dallas, where the
+    # PNW group lists Bellevue first. It is named by its zone, never "Bellevue".
+    boise = FakeWorkday([("locations", "bel", "Bellevue, Washington"), ("locations", "boi", "Boise, Idaho"),
+                         ("locations", "dal", "Dallas, Texas"), ("locations", "rem", "Remote - US"),
+                         ("locations", "ral", "Remote - Alaska")],
+                        [("Cloud Engineer", "/job/Boise/Cloud_R1", {"locations": ["boi", "dal"]}, "2 Locations"),
+                         ("Network Engineer", "/job/Remote/Net_R2", {"locations": ["rem", "dal"]}, "2 Locations")])
+    with wd_stub(boise):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: 'N Locations' under a group of several facets names the zone",
+                   [(p["location"], p["remote"], splat.where(p["location"], p["remote"])) for p in rows],
+                   [("2 Locations, Washington or Idaho", False, "pnw"), ("2 Locations, Remote US", True, "remote")]))
+    asked = [(c.get("appliedFacets"), c.get("searchText"), c.get("offset")) for c in stub.calls]
+    checks.append(("src_workday: one request per zone, its facets in one list, no keyword for a small zone",
+                   asked, [({}, "", 0), ({"locations": ["hil", "pdx"]}, "", 0), ({"locationRegion": ["or"]}, "", 0),
+                           ({"locations": ["sea"]}, "", 0), ({"locations": ["rem"]}, "", 0)]))
+    checks.append(("src_workday: requests counted", st, {"requests": 5}))
+
+    # Workday ANDs two parameters, so each one with kept facets is read on its own:
+    # a tie on kept facets where the first-listed parameter holds fewer jobs (Pax8,
+    # census 2026-12-17), and a remote zone under a second parameter only (Nordstrom).
+    multi = FakeWorkday(
+        [("Location_Type", "lt", "Remote"), ("locations", "ru", "Remote - United States"),
+         ("locations", "sea", "Seattle, WA"), ("locations", "nyc", "New York, NY"),
+         ("locationHierarchy2", "rem", "Remote - US")],
+        [("Cloud Engineer", "/job/Remote/A", {"Location_Type": ["lt"], "locations": ["ru"]}, "Remote - United States"),
+         ("Network Engineer", "/job/Remote/B", {"locations": ["ru"]}, "Remote - United States"),
+         ("Security Engineer", "/job/NYC/C", {"locations": ["nyc"], "locationHierarchy2": ["rem"]}, "Remote - US"),
+         ("Systems Engineer", "/job/Seattle/D", {"locations": ["sea"]}, "Seattle, WA")])
+    with wd_stub(multi):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: every location parameter with kept facets is read, each posting once",
+                   sorted(p["url"].rsplit("/", 1)[1] for p in rows), ["A", "B", "C", "D"]))
+    checks.append(("src_workday: one request per zone and parameter",
+                   [c.get("appliedFacets") for c in multi.calls[1:]],
+                   [{"locations": ["sea"]}, {"Location_Type": ["lt"]}, {"locations": ["ru"]},
+                    {"locationHierarchy2": ["rem"]}]))
+    checks.append(("wd_zones: local mode keeps oregon and pnw only, a group per zone and parameter",
+                   [(z, *f) for z, f, _ in splat.wd_zones(stub(None, {"limit": 1})["facets"], ("oregon", "pnw"))],
+                   [("oregon", "locations"), ("oregon", "locationRegion"), ("pnw", "locations")]))
+
+    # A zone whose no-keyword total takes more than WD_READ_ALL_PAGES pages is searched.
+    pages = splat.WD_READ_ALL_PAGES
+    big = [(f"Payroll Clerk {n}", f"/job/Portland/Clerk_R{n}", {"locations": ["pdx"]}, "Portland, Oregon")
+           for n in range(pages * 20 + 1)]
+    big += [("Cloud Security Engineer", "/job/Portland/CSE_R1", {"locations": ["pdx"]}, "Portland, Oregon")]
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big)
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    texts = [c.get("searchText") for c in stub.calls[1:]]
+    checks.append(("src_workday: a big zone gets its first page, then one search per keyword",
+                   (texts[0], texts[1:], len(rows)), ("", list(splat.WD_QUERIES), 21)))
+    # Exactly WD_READ_ALL_PAGES pages: read whole, no keyword.
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big[:pages * 20])
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: a zone of WD_READ_ALL_PAGES pages is read whole, stopping at its total",
+                   (len(stub.calls), {c.get("searchText") for c in stub.calls}, len(rows)), (1 + pages, {""}, pages * 20)))
+    # local mode reads every job under the zone, up to its 1,000 cap.
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big)
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "local")
+    checks.append(("src_workday: local mode reads the zone whole", (len(rows), {c.get("searchText") for c in stub.calls}),
+                   (1000, {""})))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
+def check_workday_runner() -> tuple[int, int]:
+    """fetch_sources: the Workday tenants run on their own threads, one per host,
+    beside the main pool, and stop at WD_DEADLINE_MIN."""
+    checks = []
+    pdx = [("locations", "pdx", "Portland, Oregon")]
+    one_job = [("Cloud Engineer", "/job/Portland/Cloud_R1", {"locations": ["pdx"]}, "Portland, Oregon")]
+
+    # A Workday tenant waiting on its host does not hold up another source: each
+    # waits for the other to start, which only finishes if they run side by side.
+    wd_started, other_ran = threading.Event(), threading.Event()
+    names: dict = {}
+    stub = FakeWorkday(pdx, one_job)
+
+    def slow_host(url, body=None, *a, **k):
+        names["workday"] = threading.current_thread().name
+        wd_started.set()
+        other_ran.wait(5)
+        return stub(url, body)
+
+    def other():
+        names["other"] = threading.current_thread().name
+        wd_started.wait(5)
+        other_ran.set()
+        return [splat.posting(title="Security Engineer", company="Other", url="https://x.test/1", location="Remote - US")]
+    src = [("workday:acme", "Acme", splat.src_workday, ("acme", "wd5", "External", "Acme", "local")),
+           ("other", "Other", other, ())]
+    with wd_stub(slow_host):
+        got = splat.fetch_sources(src)
+    checks.append(("fetch_sources: Workday and another source side by side, results in source order",
+                   [(s[0], len(rows), err, st) for s, rows, err, _, st in got],
+                   [("workday:acme", 1, None, {"requests": 2, "http_429": 0}), ("other", 1, None, None)]))
+    checks.append(("fetch_sources: the Workday tenant is not on a main-pool thread",
+                   names["workday"].rsplit("_", 1)[0] != names["other"].rsplit("_", 1)[0], True))
+    # Its requests and 429s go into the source's stats (jobs.json "sources") and the journal line.
+    st = {s[0]: splat.source_stats(s[1], rows, err, 3.0, wd) for s, rows, err, _, wd in got}
+    checks.append(("source_stats: a Workday tenant's requests and 429s, nothing new for other sources",
+                   ({k: st["workday:acme"].get(k) for k in ("requests", "http_429")}, "requests" in st["other"]),
+                   ({"requests": 2, "http_429": 0}, False)))
+    checks.append(("source_line: the Workday counts in the journal",
+                   [splat.source_line(sid, s).split() for sid, s in st.items()],
+                   [["workday:acme", "OK", "1", "[2", "req,", "0", "x429,", "3s]"], ["other", "OK", "1"]]))
+
+    # The deadline: on one host at WD_GAP a turn, two requests a tenant, a deadline
+    # at 2 * WD_GAP lets the first tenant finish and fails the rest; another host is not touched.
+    real_min = splat.WD_DEADLINE_MIN
+    splat.WD_DEADLINE_MIN = 2 * splat.WD_GAP / 60
+    src = [("workday:a", "A", splat.src_workday, ("a", "wd1", "S", "A", "local")),
+           ("workday:b", "B", splat.src_workday, ("b", "wd1", "S", "B", "local")),
+           ("workday:c", "C", splat.src_workday, ("c", "wd1", "S", "C", "local"))]
+    try:
+        with wd_stub(FakeWorkday(pdx, one_job)):
+            got = splat.fetch_sources(src)
+    finally:
+        splat.WD_DEADLINE_MIN = real_min
+    checks.append(("fetch_sources: tenants past the Workday deadline fail, so grace carries them",
+                   [(s[0], err) for s, _, err, _, _ in got],
+                   [("workday:a", None), ("workday:b", "Workday time budget spent"),
+                    ("workday:c", "Workday time budget spent")]))
+    stats = {s[0]: {"label": s[1], "ok": err is None} for s, _, err, _, _ in got}
+    checks.append(("fetch_sources: a tenant out of time is a source that did not answer",
+                   splat.source_answered({"sid": "workday:b"}, stats), False))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
+def check_workday_pacing() -> tuple[int, int]:
+    """Workday limits requests per source IP per host (measured 2026-12-17): every
+    request to one host waits WD_GAP after the last, across threads; a 429 rests
+    the host WD_BACKOFF and retries, WD_RETRIES times at most."""
+    checks = []
+    gap, backoff = splat.WD_GAP, splat.WD_BACKOFF
+
+    # Two tenants on one host, four threads each taking turns: never closer than WD_GAP.
+    clock = FakeClock()
+    pacer = splat.WdPacer(clock=clock, sleep=clock.sleep)
+    grants: list[float] = []
+    glock = threading.Lock()
+
+    def tenant():
+        for _ in range(5):
+            t = pacer.wait("wd1")
+            with glock:
+                grants.append(t)
+    threads = [threading.Thread(target=tenant) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    grants.sort()
+    checks.append(("pacer: 20 turns on one host from 4 threads, closest two at least WD_GAP apart",
+                   (len(grants), min(b - a for a, b in itertools.pairwise(grants)) >= gap), (20, True)))
+    # Another host is not held up by the first one's queue.
+    checks.append(("pacer: another host takes its first turn at once", pacer.wait("wd5"), clock()))
+
+    # A 429, then the host answers: one retry, WD_BACKOFF after the first try.
+    sent: list[float] = []
+
+    def once_limited(url, body=None, *a, **k):
+        sent.append(splat._WD.clock())
+        if len(sent) == 1:
+            raise RuntimeError(LIMITED)
+        return {"ok": True}
+    st: dict = {}
+    with wd_stub(once_limited):
+        got = splat.wd_post("wd1", "https://x.wd1.myworkdayjobs.com/jobs", {}, st)
+    checks.append(("wd_post: 429 then 200 answers, counted", (got, st), ({"ok": True}, {"requests": 2, "http_429": 1})))
+    checks.append(("wd_post: the retry waits WD_BACKOFF", sent[1] - sent[0] >= backoff, True))
+
+    # 429 on every try: WD_RETRIES retries, then the 429 is the tenant's error.
+    def always_limited(url, body=None, *a, **k):
+        raise RuntimeError(LIMITED)
+    st = {}
+    with wd_stub(always_limited):
+        try:
+            splat.wd_post("wd1", "https://x.wd1.myworkdayjobs.com/jobs", {}, st)
+            err = None
+        except RuntimeError as e:
+            err = str(e)
+    checks.append(("wd_post: 429 four times fails with the 429", (err, st),
+                   (LIMITED, {"requests": 1 + splat.WD_RETRIES, "http_429": 1 + splat.WD_RETRIES})))
+
+    # Other failures: three tries in all, as http_json gives; a 404 once.
+    for msg, want in (("URLError: timed out", 3), ("HTTPError: HTTP Error 404: Not Found", 1)):
+        def broken(url, body=None, *a, msg=msg, **k):
+            raise RuntimeError(msg)
+        st = {}
+        with wd_stub(broken):
+            try:
+                splat.wd_post("wd5", "https://x.wd5.myworkdayjobs.com/jobs", {}, st)
+            except RuntimeError:
+                pass
+        checks.append((f"wd_post: {msg} tried", st.get("requests"), want))
+
+    # Past the deadline no turn is given.
+    clock = FakeClock()
+    pacer = splat.WdPacer(clock=clock, sleep=clock.sleep)
+    pacer.deadline = gap * 2
+    taken = []
+    try:
+        for _ in range(5):
+            taken.append(pacer.wait("wd1"))
+        err = None
+    except RuntimeError as e:
+        err = str(e)
+    checks.append(("pacer: turns end at the deadline", (taken, err), ([0.0, gap], "Workday time budget spent")))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
+def check_workday_reads() -> tuple[int, int]:
+    """The read pass's Workday posting reads take turns on their host like the
+    list requests (wd_call, _WD), on their own workers per host (start_reads),
+    so ten tenants on wd1 never send 16 reads at once (review, 2026-12-17: the
+    live read pass had 262 of 449 Workday rows unread on 429)."""
+    checks = []
+    gap, backoff = splat.WD_GAP, splat.WD_BACKOFF
+    body = {"jobPostingInfo": {"jobDescription": "<p>" + "Cloud work. " * 80 + "</p>", "remoteType": "Remote"}}
+    wd1 = [{"url": f"https://{t}.wd1.myworkdayjobs.com/en-US/External/job/Portland/Job_{n}"}
+           for t in ("nike", "intel") for n in range(3)]
+    wd5 = {"url": "https://acme.wd5.myworkdayjobs.com/External/job/Portland/Job_9"}
+    other = {"url": "https://jobs.example.test/1"}
+    sent: list = []
+    lock = threading.Lock()
+    clock = FakeClock()
+    limited_once: set = set()
+
+    def fake_get(url, as_json=True, headers=None):
+        host = url.split(".")[1]
+        with lock:
+            sent.append((host, clock(), url))
+        if url.endswith("Job_2") and url not in limited_once:
+            limited_once.add(url)
+            raise RuntimeError(LIMITED)
+        return body
+
+    real = splat.host_get, splat._WD
+    splat.host_get, splat._WD = fake_get, splat.WdPacer(clock=clock, sleep=clock.sleep)
+    try:
+        threads = [threading.Thread(target=splat.fetch_posting, args=(p,)) for p in wd1 + [wd5]]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        times = sorted(t for h, t, _ in sent if h == "wd1")
+        checks.append(("Workday reads: every read to one host waits its turn, WD_GAP apart across threads",
+                       (len(times), min(b - a for a, b in itertools.pairwise(times)) >= gap), (len(wd1) + 2, True)))
+        retried = {u: [t for _, t, v in sent if v == u] for u in limited_once}
+        checks.append(("Workday reads: a 429 rests the host WD_BACKOFF and reads again",
+                       sorted((len(ts), ts[1] - ts[0] >= backoff) for ts in retried.values()), [(2, True), (2, True)]))
+        # wd1 has its next turn ahead; a read on another host goes at once.
+        now = clock()
+        splat.fetch_posting({"url": "https://acme.wd12.myworkdayjobs.com/External/job/Portland/Job_8"})
+        checks.append(("Workday reads: another host is not held up by wd1's queue",
+                       (splat._WD._next["wd1"] > now, [t for h, t, _ in sent if h == "wd12"]), (True, [now])))
+        got = splat.fetch_posting(wd1[0])
+        checks.append(("Workday reads: the posting still reads", (got["mode"], len(got["body"]) > 600), ("remote", True)))
+
+        # Past the pass's end no turn is left: "deadline", which fold_read retries tomorrow.
+        splat._WD.deadline = clock()
+        facts = splat.read_facts({**wd1[0], "title": "Cloud Engineer", "company": "Nike", "track": "eng"}, "")
+        checks.append(("Workday reads: a read with no turn left before the deadline is 'deadline'",
+                       (facts["read"], facts.get("error")), (False, "deadline")))
+    finally:
+        splat.host_get, splat._WD = real
+
+    # start_reads: Workday rows on their own workers per host, the rest on the pool.
+    names: dict = {}
+    todo = [("a", wd1[0]), ("b", wd1[3]), ("c", wd5), ("d", other),
+            ("e", {**wd1[1], "body": "x" * splat.READ_MIN}),       # read from its own text: no fetch
+            ("f", {**wd1[2], "ref": ("gh", "acme", 1)})]          # fetched through its ref, not Workday
+    futs, exs = splat.start_reads(todo, lambda p: names.setdefault(p["url"], threading.current_thread().name))
+    concurrent.futures.wait(futs)
+    for ex in exs:
+        ex.shutdown()
+    pool = lambda k: dict(todo)[k]["url"]   # noqa: E731
+    where_ran = {k: names[pool(k)].split("_")[0] for k in "abcdef"}
+    checks.append(("start_reads: Workday reads on their host's workers, the rest on the pool",
+                   (where_ran["a"], where_ran["b"], where_ran["c"], where_ran["d"] == where_ran["e"] == where_ran["f"],
+                    where_ran["d"].startswith("wdread")),
+                   ("wdread-wd1", "wdread-wd1", "wdread-wd5", True, False)))
+    checks.append(("start_reads: every row submitted once", sorted(k for k, _ in futs.values()), list("abcdef")))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
 def check_workday_30_plus() -> tuple[int, int]:
     """Workday's "Posted 30+ Days Ago" is more than 30 days (probed 2026-11-12:
     "30 Days Ago" was startDate today-30, the youngest "30+" today-31). It gives
@@ -1388,16 +1799,16 @@ def check_workday_30_plus() -> tuple[int, int]:
               ("Security Engineer", "/job/Portland/Security-Engineer_R4", "Posted Today")]
 
     def fake(url, body=None, *a, **k):
-        if (body or {}).get("limit") == 1:
-            return {"facets": [{"facetParameter": "locations", "values": [{"id": "pdx", "descriptor": "Portland, Oregon"}]}]}
-        return {"jobPostings": [{"title": t, "externalPath": p, "locationsText": "Portland, Oregon", "postedOn": o}
-                                for t, p, o in listed]}
-    real = splat.http_json
-    splat.http_json = fake
-    try:
+        body = body or {}
+        if body.get("limit") == 1:
+            return {"facets": [{"facetParameter": "locations", "values": [{"id": "pdx", "descriptor": "Portland, Oregon"},
+                                                                          {"id": "aus", "descriptor": "Austin, Texas"}]}]}
+        # Asked with the Oregon zone's facets in one list, and nothing else.
+        rows = listed if body.get("appliedFacets") == {"locations": ["pdx"]} else []
+        return {"total": len(rows), "jobPostings": [{"title": t, "externalPath": p, "locationsText": "Portland, Oregon",
+                                                     "postedOn": o} for t, p, o in rows]}
+    with wd_stub(fake):
         wd = {p["title"]: p for p in splat.src_workday("acme", "wd5", "External", "Acme", "local")}
-    finally:
-        splat.http_json = real
 
     # rules_pass over the tenant's rows and aggregators' copies.
     base = "https://acme.wd5.myworkdayjobs.com/External/job/Portland/"
@@ -1733,6 +2144,12 @@ def main() -> int:
     board_bad, board_total = board_bad + title_bad, board_total + title_total
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
+    pace_bad, pace_total = check_workday_pacing()
+    read_bad, read_total = check_workday_reads()
+    run_bad, run_total = check_workday_runner()
+    zone_bad, zone_total = check_workday_zones()
+    wd30_bad = wd30_bad + pace_bad + read_bad + run_bad + zone_bad
+    wd30_total = wd30_total + pace_total + read_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
            + auto_bad + wd30_bad)
     for args, want in MONEY:

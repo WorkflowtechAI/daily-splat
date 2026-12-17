@@ -131,6 +131,44 @@ Every board token in `splat.py` answered from this box on 2026-10-02. To add
 an employer, add its token to the right dict and run the script once by hand;
 a wrong token shows up as a failed source, it does not break the run.
 
+**Workday** (2026-12-17). From 2026-11-19 every morning run lost most or all
+of its 35 Workday tenants to "HTTP Error 429: Too Many Requests". Workday
+limits requests per source IP per Workday host (`wd1`, `wd5`, ...): after
+about ten requests in quick succession to one host, every tenant on that host
+answers 429 while other hosts answer 200, and requests 7.2 seconds apart ran
+24 of 24. There is no Retry-After header. So every Workday request waits its
+turn on its host, at least `WD_GAP` (7.5 s) after the last one across all
+threads (`WdPacer`, `wd_call`): the list requests and the read pass's
+posting reads alike. A 429 rests that host `WD_BACKOFF` (90 s) and retries
+the same request, `WD_RETRIES` (3) times at most; then the tenant fails with
+the 429. The tenants run on one thread per Workday host beside the main pool
+(`fetch_sources`), so their waiting holds up no other source. No Workday
+request starts after `WD_DEADLINE_MIN` (25 minutes into the fetch): a tenant
+out of time fails with "Workday time budget spent", and its rows are carried
+on grace.
+
+A tenant asks once for its facet list, then once per zone in the order
+Oregon, PNW, remote, and per location parameter, with all of the zone's
+location facets under that parameter in one list (Workday ORs the ids in a
+list and ANDs two parameters, so each parameter is its own group;
+`wd_zones`). Pax8's remote jobs sit partly under `Location_Type` and partly
+under `locations`, and Nordstrom's remote facet is under `locationHierarchy2`
+only. A job is kept once, and a job in two zones keeps the first zone's
+label, so a job in Hillsboro and Austin is Oregon's. An "N Locations" row is
+named by its group's facet when the group has one, else by its zone ("2
+Locations, Oregon", "2 Locations, Washington or Idaho", "2 Locations, Remote
+US"): which of several facets holds the job is unknown. A search tenant's group is read whole
+when its total fits in `WD_READ_ALL_PAGES` (50) pages of 20, and the title
+rules sort the rows; a bigger group is searched one keyword at a time
+(`WD_QUERIES`), since Workday's searchText has no OR. Keyword searches cost
+more than they look: Micron's 618 WA/ID jobs took 109 keyword requests on
+2026-12-17 and take 31 read whole. A local tenant reads its groups whole. A
+dry run from the server on 2026-12-17, before that threshold, read 34 of 35
+tenants with no 429 in 24 minutes, `wd1` the longest; Avangrid, alone on
+`wd3`, answers 429 to every request from the server. Each
+Workday source's `requests` and `http_429` are in `jobs.json` under
+`sources`, and on its line in the journal.
+
 ## The filters
 
 1. **Rules** (`where`, `rule_track`, `rule_level` in `splat.py`). Location in
@@ -258,8 +296,8 @@ a wrong token shows up as a failed source, it does not break the run.
    Against the audit: 30 of 39 caught, 5 of 150 real sales engineers lost,
    93% of the track right (was 80%). The Kind is what the engineer sells:
    security, cloud and infra, or software and data. Sources search for the titles:
-   Foorilla (remote), Workable, the Workday search tenants, Amazon; every
-   whole-board source needed nothing.
+   Foorilla (remote), Workable, the Workday search tenants (a zone too big
+   to read whole), Amazon; every whole-board source needed nothing.
 2. **Jev** (TypeSafe's typed classifier).
    Three typed questions per new posting: track (cyber / eng / pm / se / neither), level
    (intern / entry / mid / senior / staff / executive), clearance required. "Neither",
@@ -311,6 +349,12 @@ a wrong token shows up as a failed source, it does not break the run.
      time and two tries; after 10 failed questions in a row a breaker skips
      the rest of the day's questions. The read pass has 15 minutes and ends
      in time for the unit's 45; a fetch still stuck then is left behind.
+   - Workday posting reads take turns on their Workday host with the list
+     requests (`WD_GAP` apart, a 429 rests the host; see Workday under
+     Sources), on three workers per host beside the read pool
+     (`start_reads`). That allows about 120 reads per host in the pass; a
+     read with no turn left when the pass ends is a "deadline" and is read
+     the next day.
 
 `infra/test_splat.py` holds the rule cases, most of them bugs the
 first sample run shipped. Run it after touching a regex:
