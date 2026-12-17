@@ -247,13 +247,15 @@ FEDERAL = re.compile(
 # Oregon is the page's home (2026-10-21: 18 of 252 PNW rows were Oregon, all
 # Amazon, Intel or Nike), so it gets its own bucket. Vancouver, Camas and
 # Washougal are Portland metro and count with it. Whole words only: on
-# 2026-11-07 "Jerusalem" read as Salem and "Trenton, NJ" as Renton.
+# 2026-11-07 "Jerusalem" read as Salem and "Trenton, NJ" as Renton. The OR after
+# a town is the code only in capitals: "Springfield or Boston" lists two towns.
+_OR = r"(?:(?-i:OR)|oregon)"
 OR_CITY = re.compile(
     r"\b(?:portland|beaverton|hillsboro|tigard|tualatin|lake oswego|wilsonville|gresham|happy valley|"
     r"milwaukie|clackamas|oregon city|west linn|sherwood|forest grove|troutdale|vancouver,?\s*(wa|washington)|"
-    r"camas|washougal|salem|eugene|springfield,?\s*(or|oregon)|corvallis|albany,?\s*(or|oregon)|bend|"
-    r"redmond,?\s*(or|oregon)|medford|ashland,?\s*(or|oregon)|klamath falls|roseburg|grants pass|"
-    r"the dalles|hood river|prineville|hermiston|umatilla|boardman|pendleton|astoria|newport,?\s*(or|oregon))\b", re.I)
+    rf"camas|washougal|salem|eugene|springfield,?\s*{_OR}|corvallis|albany,?\s*{_OR}|bend|"
+    rf"redmond,?\s*{_OR}|medford|ashland,?\s*{_OR}|klamath falls|roseburg|grants pass|"
+    rf"the dalles|hood river|prineville|hermiston|umatilla|boardman|pendleton|astoria|newport,?\s*{_OR})\b", re.I)
 PNW_CITY = re.compile(
     r"\b(?:seattle|bellevue|redmond|kirkland|bothell|everett|tacoma|olympia|spokane|renton|issaquah|"
     r"lynnwood|tukwila|sammamish|woodinville|mukilteo|bellingham|richland|kennewick|pullman|"

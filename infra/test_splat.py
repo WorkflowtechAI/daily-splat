@@ -170,6 +170,13 @@ WHERE = [
     ("Phoenix, Oregon", False, "oregon"),
     ("Durham, OR", False, "oregon"),
     ("Austin, MN", False, None),
+    # A town's code is OR in capitals; "or" between two towns lists them.
+    ("Albany, OR", False, "oregon"),
+    ("Springfield, Oregon", False, "oregon"),
+    ("Redmond OR 97756", False, "oregon"),
+    ("Springfield or Boston", False, "northeast"),
+    ("Albany or Atlanta", False, "south"),
+    ("Redmond or Austin", False, "pnw"),
     # Oregon, then WA/ID, then northeast, south, southwest, whatever the order listed.
     ("New York, NY; Seattle, WA", False, "pnw"),
     ("Austin, TX; Seattle, WA", False, "pnw"),
