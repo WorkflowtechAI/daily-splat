@@ -1378,6 +1378,11 @@ def src_amazon() -> list[dict]:
     # which is also what norm() folds Foorilla's "Amazon.com" copy of a role into.
     for p in out:
         p["company"] = "Amazon"
+        # Until 2026-12-17 the row's place was the first-listed one only, and Jev's
+        # key holds the place as written: carry_jev reuses the answer cached under it.
+        first = p["location"].split("; ", 1)[0]
+        if first != p["location"]:
+            p["jev_prev"] = jev_key({**p, "location": first})
     SOURCE_NOTES["amazon"] = {"capped": capped}
     return out
 
@@ -3243,13 +3248,15 @@ def carry_jev(cands: dict, jev_cache: dict) -> int:
     without this Jev was asked again the day a board took over, and a pm or se
     row it could not confirm that day (Jev down) left the page though its copy
     was confirmed. Stored under the row's own key, so the next days find it
-    there and the copy's key can age out. Returns how many were carried."""
+    there and the copy's key can age out. A source can name the row's own earlier
+    key too (jev_prev: an Amazon row's first-listed place, its location until
+    2026-12-17). Returns how many were carried."""
     n = 0
     for p in cands.values():
-        alt = p.get("jev_alt")
-        if alt and alt in jev_cache and (k := jev_key(p)) not in jev_cache:
-            jev_cache[k] = dict(jev_cache[alt])
-            n += 1
+        for alt in (p.get("jev_alt"), p.get("jev_prev")):
+            if alt and alt in jev_cache and (k := jev_key(p)) not in jev_cache:
+                jev_cache[k] = dict(jev_cache[alt])
+                n += 1
     return n
 
 

@@ -1670,6 +1670,12 @@ def check_amazon() -> tuple[int, int]:
     want = [("Dallas, Texas, USA; Seattle, Washington, USA", "pnw"),
             ("Hillsboro, Oregon, USA", "oregon"),
             ("US, WA, Seattle", "pnw")]
+    # A multi-place row names its key under the first place alone, its location until
+    # 2026-12-17, and carry_jev reuses the answer cached there.
+    old_key = splat.jev_key({**rows[0], "location": "Dallas, Texas, USA"})
+    prev_keys = [r.get("jev_prev") for r in rows]
+    cache = {old_key: {"track": "eng", "level": "mid", "seen": "2026-12-16"}}
+    carried = splat.carry_jev({"k": rows[0]}, cache)
     # The searches: each PNW state alone, each new region's states in one call, and a
     # search that hits the 1,000-row cap says so in the run stats.
     calls = []
@@ -1693,6 +1699,8 @@ def check_amazon() -> tuple[int, int]:
     states = {s for _, s, _ in calls}
     checks = [
         ("src_amazon: every listed place, the first-listed first, each once", got, want),
+        ("src_amazon: jev_prev on the multi-place row only, and carry_jev takes its answer",
+         (prev_keys, carried, cache.get(splat.jev_key(rows[0]), {}).get("track")), ([old_key, None, None], 1, "eng")),
         ("src_amazon: six state lists, the new regions in one call each",
          sorted(len(s) for s in states), [1, 1, 1, 3, 9, 17]),
         ("src_amazon: DC by the name the API answers to", any("District of Columbia" in s for s in states), True),
