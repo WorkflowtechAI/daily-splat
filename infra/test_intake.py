@@ -79,12 +79,14 @@ eq("clean_tip note length", len(t["note"]), 500)
 eq("clean_tip keys", sorted(t), ["company", "location", "note", "title", "url"])
 for k in ("title", "company", "location"):
     err(f"clean_tip without {k}", lambda k=k: intake.clean_tip({**good, k: " "}))
-err("clean_tip outside the PNW", lambda: intake.clean_tip({**good, "location": "Austin, TX"}))
+err("clean_tip outside the covered regions", lambda: intake.clean_tip({**good, "location": "Denver, CO"}))
 err("clean_tip a place nobody can read", lambda: intake.clean_tip({**good, "location": "PNW"}))
 err("clean_tip outside the tracks", lambda: intake.clean_tip({**good, "title": "Barista"}))
 err("clean_tip an internship", lambda: intake.clean_tip({**good, "title": "Security Engineering Intern"}))
 err("clean_tip a staffing firm", lambda: intake.clean_tip({**good, "company": "Robert Half"}))
 eq("clean_tip Portland", intake.clean_tip({**good, "location": "Portland, OR"})["location"], "Portland, OR")
+for place in ("Austin, TX", "New York, NY", "Phoenix, AZ"):
+    eq(f"clean_tip {place}", intake.clean_tip({**good, "location": place})["location"], place)
 
 # Only the link is required: the rest comes from the posting when the Splat can read it.
 gh = "https://boards.greenhouse.io/okta/jobs/7103874"
@@ -102,7 +104,7 @@ try:
 except intake.NeedDetails as e:
     eq("LinkedIn link alone asks for details", "LinkedIn" in str(e), True)
 err("no link at all", lambda: intake.clean_tip({"url": "a great job at Okta"}))
-err("details read but outside the area", lambda: intake.clean_tip({"url": gh}, look=lambda u: {**seen, "location": "Austin, TX"}))
+err("details read but outside the area", lambda: intake.clean_tip({"url": gh}, look=lambda u: {**seen, "location": "Denver, CO"}))
 
 # describe: each reader, with the fetch stubbed.
 pages = {

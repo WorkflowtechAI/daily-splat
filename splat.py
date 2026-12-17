@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The daily splat: cybersecurity, the infra and IT around it, the project,
 program and product managers of technology work, and the sales engineers who sell
-it, entry to senior, in the Pacific Northwest or remote from it. Built for the
-job-hunt cabal.
+it, entry to senior, in the Pacific Northwest, the US South, Northeast and
+Southwest, or remote in the US. Built for the job-hunt cabal.
 
 Runs once a day on the Foundry VPS (infra/daily-splat). Each run:
 
@@ -14,8 +14,8 @@ Runs once a day on the Foundry VPS (infra/daily-splat). Each run:
      cards link to is read directly too (auto_boards, from boards.json).
   2. FILTERS with rules: a title that reads as security, infra engineering, a
      technology project, program or product manager, or a sales engineer, a level
-     that is not intern/junior/director, and a location in WA/OR/ID or remote
-     within the US.
+     that is not intern/junior/director, and a location in Oregon, WA/ID, the
+     South, the Northeast or the Southwest (where()), or remote within the US.
   3. ASKS JEV (TypeSafe's typed classifier) what track and level each NEW
      posting is, so "Member of Technical Staff" lands and "Security Officer"
      at a warehouse does not. Answers are cached by posting, so a day costs
@@ -341,14 +341,92 @@ US = re.compile(
 # place, and then the place has to be in the US.
 REMOTE_NOISE = re.compile(r"remote|anywhere|work from home|\bwfh\b|distributed|virtual|telecommute|"
                           r"flexible|fully|eligible|office|first|only|friendly|\bor\b|\band\b|\bin\b|[^a-z]+", re.I)
+# New Mexico and New England are not Mexico and England, and Indiana and Indian
+# Trail, NC are not India.
 NOT_US = re.compile(
-    r"canada|mexico|brazil|argentina|colombia|chile|peru|latam|latin america|europe|\beu\b|emea|"
-    r"united kingdom|\buk\b|england|ireland|germany|france|spain|portugal|netherlands|poland|"
-    r"romania|ukraine|israel|india|pakistan|philippines|apac|asia|australia|new zealand|japan|"
+    r"canada|(?<!new )mexico|brazil|argentina|colombia|chile|peru|latam|latin america|europe|\beu\b|emea|"
+    r"united kingdom|\buk\b|(?<!new )england|ireland|germany|france|spain|portugal|netherlands|poland|"
+    r"romania|ukraine|israel|\bindia\b|pakistan|philippines|apac|asia|australia|new zealand|japan|"
     r"singapore|africa|nigeria|kenya|egypt|turkey|vietnam|indonesia|china|korea|taiwan|"
     r"emirates|\buae\b|dubai|saudi|qatar|bahrain|switzerland|austria|belgium|sweden|norway|denmark|"
     r"finland|italy|greece|czech|hungary|bulgaria|serbia|croatia|estonia|latvia|lithuania|malaysia|"
     r"thailand|bangladesh|sri lanka|costa rica|guatemala|uruguay|paraguay|venezuela|ecuador|bolivia", re.I)
+
+# The local regions past the PNW (2026-12-17), by state: the Census South with DC,
+# the Census Northeast, and the Southwest as Arizona, New Mexico and Nevada.
+REGION_STATES = {
+    "northeast": "CT ME MA NH RI VT NJ NY PA",
+    "south": "DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX",
+    "southwest": "AZ NM NV",
+}
+REGION_OF = {code: z for z, codes in REGION_STATES.items() for code in codes.split()}
+# Every local zone, in the order a row that names several goes under: Oregon,
+# then WA/ID, then the new regions. A remote row stays remote unless it names
+# Oregon, Washington or Idaho.
+LOCAL_ZONES = ("oregon", "pnw", "northeast", "south", "southwest")
+REGION_ABBR = _code_shape("|".join(c for c in REGION_OF if c != "LA"))
+LA_ABBR = _code_shape("LA", after_name=True)
+# Any state's code, for "a code outranks a name": "Delaware, OH", "Florida, NY".
+ANY_ABBR = _code_shape("|".join(c for c in STATE_CODES + ["WA", "OR", "ID"]))
+ANY_NAME = re.compile(rf"\b(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b", re.I)
+REGION_NAME = re.compile(rf"\b({'|'.join(n for n in sorted(STATE_NAMES, key=len, reverse=True) if STATE_NAMES[n] in REGION_OF)})\b",
+                         re.I)
+STATE_TOWN = re.compile(rf"\b(?:{_STATE_NAME_RE})(?=\s*,\s*(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b)", re.I)
+DC_NAME = re.compile(r"\bwashington,?\s*d\.?\s?c\b|\bd\.c\.", re.I)
+# Codes that are also countries' (Germany, Argentina, Morocco, Panama, Moldova,
+# Gabon, Azerbaijan, Seychelles). A segment that names a place abroad never takes
+# them: "Berlin, DE" is not Delaware, "United Kingdom, Edinburgh, SC" not South Carolina.
+COUNTRY_CODES = {"DE", "AR", "MA", "PA", "MD", "GA", "AZ", "SC"}
+FOREIGN_CITY = re.compile(r"\b(?:berlin|munich|münchen|hamburg|frankfurt|cologne|köln|stuttgart|düsseldorf|"
+                          r"buenos aires|casablanca|rabat|marrakech|marrakesh|tangier|chisinau|chișinău|"
+                          r"baku|tbilisi|batumi|libreville)\b", re.I)
+# Big cities whose names are nowhere else a job would be, read only when the
+# segment names no state. Never a name that is also an Oregon, Washington or
+# Idaho town (Dallas, Albany, Salem, Springfield, Lebanon, Newport, Medford...):
+# those need their state. Arlington, VA and Mesa, AZ come in by their codes.
+REGION_CITY = {
+    "northeast": re.compile(r"\b(?:new york city|nyc|manhattan|brooklyn|boston|philadelphia|pittsburgh)\b", re.I),
+    "south": re.compile(r"\b(?:atlanta|miami|houston|austin|san antonio|raleigh|durham|charlotte|nashville|"
+                        r"tampa|orlando)\b", re.I),
+    "southwest": re.compile(r"\b(?:phoenix|scottsdale|tempe|chandler|albuquerque|las vegas|reno|tucson)\b", re.I),
+}
+
+
+def region_zones(seg: str) -> set[str]:
+    """The new regions one segment of a location names: by state code, else by
+    state name or DC, else by a big city when it names no state at all."""
+    foreign = bool(NOT_US.search(seg) or FOREIGN_CITY.search(seg))
+    codes = {g for m in REGION_ABBR.finditer(seg) for g in m.groups() if g}
+    if LA_ABBR.search(seg):
+        codes.add("LA")
+    if foreign:
+        codes -= COUNTRY_CODES
+    if codes:
+        return {REGION_OF[c] for c in codes}
+    if foreign or ANY_ABBR.search(seg) or LA_ABBR.search(seg):
+        return set()
+    # A state name right before another is a town there: "Nevada, Missouri, USA".
+    named = STATE_TOWN.sub(" ", STATE_STREET.sub(" ", seg))
+    zones = {REGION_OF[STATE_NAMES[m.group(1).lower()]] for m in REGION_NAME.finditer(named)}
+    if DC_NAME.search(named):
+        zones.add("south")
+    if zones or ANY_NAME.search(named):
+        return zones
+    return {z for z, rx in REGION_CITY.items() if rx.search(seg)}
+
+
+@lru_cache(maxsize=1 << 16)
+def places(location: str) -> tuple[str, ...]:
+    """Every local zone a location names, in LOCAL_ZONES order. One segment at a
+    time: "Seattle, WA | Washington, DC" is PNW by its first segment, and the DC
+    in the second must not veto it."""
+    found: set[str] = set()
+    for seg in re.split(r"[;|\n]", location or ""):
+        z = pnw_zone(seg)
+        if z:
+            found.add(z)
+        found |= region_zones(seg)
+    return tuple(z for z in LOCAL_ZONES if z in found)
 
 
 def pnw_zone(seg: str) -> str | None:
@@ -372,33 +450,51 @@ def pnw_zone(seg: str) -> str | None:
 
 
 def where(location: str, remote_flag: bool = False) -> str | None:
-    """'oregon', 'pnw' (WA/ID), 'remote', or None. Local wins: a PNW hybrid that
-    also allows remote is local, and a role listed in Seattle and Portland is Oregon's."""
+    """'oregon', 'pnw' (WA/ID), 'remote', 'northeast', 'south', 'southwest', or
+    None. Oregon and WA/ID win over remote: a PNW hybrid that also allows remote is
+    local, and a role listed in Seattle and Portland is Oregon's. A remote row that
+    names a place in the new regions stays remote ("Remote - Texas", Foorilla's
+    "Dallas, TX (remote) · United States"); only an on-site or hybrid place there
+    is local. A row in several new regions goes under the first of northeast,
+    south, southwest, so a source that reorders its places never moves the row."""
     loc = location or ""
-    # One segment at a time: "Seattle, WA | Washington, DC" is PNW by its first
-    # segment, and the DC in the second must not veto it.
-    pnw = False
-    for seg in re.split(r"[;|\n]", loc):
-        z = pnw_zone(seg)
-        if z == "oregon":
-            return "oregon"
-        pnw = pnw or z == "pnw"
-    if pnw:
-        return "pnw"
+    zones = places(loc)
+    if zones and zones[0] in ("oregon", "pnw"):
+        return zones[0]
+    if is_remote(loc, remote_flag):
+        return "remote"
+    return zones[0] if zones else None
+
+
+def is_remote(loc: str, remote_flag: bool) -> bool:
+    """A remote US row by its words, or by the source's remote flag when the text
+    is the country or nothing but remote words."""
     said_remote = bool(REMOTE.search(loc))
     if not (said_remote or remote_flag):
-        return None
+        return False
     if not said_remote:
         # Flag only: the text is a place. Trust it when that place is the country.
-        return "remote" if US_COUNTRY.search(loc) or not REMOTE_NOISE.sub("", loc) else None
+        # A flag on a city ("New York City", Ashby isRemote) leaves the city's region.
+        return bool(US_COUNTRY.search(loc) or not REMOTE_NOISE.sub("", loc))
     if US.search(loc) or (WORLD.search(loc) and not NOT_US.search(loc)):
-        return "remote"
-    # A remote flag on a posting whose location names a city (Ashby marks
-    # "NL-Amsterdam" and "New York City" isRemote) is not remote from here.
-    # Only a location that is nothing but remote words passes without a US mention.
-    if not REMOTE_NOISE.sub("", loc) and not NOT_US.search(loc):
-        return "remote"
-    return None
+        return True
+    # A new-region place in a segment that says remote is a US mention too:
+    # "Remote · Austin, TX". Not one in another segment ("Austin, TX; Remote - Canada").
+    if any(REMOTE.search(seg) and region_zones(seg) for seg in re.split(r"[;|\n]", loc)):
+        return True
+    # A remote flag on a posting whose location names a city abroad (Ashby marks
+    # "NL-Amsterdam" isRemote) is not remote from here. Only a location that is
+    # nothing but remote words passes without a US mention.
+    return bool(not REMOTE_NOISE.sub("", loc) and not NOT_US.search(loc))
+
+
+def regions(location: str, remote_flag: bool = False) -> list[str]:
+    """Every local zone a local row names, when that is more than its where: a
+    Seattle role also listed in Austin shows under WA & ID and South. Empty for a
+    remote row and for a row in one zone."""
+    zones = places(location or "")
+    w = where(location, remote_flag)
+    return list(zones) if w in LOCAL_ZONES and len(zones) > 1 else []
 
 
 # Data and ML platforms say "platform" and "infrastructure" too, and are not
@@ -1158,7 +1254,9 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
                         continue
                     seen.add(path)
                     loc = j.get("locationsText") or ""
-                    if all_oregon and not where(loc):
+                    # Every job here is in Oregon: "Phoenix" or "Durham" alone is the
+                    # Oregon town, not Arizona's or North Carolina's.
+                    if all_oregon and where(loc) != "oregon":
                         loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
                     out.append(posting(title=j.get("title"), company=name,
                                        url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
@@ -2681,10 +2779,10 @@ def not_remote(p: dict, f: dict | None) -> bool:
     """A row on the page only as remote whose own posting says it is not: the
     employer's text or ATS field says hybrid or onsite (the reader's `mode`; an
     aggregator's own remote label never sets hybrid or onsite). That job is in an
-    office somewhere outside the PNW, so it is not for this page. On 2026-11-11, 53
+    office the listing does not name, so it is not for this page. On 2026-11-11, 53
     of 984 remote rows, 46 of them Foorilla's remote flag ("Analyst I, Falcon
-    Complete GovCloud (Hybrid)" listed as "USA - Remote"). A PNW row stays: it is
-    local whatever its mode."""
+    Complete GovCloud (Hybrid)" listed as "USA - Remote"). A local row (Oregon,
+    WA/ID or a new region) stays: it is local whatever its mode."""
     return p.get("where") == "remote" and bool(f) and f.get("mode") in ("hybrid", "onsite")
 
 

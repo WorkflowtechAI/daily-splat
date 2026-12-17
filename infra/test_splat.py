@@ -31,13 +31,13 @@ WHERE = [
     ("Redmond, OR", False, "oregon"),
     ("Redmond, WA", False, "pnw"),
     ("US-OR-Remote", True, "oregon"),
-    ("Salem, MA", False, None),
-    ("Medford, MA", False, None),
+    ("Salem, MA", False, "northeast"),
+    ("Medford, MA", False, "northeast"),
     ("Oregon, WI", False, None),             # a Workday facet on 2026-10-21
     ("Vancouver, BC, Canada", False, None),
-    ("Washington, DC", False, None),
-    ("Washington D.C.", False, None),
-    ("San Francisco, CA | New York City, NY | Washington, DC", False, None),
+    ("Washington, DC", False, "south"),
+    ("Washington D.C.", False, "south"),
+    ("San Francisco, CA | New York City, NY | Washington, DC", False, "northeast"),
     ("Remote - US", False, "remote"),
     ("Remote U.S.", False, "remote"),
     (" -REMOTE, USA-", False, "remote"),
@@ -51,15 +51,15 @@ WHERE = [
     ("Remote, Canada", False, None),
     ("Anywhere in Europe", True, None),
     ("NL-Amsterdam", True, None),           # Ashby isRemote on an onsite role
-    ("New York City", True, None),
+    ("New York City", True, "northeast"),
     ("San Francisco", False, None),
     ("PL-Warsaw-Lixa C", True, None),
     # Read as PNW on 2026-10-03, none of them are:
     ("USA-DC-Washington (remote)", True, "remote"),
     ("USA, DC, Washington (935 Pennslyv Ave NW), United States (remote)", True, "remote"),
-    ("Wash, 213 Washington St., Newark, NJ, United States", False, None),
+    ("Wash, 213 Washington St., Newark, NJ, United States", False, "northeast"),
     ("NY OR US Remote, US", True, "remote"),
-    ("Portland, ME", False, None),
+    ("Portland, ME", False, "northeast"),
     # And these are:
     ("US-WA-Spokane-AD WA (WA019), United States", False, "pnw"),
     ("Seattle, WA | Washington, DC", False, "pnw"),
@@ -71,7 +71,7 @@ WHERE = [
     # City names inside other words, or namesakes, shown as Oregon or PNW on 2026-11-07:
     ("Jerusalem, Israel", False, None),
     ("USA, CA, Camp Pendleton (Bldg 110203), United States", False, None),
-    ("US - Trenton, NJ (TDY)", False, None),
+    ("US - Trenton, NJ (TDY)", False, "northeast"),
     ("Richland County", False, None),
     ("Tel Aviv, Israel; Portland, OR", False, "oregon"),
     # And the real ones still are:
@@ -82,25 +82,25 @@ WHERE = [
     ("Richland, WA", False, "pnw"),
     # A bare city or state name beside another state's code or name is a namesake
     # there. Read as Oregon or WA/ID until 2026-12-17:
-    ("Winston-Salem, NC", False, None),
-    ("Portland, TX", False, None),
-    ("Astoria, NY", False, None),
-    ("Hillsboro, TX", False, None),
-    ("Salem, NJ", False, None),
-    ("Washington, PA", False, None),
-    ("Washington, NC", False, None),
-    ("Richland, SC", False, None),
-    ("North Richland Hills, TX", False, None),
+    ("Winston-Salem, NC", False, "south"),
+    ("Portland, TX", False, "south"),
+    ("Astoria, NY", False, "northeast"),
+    ("Hillsboro, TX", False, "south"),
+    ("Salem, NJ", False, "northeast"),
+    ("Washington, PA", False, "northeast"),
+    ("Washington, NC", False, "south"),
+    ("Richland, SC", False, "south"),
+    ("North Richland Hills, TX", False, "south"),
     ("South Bend, IN", False, None),
-    ("Hillsboro, Texas", False, None),
+    ("Hillsboro, Texas", False, "south"),
     ("Oregon, Ohio", False, None),
-    ("Port Washington, NY, United States", False, None),
-    ("Fort Washington, MD", False, None),
-    ("Fort Washington, PA", False, None),
+    ("Port Washington, NY, United States", False, "northeast"),
+    ("Fort Washington, MD", False, "south"),
+    ("Fort Washington, PA", False, "northeast"),
     ("Fort Washington Medical Center, United States", False, None),
     ("Washington, Minnesota, UNITED STATES", False, None),
-    ("Rolls-Royce Motor Cars Washington, Sterling, VA 20166", False, None),
-    ("Astoria, New York, USA", False, None),
+    ("Rolls-Royce Motor Cars Washington, Sterling, VA 20166", False, "south"),
+    ("Astoria, New York, USA", False, "northeast"),
     ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
     # A leading state code is a code.
     ("WA, United States", False, "pnw"),
@@ -113,6 +113,85 @@ WHERE = [
     ("Seattle, WA or Austin, TX", False, "pnw"),
     ("Hillsboro, Oregon or Austin, Texas", False, "oregon"),
     ("Kent, Washington, USA", False, "pnw"),
+    # The new regions (2026-12-17): by state code, state name, DC, or a big city.
+    ("Dallas, TX", False, "south"),
+    ("Austin, Texas, USA", False, "south"),
+    ("US-GA-Atlanta", False, "south"),
+    ("TX, United States", False, "south"),
+    ("Lubbock, TX, United States; Plainview, TX, United States", False, "south"),
+    ("Herndon, VA 20171", False, "south"),
+    ("Meridian, MS", False, "south"),
+    ("Salem, VA", False, "south"),
+    ("Boston", False, "northeast"),
+    ("New York, NY (HQ); San Francisco, CA", False, "northeast"),
+    ("Brooklyn, NY, United States; Queens, NY, United States", False, "northeast"),
+    ("Florida, NY", False, "northeast"),           # a code outranks a name
+    ("Indiana, PA", False, "northeast"),
+    ("Phoenix, AZ", False, "southwest"),
+    ("Albuquerque, New Mexico", False, "southwest"),
+    ("Santa Fe, New Mexico, USA", False, "southwest"),
+    ("Sparks, Nevada, USA", False, "southwest"),
+    ("Las Vegas", False, "southwest"),
+    # DC is South, in every shape, and never Washington State.
+    ("Washington, DC, United States", False, "south"),
+    ("Washington, D.C.", False, "south"),
+    ("District of Columbia", False, "south"),
+    ("USA-DC-Washington", False, "south"),
+    # Bare names that are also Oregon, Washington or Idaho towns need their state.
+    ("Dallas", False, None),
+    ("Dallas, Oregon", False, "oregon"),
+    ("Dallas | Polk County, Oregon", False, "oregon"),
+    ("Albany", False, None),
+    ("Springfield", False, None),
+    ("Phoenix, Oregon", False, "oregon"),
+    ("Durham, OR", False, "oregon"),
+    ("Austin, MN", False, None),
+    # Oregon, then WA/ID, then northeast, south, southwest, whatever the order listed.
+    ("New York, NY; Seattle, WA", False, "pnw"),
+    ("Austin, TX; Seattle, WA", False, "pnw"),
+    ("New York, NY; Portland, OR", False, "oregon"),
+    ("Hillsboro, OR; Austin, TX; Morrisville, NC", False, "oregon"),
+    ("Atlanta, GA; New York, NY", False, "northeast"),
+    ("Phoenix, AZ; Dallas, TX", False, "south"),
+    # Remote stays remote when it names a new-region place; on-site places there are local.
+    ("Remote - Texas", False, "remote"),
+    ("Remote, NEW YORK", False, "remote"),
+    ("Dallas, TX (remote) · United States", True, "remote"),
+    ("Washington, DC, US (remote)", True, "remote"),
+    ("Work from home, VA, United States (remote)", True, "remote"),
+    ("Remote · Austin, TX", True, "remote"),
+    ("Remote - Dallas; Remote - Houston", False, "remote"),
+    ("Remote, USA; Phoenix, AZ", False, "remote"),
+    ("Austin, TX; Remote - Canada", False, "south"),
+    ("Austin, TX, United States", True, "remote"),   # the flag, and the text names the country
+    ("Remote - Seattle; Remote - Texas", False, "pnw"),
+    # Codes that are also countries' codes, and places abroad.
+    ("Berlin, DE", False, None),
+    ("Munich, DE", True, None),
+    ("Buenos Aires, AR", False, None),
+    ("Casablanca, MA", False, None),
+    ("Baku, AZ", False, None),
+    ("Tbilisi, Georgia", False, None),
+    ("United Kingdom, Edinburgh, SC, Freer", False, None),
+    ("Mexico City, Mexico", False, None),
+    ("London, England", False, None),
+    ("Durham, England", False, None),
+    # LA is Los Angeles in a city list, Louisiana after a city name.
+    ("SF, LA, NYC", False, "northeast"),
+    ("SF, LA", False, None),
+    ("Baton Rouge, LA", False, "south"),
+    ("River Bend, LA", False, "south"),
+    ("New Orleans, LA 70112", False, "south"),
+    # State names as streets, as towns, and inside other names.
+    ("1600 Pennsylvania Ave NW", False, None),
+    ("New York Avenue, Portland, OR", False, "oregon"),
+    ("Nevada, Missouri, USA", False, None),
+    ("Delaware, OH", False, None),
+    ("Virginia, MN", False, None),
+    ("Kansas City, MO", False, None),
+    ("Arkansas", False, "south"),
+    ("New England", False, None),
+    ("Indian Trail, NC", False, "south"),
 ]
 
 MONEY = [
@@ -531,6 +610,8 @@ NOT_REMOTE = [
     ("remote", None, False),
     ("oregon", {"read": True, "mode": "hybrid"}, False),  # local whatever its mode
     ("pnw", {"read": True, "mode": "onsite"}, False),
+    ("south", {"read": True, "mode": "onsite"}, False),
+    ("northeast", {"read": True, "mode": "hybrid"}, False),
 ]
 # MIDDLEMAN: links through email-gated job sites are dropped; the employer's own are not.
 MIDDLEMAN_URLS = [
@@ -773,6 +854,7 @@ def check_tips() -> int:
         splat._FIND_LEFT[0] = 5
         hit = splat.find_source("Acme", "Help Desk Technician", "oregon")
         miss_place = splat.find_source("Acme", "Help Desk Technician", "remote")
+        south = splat.find_source("Acme", "Help Desk Technician", "south")
         miss_name = splat.find_source("Other", "Help Desk Technician", "oregon")
         splat._FIND_LEFT[0] = 0
         capped = splat.find_source("Acme", "Help Desk Technician", "oregon")
@@ -782,6 +864,7 @@ def check_tips() -> int:
     checks = [
         ("find_source match", hit, {"url": "https://acme.example/careers?gh_jid=7", "ref": ("gh", "acme", 7)}),
         ("find_source other place", miss_place, None),
+        ("find_source a tip in a new region", south, {"url": "https://acme.example/careers?gh_jid=8", "ref": ("gh", "acme", 8)}),
         ("find_source board of another name", miss_name, None),
         ("find_source past the cap", capped, None),
         ("tip_slugs", splat.tip_slugs("Hilgers PLLC"), ["hilgers", "hilgerspllc", "hilgers-pllc"]),
@@ -979,9 +1062,9 @@ def check_title_dates() -> tuple[int, int]:
     # The board's own row (85 days, so it drops by its own date) and Jobicy's fresh copy: the copy drops too.
     stale, stale_n, _ = splat.rules_pass([own(pse, ago(85)), jobicy(pse, ago(2))], {})
     # The same title listed again on the board 3 days ago, in another city: the copy stays, on that date.
-    fresh, fresh_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, ago(3), "Austin, TX", 2), jobicy(pse, ago(2))], {})
+    fresh, fresh_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, ago(3), "Denver, CO", 2), jobicy(pse, ago(2))], {})
     # One listing of the title has no date: it may be new, so the copy keeps its own.
-    undated, undated_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, None, "Austin, TX", 2), jobicy(pse, ago(2))], {})
+    undated, undated_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, None, "Denver, CO", 2), jobicy(pse, ago(2))], {})
     # Another title, another employer, a member's tip, a copy that links to the board: none matched by title.
     other, other_n, _ = splat.rules_pass([
         own(pse, ago(85)),
@@ -1004,7 +1087,7 @@ def check_title_dates() -> tuple[int, int]:
         jobicy("Senior Platform Engineer", ago(0), company="Kong Inc."),   # gone from the board at its last read
         jobicy("Security Engineer", ago(1), company="Socket"),             # board last read 9 days ago: too old to trust
     ], led)
-    dates = splat.own_dates([own(pse, ago(85)), own(pse, ago(3), "Austin, TX", 2), jobicy(pse, ago(2))], led)
+    dates = splat.own_dates([own(pse, ago(85)), own(pse, ago(3), "Denver, CO", 2), jobicy(pse, ago(2))], led)
     redate = jobicy("Senior SRE, Managed Gateways", ago(0), company="Kong Inc.")[1]
     # Review, 2026-11-18. A hand-kept Greenhouse board whose listings link to the
     # employer's own site (Okta's do) still dates the copies.
@@ -1533,6 +1616,29 @@ def check_amazon() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_all_oregon() -> tuple[int, int]:
+    """A State of Oregon or Multnomah row is in Oregon whatever its text: a bare
+    "Phoenix" is Phoenix, Oregon, never Arizona (2026-12-17, the new regions)."""
+    texts = ["Phoenix", "Salem", "3 Locations", "Durham", "Remote"]
+
+    def fake(url, body=None, *a, **k):
+        return {"jobPostings": [{"title": "Information Systems Specialist 6", "externalPath": f"/job/x/R{i}",
+                                 "locationsText": t, "postedOn": "Posted Today"} for i, t in enumerate(texts)]}
+    real = splat.http_json
+    splat.http_json = fake
+    try:
+        rows = splat.src_workday("oregon", "wd5", "SOR_External_Career_Site", "State of Oregon", "all_oregon")
+    finally:
+        splat.http_json = real
+    got = [(r["location"], splat.where(r["location"], r["remote"])) for r in rows]
+    want = [("Phoenix, Oregon", "oregon"), ("Salem", "oregon"), ("Oregon", "oregon"), ("Durham, Oregon", "oregon"),
+            ("Remote, Oregon", "oregon")]
+    if got != want:
+        print(f"src_workday all_oregon = {got!r}, want {want!r}")
+        return 1, 1
+    return 0, 1
+
+
 def check_eightfold() -> int:
     rows = splat.eightfold_rows(EIGHTFOLD_POSITIONS, "jobs.autodesk.com", "Autodesk")
     got = [(r["title"], r["url"], splat.where(r["location"], r["remote"]), r["remote"], r["posted"]) for r in rows]
@@ -1800,8 +1906,9 @@ def main() -> int:
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
     amazon_bad, amazon_total = check_amazon()
+    allor_bad, allor_total = check_all_oregon()
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad + amazon_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -1944,7 +2051,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total
+             + board_total + auto_total + wd30_total + amazon_total + allor_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
