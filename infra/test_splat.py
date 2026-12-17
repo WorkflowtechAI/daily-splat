@@ -281,6 +281,29 @@ REGIONS = [
     ("Austin, Texas, Seattle, WA", False, ["pnw", "south"]),
     ("New York, New York or Seattle, WA", False, ["pnw", "northeast"]),
     ("Austin, Texas or Denver, CO", False, []),
+    # A remote job, by its flag or its words, never shows under a new region
+    # (review, 2026-12-17: Providence's remote postings showed under South).
+    ("WA, United States; CA, United States; AK, United States; TX, United States; MT, United States; "
+     "OR, United States; NM, United States", True, ["oregon", "pnw"]),
+    ("Portland, OR, United States; AK, United States; WA, United States; TX, United States", True, ["oregon", "pnw"]),
+    ("San Francisco; New York City; Seattle; US - Remote", False, []),
+    ("Seattle, WA; Austin, TX; Remote", False, []),
+    ("Seattle, WA; Austin, TX", True, ["pnw", "south"]),   # a flag on cities is not trusted
+]
+
+# also_remote(): a remote job shown under Oregon or WA/ID, so the Remote filter finds it.
+ALSO_REMOTE = [
+    # (location, remote flag, expected)
+    ("US-OR-Remote", True, True),
+    ("WA, United States; TX, United States; OR, United States", True, True),
+    ("Renton, WA, United States; WA, United States", True, True),
+    ("Seattle | Remote - Texas", False, True),
+    ("Hybrid @ Bellevue or Remote @ Florida", False, True),
+    ("Seattle, WA", False, False),
+    ("Seattle, WA", True, False),
+    ("Seattle, WA; Austin, TX", False, False),
+    ("Remote - US", False, False),
+    ("Austin, TX; Remote", False, False),
 ]
 
 MONEY = [
@@ -2187,8 +2210,12 @@ def check_regions() -> tuple[int, int]:
         gh(5, "SOC Analyst", "Remote - Texas", ago(20), True),           # past remote's 14
         gh(6, "Help Desk Technician", "Remote - Texas; Austin, TX", ago(3), True),
         gh(7, "Site Reliability Engineer", "New York, NY; Washington, DC", ago(3)),
+        # Providence's shape: remote by its flag, its places a list of states.
+        gh(8, "Security Engineer II", "WA, United States; TX, United States; OR, United States; NM, United States",
+           ago(3), True),
     ], {})
     got = {p["title"]: (p["where"], p.get("regions")) for p in cands.values()}
+    remote_too = sorted(p["title"] for p in cands.values() if p.get("also_remote"))
     # A remote twin folds into a new-region row as it does into an Oregon one.
     twins = {"acme|sre|south": {"where": "south", "posted": None}, "acme|sre|remote": {"where": "remote", "posted": None}}
     folded = splat.fold_remote_twins(twins)
@@ -2199,9 +2226,12 @@ def check_regions() -> tuple[int, int]:
                "Network Engineer": ("oregon", ["oregon", "northeast", "south"]),
                "Cloud Engineer": ("south", None),
                "Help Desk Technician": ("remote", None),
-               "Site Reliability Engineer": ("northeast", ["northeast", "south"])}),
+               "Site Reliability Engineer": ("northeast", ["northeast", "south"]),
+               "Security Engineer II": ("oregon", ["oregon", "pnw"])}),
+        ("rules_pass: a remote job under Oregon or WA/ID is also_remote, and only it", remote_too,
+         ["Security Engineer II"]),
         ("rules_pass: the job id's key keeps the first zone", sorted(k.rsplit("|", 1)[1] for k in cands),
-         ["northeast", "oregon", "pnw", "remote", "south"]),
+         ["northeast", "oregon", "oregon", "pnw", "remote", "south"]),
         ("fold_remote_twins: a South row takes its remote twin", (folded, twins), (1, {"acme|sre|south": {
             "where": "south", "posted": None, "also_remote": True}})),
         ("main: regions on the page row, and a count for each new region",
@@ -2687,6 +2717,11 @@ def main() -> int:
         if got != want:
             bad += 1
             print(f"regions({loc!r}, {flag}) = {got!r}, want {want!r}")
+    for loc, flag, want in ALSO_REMOTE:
+        got = splat.also_remote(loc, flag) if hasattr(splat, "also_remote") else None
+        if got != want:
+            bad += 1
+            print(f"also_remote({loc!r}, {flag}) = {got!r}, want {want!r}")
     for title, want in TRACK:
         got = splat.rule_track(title)
         if got != want:
@@ -2788,7 +2823,7 @@ def main() -> int:
         if splat.norm(a) != splat.norm(b):
             bad += 1
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
-    total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
+    total = (len(WHERE) + len(REGIONS) + len(ALSO_REMOTE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
              + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))

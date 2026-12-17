@@ -191,7 +191,9 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    Texas stays remote, and a Seattle job also listed in Austin is `pnw` with
    `regions` ["pnw", "south"]. A new region counts toward `regions` only from
    a part of the location that does not say remote: "Seattle | Remote -
-   Texas" is `pnw` alone. Codes that are also countries' (DE, AR, MA,
+   Texas" is `pnw` alone. A remote job, by its words or its source's remote
+   flag, never shows under a new region: one that names Oregon or WA/ID shows
+   there, marked `also_remote` so the Remote filter finds it. Codes that are also countries' (DE, AR, MA,
    PA, MD, GA, AZ, SC) never count in a segment that names a place abroad,
    and `LA` is Louisiana only after a city name (`SF, LA, NYC` is New York). Title reads as security, or as
    infrastructure next to it: an infra word (cloud, network, systems,

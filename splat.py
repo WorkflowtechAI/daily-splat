@@ -491,8 +491,8 @@ def places(location: str) -> tuple[str, ...]:
     """Every local zone a location names, in LOCAL_ZONES order. One segment at a
     time: "Seattle, WA | Washington, DC" is PNW by its first segment, and the DC
     in the second must not veto it. A new region counts only from a segment that
-    does not say remote: "Seattle | Remote - Texas" is WA/ID alone, and a remote
-    job tied to Oregon or WA does not also show under South."""
+    does not say remote: "Seattle | Remote - Texas" is WA/ID alone. A job remote
+    as a whole loses its new regions in regions(), which knows the remote flag."""
     found: set[str] = set()
     for seg in re.split(r"[;|\n]", location or ""):
         z = pnw_zone(seg)
@@ -570,11 +570,25 @@ def is_remote(loc: str, remote_flag: bool) -> bool:
 
 def regions(location: str, remote_flag: bool = False) -> list[str]:
     """Every local zone a local row names, when that is more than its where: a
-    Seattle role also listed in Austin shows under WA & ID and South. Empty for a
-    remote row and for a row in one zone."""
-    zones = places(location or "")
-    w = where(location, remote_flag)
-    return list(zones) if w in LOCAL_ZONES and len(zones) > 1 else []
+    Seattle role also listed in Austin shows under WA & ID and South. A remote
+    job (is_remote, by its words or a trusted flag) never shows under the new
+    regions: one that names Oregon or WA/ID is local there (also_remote) and
+    keeps only those two. Empty for a remote row and for a row in one zone."""
+    loc = location or ""
+    zones = places(loc)
+    if where(loc, remote_flag) not in LOCAL_ZONES:
+        return []
+    if is_remote(loc, remote_flag):
+        zones = tuple(z for z in zones if z in ("oregon", "pnw"))
+    return list(zones) if len(zones) > 1 else []
+
+
+def also_remote(location: str, remote_flag: bool = False) -> bool:
+    """A remote job that shows under Oregon or WA/ID because it names one, so the
+    Remote filter finds it too: "US-OR-Remote", or Providence's remote postings
+    whose flag is set and whose places list WA and OR among other states."""
+    loc = location or ""
+    return where(loc, remote_flag) in ("oregon", "pnw") and is_remote(loc, remote_flag)
 
 
 # Data and ML platforms say "platform" and "infrastructure" too, and are not
@@ -3465,6 +3479,9 @@ def rules_pass(raw: list[tuple[str, dict]], board_ledger: dict) -> tuple[dict, i
         # first of them, so the row's id (company|title|where) does not move.
         if zs := regions(p["location"], p["remote"]):
             p["regions"] = zs
+        # A remote job under Oregon or WA/ID is found by the Remote filter too.
+        if also_remote(p["location"], p["remote"]):
+            p["also_remote"] = True
         k = f"{norm(p['company'])}|{norm(p['title'])}|{w}"
         old = cands.get(k)
         # One row per role: the company's own board beats an aggregator's copy.
