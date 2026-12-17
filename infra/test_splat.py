@@ -2187,6 +2187,62 @@ def check_regions() -> tuple[int, int]:
     return bad, len(checks)
 
 
+# where() on text built to make a regex backtrack: "Seattle " and 112 hyphens took
+# 142 s in NAMESAKE (review, 2026-12-17), and a tip can carry any place text. The
+# child process times each string; the parent stops it after WHERE_SPEED_BUDGET
+# seconds, so a regression fails this check instead of hanging the tests.
+WHERE_SPEED_MAX = 0.2      # seconds for one where()
+WHERE_SPEED_BUDGET = 60    # seconds for the whole child
+WHERE_SPEED_CHILD = """
+import importlib.util, json, sys, time
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("splat", Path(sys.argv[1]) / "splat.py")
+splat = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(splat)
+for i, (loc, flag) in enumerate(json.load(sys.stdin)):
+    t = time.perf_counter()
+    splat.where(loc, flag)
+    print(i, round(time.perf_counter() - t, 4), flush=True)
+"""
+
+
+def where_speed_cases(n: int = 2000) -> list[tuple[str, bool]]:
+    """Runs of n hyphens, spaces, dots, apostrophes, commas and mixes after each
+    Oregon, WA/ID and new-region name, bare and with a state after them."""
+    heads = ["Seattle", "Seattle ", "Portland", "Portland ", "Oregon", "Oregon ", "Washington", "Washington ",
+             "Idaho", "Idaho ", "Winston-Salem", "Texas", "Texas ", "New York", "Austin", "Atlanta", "Phoenix",
+             "Washington, DC", "TX", "Remote "]
+    runs = ["-", " ", ".", "'", ",", " -", "- ", "-.", ".'", ", ", " ,", "a-", "a ", "-a", "' -.,", ", TX "]
+    tails = ["", ", Texas", ", TX", ", New York, USA"]
+    cases = [(h + (r * n)[:n] + t, False) for h in heads for r in runs for t in tails]
+    return cases + [(loc, True) for loc, _ in cases[::len(tails)]]
+
+
+def check_where_speed() -> tuple[int, int]:
+    import json as _json
+    import subprocess
+    cases = where_speed_cases()
+    try:
+        r = subprocess.run([sys.executable, "-c", WHERE_SPEED_CHILD, str(ROOT)], input=_json.dumps(cases),
+                           capture_output=True, text=True, timeout=WHERE_SPEED_BUDGET)
+        out, err, late = r.stdout, r.stderr, None
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        err, late = "", WHERE_SPEED_BUDGET
+    times = {int(i): float(s) for i, s in (line.split() for line in out.splitlines() if line.strip())}
+    slow = [(cases[i][0][:30], s) for i, s in sorted(times.items()) if s > WHERE_SPEED_MAX]
+    bad = 0
+    if late is not None or len(times) != len(cases):
+        bad += 1
+        stuck = cases[len(times)][0][:30] if len(times) < len(cases) else "?"
+        print(f"where() speed: {len(times)}/{len(cases)} strings done in {late or 'the run'} s; stuck on {stuck!r}...",
+              err[-300:])
+    if slow:
+        bad += 1
+        print(f"where() over {WHERE_SPEED_MAX} s on {len(slow)} strings, first {slow[:3]!r}")
+    return bad, 2
+
+
 def check_moved_first_seen() -> tuple[int, int]:
     """A posting whose where moves (a namesake read right, Amazon's full place list)
     gets a new id; main() keeps yesterday's first_seen for it, and counts it neither
@@ -2537,6 +2593,7 @@ def main() -> int:
     allor_bad, allor_total = check_all_oregon()
     reg_bad, reg_total = check_regions()
     moved_bad, moved_total = check_moved_first_seen()
+    speed_bad, speed_total = check_where_speed()
     pace_bad, pace_total = check_workday_pacing()
     read_bad, read_total = check_workday_reads()
     run_bad, run_total = check_workday_runner()
@@ -2544,7 +2601,7 @@ def main() -> int:
     wd30_bad = wd30_bad + pace_bad + read_bad + run_bad + zone_bad
     wd30_total = wd30_total + pace_total + read_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad + speed_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -2692,7 +2749,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0

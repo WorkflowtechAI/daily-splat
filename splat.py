@@ -312,8 +312,10 @@ STATE_STREET = re.compile(rf"\b(?:{_STATE_NAME_RE})\s+(?:st|street|ave|avenue|bl
 # lists two places. New York is also a city in lists like "San Francisco,
 # Seattle, New York", so it counts only with the country after it ("Astoria, New
 # York, USA") or as the second half of a two-part segment, USAJOBS's shape
-# ("Medford, New York").
-_NAMESAKE_WORDS = r"(?:[\s-]+(?!or\b|and\b)[A-Za-z.'-]+){0,3}"
+# ("Medford, New York"). A word is letters, dots and apostrophes, and only spaces
+# and hyphens part words, so the two share no character and each text has one
+# split: with "-" in both, "Seattle" and 112 hyphens took 142 s (review, 2026-12-17).
+_NAMESAKE_WORDS = r"(?:[\s-]+(?!or\b|and\b)[A-Za-z.']+){0,3}"
 _PNW_WORD = rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern}){_NAMESAKE_WORDS}\s*,\s*"
 NAMESAKE = re.compile(
     rf"{_PNW_WORD}(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)|"

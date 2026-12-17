@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,6 +112,29 @@ except intake.NeedDetails as e:
     eq("LinkedIn link alone asks for details", "LinkedIn" in str(e), True)
 err("no link at all", lambda: intake.clean_tip({"url": "a great job at Okta"}))
 err("details read but outside the area", lambda: intake.clean_tip({"url": gh}, look=lambda u: {**seen, "location": "Denver, CO"}))
+
+# The place a tip hands where() is cut to TIP_FIELDS' 120 characters, typed or read
+# from the posting: "Seattle " and 112 hyphens held the intake 142 s in a regex
+# (review, 2026-12-17), so the longest place a tip can carry has to be fast.
+long_place = "Seattle " + "-" * 4992
+where_lens = []
+real_where = intake.splat.where
+intake.splat.where = lambda loc, flag=False: (where_lens.append(len(loc)), real_where(loc, flag))[1]
+old_get = intake.quick_get
+intake.quick_get = lambda url, as_json=True: (
+    {"title": "Security Engineer", "location": {"name": long_place}} if "/jobs/" in url else {"name": "Okta"})
+try:
+    t0 = time.perf_counter()
+    typed = intake.clean_tip({**good, "location": long_place})
+    took = time.perf_counter() - t0
+    read = intake.clean_tip({"url": gh})
+finally:
+    intake.splat.where = real_where
+    intake.quick_get = old_get
+eq("a long typed place is cut, not refused", len(typed["location"]), intake.TIP_FIELDS["location"])
+eq("a long place read from the posting is cut", len(read["location"]), intake.TIP_FIELDS["location"])
+eq("where() never sees more than the cap", max(where_lens), intake.TIP_FIELDS["location"])
+eq("the longest tip place is checked in under 0.2 s", took < 0.2, True)
 
 # describe: each reader, with the fetch stubbed.
 pages = {
