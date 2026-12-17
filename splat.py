@@ -261,9 +261,9 @@ PNW_CITY = re.compile(
 PNW_STATE = re.compile(r"\bwashington\b|\boregon\b|\bidaho\b", re.I)
 OR_STATE = re.compile(r"\boregon\b", re.I)
 # The state named after a city ("Bend, Oregon", "Kent, Washington, USA"). Another
-# state in the same segment does not veto this shape.
+# state in the same segment does not veto this shape, except for a code right
+# after Washington or Idaho (PNW_NAMED, below STATE_CODES).
 OR_NAMED = re.compile(r",\s*oregon\b", re.I)
-PNW_NAMED = re.compile(r",\s*(?:washington|idaho)\b", re.I)
 
 
 def _code_shape(codes: str, after_name: bool = False) -> re.Pattern:
@@ -285,6 +285,11 @@ STATE_CODES = ("AL AK AZ AR CA CO CT DE DC FL GA HI IL IN IA KS KY ME MD MA MI M
                "NM NY NC ND OH OK PA RI SC SD TN TX UT VT VA WV WI WY").split()
 # The namesake veto: another state's code after a city name.
 OTHER_ABBR = _code_shape("|".join(STATE_CODES + ["LA"]), after_name=True)
+# ", Washington" or ", Idaho" with another state's code right after it is a town
+# there: "Suburban Ford of Romeo, Washington, MI 48095" (Lithia, 2026-12-17),
+# "Store 12, Washington, PA 15301". The code is case-sensitive, so "Seattle,
+# Washington in person" stays WA.
+PNW_NAMED = re.compile(rf",\s*(?:washington|idaho)\b(?!\s*,?\s*(?-i:{'|'.join(STATE_CODES + ['LA'])})\b)", re.I)
 STATE_NAMES = {
     "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
     "connecticut": "CT", "delaware": "DE", "district of columbia": "DC", "florida": "FL", "georgia": "GA",

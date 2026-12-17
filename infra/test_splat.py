@@ -111,6 +111,11 @@ WHERE = [
     ("Medford, New York", False, "northeast"),
     ("Astoria, New York", False, "northeast"),
     ("Seattle or Austin, Texas", False, "pnw"),
+    # ", Washington" with another state's code after it is the town (Lithia, 2026-12-17).
+    ("Suburban Ford of Romeo, Washington, MI 48095", False, None),
+    ("Store 12, Washington, PA 15301", False, "northeast"),
+    ("Office, Washington, NC 27889", False, "south"),
+    ("Seattle, Washington in person", False, "pnw"),
     ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
     # A leading state code is a code.
     ("WA, United States", False, "pnw"),
