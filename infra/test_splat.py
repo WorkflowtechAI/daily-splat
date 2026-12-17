@@ -250,6 +250,13 @@ WHERE = [
     ("Kansas City, MO", False, None),
     ("Arkansas", False, "south"),
     ("New England", False, None),
+    # Letters re.I folds and str.lower() keeps: a KeyError here stopped the run
+    # (review, 2026-12-17). The name reads as the state the pattern matched.
+    ("Vİrginia", False, "south"),
+    ("Texaſ", False, "south"),
+    ("Louısıana", False, "south"),
+    ("Maſſachusetts", False, "northeast"),
+    ("Austin, Texaſ", False, "south"),
     ("Indian Trail, NC", False, "south"),
 ]
 
@@ -2785,7 +2792,10 @@ def main() -> int:
                 bad += 1
                 print(f"{name}.search({company!r}) = {not want}, want {want}")
     for loc, flag, want in WHERE:
-        got = splat.where(loc, flag)
+        try:
+            got = splat.where(loc, flag)
+        except Exception as e:  # noqa: BLE001 - where() must never raise, so a raise is a failure here
+            got = f"raises {type(e).__name__}"
         if got != want:
             bad += 1
             print(f"where({loc!r}, {flag}) = {got!r}, want {want!r}")

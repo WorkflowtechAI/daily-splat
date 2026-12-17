@@ -314,6 +314,17 @@ STATE_NAMES = {
     "vermont": "VT", "virginia": "VA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY",
 }
 _STATE_NAME_RE = "|".join(sorted(STATE_NAMES, key=len, reverse=True))
+
+
+def fold_get(table: dict, text: str):
+    """table's value for text that a re.I pattern built from table's lowercase
+    keys matched, or None. re.I folds a few letters str.lower() keeps ("Texaſ"
+    matches texas, "Vİrginia" virginia), so a key the plain lookup misses is
+    matched the way the pattern matched it; a KeyError there stopped the run."""
+    hit = table.get(text.lower())
+    if hit is None:
+        hit = next((v for k, v in table.items() if re.fullmatch(re.escape(k), text, re.I)), None)
+    return hit
 # A state name that is a street ("1600 Pennsylvania Ave", "New York Avenue") names no state.
 STATE_STREET = re.compile(rf"\b(?:{_STATE_NAME_RE})\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|"
                           rf"way|pl|place|ln|lane|pkwy|parkway)\b\.?", re.I)
@@ -478,7 +489,7 @@ def region_zones(seg: str) -> set[str]:
     # ("Florida, NY", "Delaware, OH"), and one right before another state's name
     # is a town there ("Nevada, Missouri, USA").
     named = STATE_TOWN.sub(" ", STATE_STREET.sub(" ", _unclaimed(seg, ANY_CLAIMS)))
-    zones |= {REGION_OF[STATE_NAMES[m.group(1).lower()]] for m in REGION_NAME.finditer(named)}
+    zones |= {REGION_OF[c] for m in REGION_NAME.finditer(named) if (c := fold_get(STATE_NAMES, m.group(1))) in REGION_OF}
     if DC_NAME.search(named):
         zones.add("south")
     if zones or ANY_ABBR.search(seg) or LA_ABBR.search(seg) or ANY_NAME.search(named):
