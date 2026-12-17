@@ -435,13 +435,16 @@ def region_zones(seg: str) -> set[str]:
 def places(location: str) -> tuple[str, ...]:
     """Every local zone a location names, in LOCAL_ZONES order. One segment at a
     time: "Seattle, WA | Washington, DC" is PNW by its first segment, and the DC
-    in the second must not veto it."""
+    in the second must not veto it. A new region counts only from a segment that
+    does not say remote: "Seattle | Remote - Texas" is WA/ID alone, and a remote
+    job tied to Oregon or WA does not also show under South."""
     found: set[str] = set()
     for seg in re.split(r"[;|\n]", location or ""):
         z = pnw_zone(seg)
         if z:
             found.add(z)
-        found |= region_zones(seg)
+        if not REMOTE.search(seg):
+            found |= region_zones(seg)
     return tuple(z for z in LOCAL_ZONES if z in found)
 
 

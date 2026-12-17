@@ -214,6 +214,23 @@ WHERE = [
     ("Indian Trail, NC", False, "south"),
 ]
 
+# regions(): every local zone a local row names, when more than its where. A new
+# region counts only from a segment that does not say remote (2026-12-17).
+REGIONS = [
+    # (location, remote flag, expected)
+    ("Seattle, WA; Austin, TX", False, ["pnw", "south"]),
+    ("Remote - Seattle, WA; Remote - Austin, TX", False, []),
+    ("Seattle | Remote - Texas", False, []),
+    ("California, USA, Remote; Colorado, USA, Remote; Oregon, USA, Remote; Texas, USA, Remote; "
+     "Washington, USA, Remote", False, ["oregon", "pnw"]),
+    ("California, USA, Remote; Massachusetts, USA, Remote; New York, USA, Remote; Washington, USA, Remote",
+     False, []),
+    ("Hybrid @ Bellevue or Remote @ Florida", False, []),
+    ("Hillsboro, OR; Austin, TX; New York, NY", False, ["oregon", "northeast", "south"]),
+    ("Remote - Texas", False, []),
+    ("Austin, TX", False, []),
+]
+
 MONEY = [
     ((120000, 160000, "/yr"), "$120K–$160K/yr"),
     ((17, 20, "/yr"), "$17–$20/hr"),   # an hourly range in a yearly field
@@ -2078,6 +2095,11 @@ def main() -> int:
         if got != want:
             bad += 1
             print(f"where({loc!r}, {flag}) = {got!r}, want {want!r}")
+    for loc, flag, want in REGIONS:
+        got = splat.regions(loc, flag)
+        if got != want:
+            bad += 1
+            print(f"regions({loc!r}, {flag}) = {got!r}, want {want!r}")
     for title, want in TRACK:
         got = splat.rule_track(title)
         if got != want:
@@ -2179,7 +2201,7 @@ def main() -> int:
         if splat.norm(a) != splat.norm(b):
             bad += 1
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
-    total = (len(WHERE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
+    total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
              + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
