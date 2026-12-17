@@ -2031,6 +2031,17 @@ def jev_key(p: dict) -> str:
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
 
+# Jev and the reader each stop at a per-run cap, and the rest waits a day. Oregon
+# and WA/ID rows go first, then the new regions, then remote, so a busy day cuts
+# the home market last.
+ZONE_RANK = {"oregon": 0, "pnw": 0, "northeast": 1, "south": 1, "southwest": 1}
+
+
+def by_zone(items: list, row=lambda x: x) -> list:
+    """items in ZONE_RANK order, source order within a rank. row: the row of an item."""
+    return sorted(items, key=lambda x: ZONE_RANK.get(row(x).get("where"), 2))
+
+
 # Jev down must not cost the run (review, 2026-11-09: retries held the slots and an
 # outage ran past the unit's 45 minutes). Every call goes through jev_call: four
 # at a time (six at ~150 ms each reached TypeSafe's 40 a second and drew 429s), two
@@ -3280,7 +3291,7 @@ def main() -> int:
     if args.no_jev or not key:
         jev_stats["error"] = "skipped" if args.no_jev else "no TYPESAFE_API_KEY"
     else:
-        todo = [p for p in cands.values() if jev_key(p) not in jev_cache][:JEV_MAX_PER_RUN]
+        todo = by_zone([p for p in cands.values() if jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]
         jev_stats["cached"] = len(cands) - len(todo)
         with ThreadPoolExecutor(16) as ex:
             for p, ans in zip(todo, ex.map(lambda p: ask_jev(p, key), todo)):
@@ -3310,7 +3321,8 @@ def main() -> int:
             with _JEV_LOCK:
                 _JEV_FAILS[0] = JEV_BREAK  # Jev is down today: read without it, cache nothing it owed
 
-        todo = [(k, p) for k, p in cands.items() if read_due(reads.get(read_key(k, p["url"])), p)][:READ_MAX_PER_RUN]
+        todo = by_zone([(k, p) for k, p in cands.items() if read_due(reads.get(read_key(k, p["url"])), p)],
+                       row=lambda kp: kp[1])[:READ_MAX_PER_RUN]
         read_stats["cached"] = len(cands) - len(todo)
         bodies: dict = {}
         # The pass gets READ_BUDGET. A worker still stuck after it (a host that never

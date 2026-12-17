@@ -1471,7 +1471,7 @@ def check_auto_boards() -> tuple[int, int]:
         ("main: found boards from the ledger; fails_closed; copies dropped before the twin steps; Jev carried before asked",
          ("all_sources(only, board_ledger)" in main_src, "if fails_closed(stats, only):" in main_src,
           0 < at("rules_pass(raw, board_ledger)") < at("drop_board_copies(cands)") < at("drop_tip_twins(")
-          < at("carry_jev(cands, jev_cache)") < at("jev_key(p) not in jev_cache][:JEV_MAX_PER_RUN]"),
+          < at("carry_jev(cands, jev_cache)") < at("jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]"),
           '"board_copies": board_copies' in main_src),
          (True, True, True, True)),
         ("main: the grace by source id, kept in the state and not on the page",
@@ -1656,6 +1656,18 @@ def check_regions() -> tuple[int, int]:
         ("main: regions on the page row, and a count for each new region",
          ('jobs[jid]["regions"] = p["regions"]' in main_src,
           'for z in ("northeast", "south", "southwest")' in main_src), (True, True)),
+        # Jev and the reader stop at a cap: Oregon and WA/ID first, then the new regions, then remote.
+        ("by_zone: home first, source order kept within a rank",
+         [r["n"] for r in splat.by_zone([{"n": 1, "where": "remote"}, {"n": 2, "where": "south"},
+                                         {"n": 3, "where": "oregon"}, {"n": 4, "where": "northeast"},
+                                         {"n": 5, "where": "pnw"}, {"n": 6, "where": "remote"}])],
+         [3, 5, 2, 4, 1, 6]),
+        ("by_zone: the read pass's (key, row) pairs", [k for k, _ in splat.by_zone(
+            [("a", {"where": "remote"}), ("b", {"where": "southwest"}), ("c", {"where": "pnw"})], row=lambda kp: kp[1])],
+         ["c", "b", "a"]),
+        ("main: both todo lists sorted before their caps",
+         ("by_zone([p for p in cands.values() if jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]" in main_src,
+          "row=lambda kp: kp[1])[:READ_MAX_PER_RUN]" in main_src), (True, True)),
     ]
     bad = 0
     for label, g, w in checks:
