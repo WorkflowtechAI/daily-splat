@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily Splat · Cyber, IT, Tech PM &amp; Sales Engineering Jobs · Portland, PNW &amp; Remote</title>
+<title>Daily Splat · Cyber, IT, Tech PM &amp; Sales Engineering Jobs · Portland, PNW, South, Northeast, Southwest &amp; Remote</title>
 <link rel="canonical" href="https://worksearchcollective.com/splat/">
-<meta name="description" content="Cybersecurity openings, plus the cloud, network, sysadmin and IT support roles around them, the project, program and product managers of technology work, and the sales engineers who sell it, entry to principal level, in Portland, Oregon and the rest of the Pacific Northwest or remote from it. Rebuilt every morning from company job boards and open aggregators; removed postings drop off.">
-<meta property="og:title" content="Daily Splat: cyber, IT, tech PM and sales engineering jobs in Portland, the PNW and remote">
-<meta property="og:description" content="Entry to principal cybersecurity, infrastructure, IT support, tech PM and sales engineering openings in Oregon, WA, ID or remote-US. Rebuilt daily.">
+<meta name="description" content="Cybersecurity openings, plus the cloud, network, sysadmin and IT support roles around them, the project, program and product managers of technology work, and the sales engineers who sell it, entry to principal level, in Portland, Oregon and the rest of the Pacific Northwest, the US South, Northeast and Southwest, or remote in the US. Rebuilt every morning from company job boards and open aggregators; removed postings drop off.">
+<meta property="og:title" content="Daily Splat: cyber, IT, tech PM and sales engineering jobs in Portland, the PNW, the US South, Northeast and Southwest, and remote">
+<meta property="og:description" content="Entry to principal cybersecurity, infrastructure, IT support, tech PM and sales engineering openings in Oregon, WA, ID, the US South, Northeast and Southwest, or remote-US. Rebuilt daily.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#F4F7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14100c" media="(prefers-color-scheme: dark)">
@@ -189,7 +189,7 @@
     .job{grid-template-columns:minmax(0,1fr)}
     .when{text-align:left}
     .standfirst{font-size:.95rem}
-    /* Phone: the chips name themselves, so the row labels go and each row fits one line. */
+    /* Phone: the chips name themselves, so the row labels go. The six Where chips wrap to two or three lines. */
     .bar .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .bar{gap:6px 5px;margin-bottom:8px}
     .chip{font-size:12.5px;padding:7px 8px}
@@ -204,9 +204,9 @@
 <body>
 <div class="wrap">
   <header class="mast">
-    <p class="kicker">Job-hunt cabal · rebuilt every morning · <a id="version" href="changes.html" title="What changed">v3.6</a></p>
+    <p class="kicker">Job-hunt cabal · rebuilt every morning · <a id="version" href="changes.html" title="What changed">v4.0</a></p>
     <h1>The Daily Splat</h1>
-    <p class="standfirst">Cyber, Infra &amp; IT (help desk, networks, servers, cloud), tech PM and sales engineering jobs in Portland, Oregon, the PNW, or remote US. Entry to principal, from employer boards and job feeds, rebuilt daily.</p>
+    <p class="standfirst">Cyber, Infra &amp; IT (help desk, networks, servers, cloud), tech PM and sales engineering jobs in Portland, Oregon, the PNW, the US South, Northeast and Southwest, or remote US. Entry to principal, from employer boards and job feeds, rebuilt daily.</p>
     <p class="today"><span id="today">Loading today's numbers…</span><button type="button" class="linkbtn" id="ask">Tell me what would help</button><button type="button" class="linkbtn" id="share-open">Share a job</button></p>
   </header>
 
@@ -223,6 +223,9 @@
     <span class="lbl">Where</span>
     <button class="chip" data-where="oregon">Portland &amp; OR<span class="n"></span></button>
     <button class="chip" data-where="waid">WA &amp; ID<span class="n"></span></button>
+    <button class="chip" data-where="southwest">US-Southwest<span class="n"></span></button>
+    <button class="chip" data-where="south">US-South<span class="n"></span></button>
+    <button class="chip" data-where="northeast">US-Northeast<span class="n"></span></button>
     <button class="chip" data-where="remote">Remote US<span class="n"></span></button>
   </div>
   <div class="bar">
@@ -262,7 +265,7 @@
           <label class="field"><span>Job title</span><input type="text" name="title" maxlength="160" autocomplete="off"></label>
           <label class="field"><span>Employer</span><input type="text" name="company" maxlength="120" autocomplete="off"></label>
         </div>
-        <label class="field"><span>Where</span><input type="text" name="location" maxlength="120" placeholder="Portland, OR · Seattle, WA · Remote US" autocomplete="off"></label>
+        <label class="field"><span>Where</span><input type="text" name="location" maxlength="120" placeholder="Portland, OR · Seattle, WA · Phoenix, AZ · Remote US" autocomplete="off"></label>
         <label class="field"><span>Anything to know about it (goes only to David)</span><textarea name="note" maxlength="500"></textarea></label>
       </details>
       <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -389,10 +392,10 @@
 
   <details>
     <summary>How this works</summary>
-    <p>Every morning a script on this server reads company job boards directly (Greenhouse, Lever, Ashby and Workday boards for Oregon and PNW employers and security vendors, plus Amazon) and the open aggregators listed in the <a href="https://iambraun.com/job-sources/">job source directory</a>: <a href="https://foorilla.com/" target="_blank" rel="noopener">Foorilla</a>, <a href="https://remoteok.com/" target="_blank" rel="noopener">RemoteOK</a>, <a href="https://jobicy.com/" target="_blank" rel="noopener">Jobicy</a>, <a href="https://himalayas.app/" target="_blank" rel="noopener">Himalayas</a>, <a href="https://www.workingnomads.com/" target="_blank" rel="noopener">Working Nomads</a> and <a href="https://jobs.workable.com/" target="_blank" rel="noopener">Workable</a>. When an aggregator's listings link to an employer's own Ashby, Greenhouse or Lever board, the script reads that board directly too from the next morning, so most of those jobs come from the employer, with its own dates. Federal IT jobs open to the public in Oregon, Washington and Idaho come from <a href="https://www.usajobs.gov/" target="_blank" rel="noopener">USAJOBS</a>, and each one links to its official posting there. This page is not affiliated with or endorsed by USAJOBS or the U.S. Office of Personnel Management.</p>
+    <p>Every morning a script on this server reads company job boards directly (Greenhouse, Lever, Ashby and Workday boards for Oregon and PNW employers and security vendors, plus Amazon) and the open aggregators listed in the <a href="https://iambraun.com/job-sources/">job source directory</a>: <a href="https://foorilla.com/" target="_blank" rel="noopener">Foorilla</a>, <a href="https://remoteok.com/" target="_blank" rel="noopener">RemoteOK</a>, <a href="https://jobicy.com/" target="_blank" rel="noopener">Jobicy</a>, <a href="https://himalayas.app/" target="_blank" rel="noopener">Himalayas</a>, <a href="https://www.workingnomads.com/" target="_blank" rel="noopener">Working Nomads</a> and <a href="https://jobs.workable.com/" target="_blank" rel="noopener">Workable</a>. When an aggregator's listings link to an employer's own Ashby, Greenhouse or Lever board, the script reads that board directly too from the next morning, so most of those jobs come from the employer, with its own dates. Federal IT jobs open to the public in Oregon, Washington, Idaho and the states of the South, Northeast and Southwest come from <a href="https://www.usajobs.gov/" target="_blank" rel="noopener">USAJOBS</a>, and each one links to its official posting there. This page is not affiliated with or endorsed by USAJOBS or the U.S. Office of Personnel Management. Amazon and USAJOBS are searched in all five regions. The South, Northeast and Southwest draw on fewer employer boards than Oregon and WA &amp; ID: the Workday employers are searched only in the PNW and for remote jobs, so the new regions' jobs come from the Greenhouse, Lever and Ashby boards the script reads in full, Amazon, USAJOBS and the aggregators.</p>
     <p>Jobs marked "Shared by a member" came in through "Share a job" and go through the same checks as the rest. The Splat never copies LinkedIn or Indeed: when a member shares a job from there, it looks for the employer's own posting and links to that, and if there isn't one the card says "LinkedIn only" (or "Indeed only") and links there for two weeks. A link to a job system the Splat reads directly (Greenhouse, Lever, Ashby, Workday and a few others) shows once the posting there has been read. A link to an employer's own careers site waits until David has looked at it, so a fake page can't slip onto the Splat. A note added to a shared job goes only to David.</p>
     <p>Portland-area public employers that post on governmentjobs.com don't allow their listings to be copied, so look for those jobs on their own pages: <a href="https://www.governmentjobs.com/careers/portlandor" target="_blank" rel="noopener">City of Portland</a>, <a href="https://www.governmentjobs.com/careers/trimet" target="_blank" rel="noopener">TriMet</a>, <a href="https://www.governmentjobs.com/careers/portofportland" target="_blank" rel="noopener">Port of Portland</a>, <a href="https://www.governmentjobs.com/careers/beaverton" target="_blank" rel="noopener">City of Beaverton</a> and <a href="https://www.governmentjobs.com/careers/oregonmetro" target="_blank" rel="noopener">Oregon Metro</a>.</p>
-    <p>It keeps a posting when the title reads as security, as cloud, network, systems, sysadmin, help desk or support engineering (general software development is left out), or as a project, program or product manager of technology, IT or security work (construction, marketing, clinical and other PMs, scrum masters and agile coaches are left out; healthcare IT and EHR project roles such as Epic or clinical applications count), or as a sales engineer of technology: sales and solutions engineers and consultants, pre-sales roles, and the solutions architects and customer engineers of technology vendors (sales engineers of industrial, building or other non-technology products, account executives and support after the sale are left out); the level is anything from entry to principal (no internships, no directors), and the location is in WA, OR or ID or remote within the US. Each new posting is then checked by a small classifier (Jev) for track and level, which catches titles the rules miss and drops ones that only look right. Recruiter and staffing-agency reposts are left out; the page lists employers. A role listed both locally and as remote shows once, under its local place, and the Remote filter still finds it.</p>
+    <p>It keeps a posting when the title reads as security, as cloud, network, systems, sysadmin, help desk or support engineering (general software development is left out), or as a project, program or product manager of technology, IT or security work (construction, marketing, clinical and other PMs, scrum masters and agile coaches are left out; healthcare IT and EHR project roles such as Epic or clinical applications count), or as a sales engineer of technology: sales and solutions engineers and consultants, pre-sales roles, and the solutions architects and customer engineers of technology vendors (sales engineers of industrial, building or other non-technology products, account executives and support after the sale are left out); the level is anything from entry to principal (no internships, no directors), and the location is in one of five local regions or remote within the US. The regions are Portland and the rest of Oregon; Washington and Idaho; the South (DE, DC, FL, GA, MD, NC, SC, VA, WV, AL, KY, MS, TN, AR, LA, OK, TX); the Northeast (CT, ME, MA, NH, RI, VT, NJ, NY, PA); and the Southwest (AZ, NM, NV). Each new posting is then checked by a small classifier (Jev) for track and level, which catches titles the rules miss and drops ones that only look right. Recruiter and staffing-agency reposts are left out; the page lists employers. A role listed both locally and as remote shows once, under its local place, and the Remote filter still finds it. A remote job stays under Remote US even when it names a place in the South, Northeast or Southwest; one tied to Oregon, Washington or Idaho shows under that place. A job listed in several local regions shows under each of them.</p>
     <p>Each new posting is also read once, the day it first appears, from the employer's own system where it can be: its pay range, any clearance it requires, days in the office, where a remote hire may live, the degree and years it asks for, the kind of work, and whether the job manages people. Pay, years and office days are taken from the text as written; the rest is the classifier's reading of the few sentences that say it, so check the posting before you rely on a tag. <span id="read-line"></span> A federal or defense contractor whose posting could not be read gets "Check clearance", since many of their roles need one the title never mentions.</p>
     <p>"Company check" under each card shows public records about the employer. This is where it gets its data:</p>
     <table class="rec-src">
@@ -432,7 +435,9 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const LEVEL = { entry: "Entry", mid: "Mid", senior: "Senior", staff: "Staff+" };
   const TRACK = { cyber: "Cyber", eng: "Infra & IT", pm: "Tech PM", se: "Sales Eng" };
-  const ZONE = { oregon: "Portland & OR", waid: "WA / ID", remote: "Remote US" };
+  // Keys are the jobs' where values, except waid for "pnw" (zone() below).
+  const ZONE = { oregon: "Portland & OR", waid: "WA & ID", southwest: "Region: US-Southwest", south: "Region: US-South",
+                 northeast: "Region: US-Northeast", remote: "Remote US" };
   const FLAGS = ["new", "week", "pay", "noclr"];
   // Kinds of work within a track, read from each posting (see How this works).
   const SUBS = {
@@ -470,6 +475,9 @@
     se: "Sales Eng: sales and solutions engineers, pre-sales and solutions architects for security, cloud and other technology products",
     entry: "Entry: junior, associate, Engineer I / Analyst I, tier 1, new grad and apprentice titles, and roles asking about 0-2 years",
     staff: "Staff+: titles that say staff, principal, distinguished or fellow; Senior Manager titles are under Senior",
+    southwest: "US-Southwest: AZ, NM, NV",
+    south: "US-South: DE, DC, FL, GA, MD, NC, SC, VA, WV, AL, KY, MS, TN, AR, LA, OK, TX",
+    northeast: "US-Northeast: CT, ME, MA, NH, RI, VT, NJ, NY, PA",
   };
   // A search word also finds what people mean by it. Matching is from the start
   // of a word, so "soc" finds SOC and not Associate.
@@ -485,6 +493,10 @@
   const st = { track: "all", subs: new Set(), where: new Set(), levels: new Set(), flags: new Set(), q: "" };
   let terms = [], restored = false;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Own keys only: "constructor" is in every object, so SYN.constructor is a function
+  // and HINT's would print as code. hasOwnProperty, not Object.hasOwn: Safari before
+  // 15.4 lacks hasOwn, and a throw in readHash or setQuery stops the list loading.
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   // A phrase with a space ("help desk", "site reliability") stands for its whole
   // synonym set, as its one-word key does; other words each have to match.
   const PHRASE = Object.entries(SYN).flatMap(([k, alts]) => alts.filter((a) => a.includes(" ")).map((a) => [a, k]))
@@ -494,7 +506,7 @@
     let s = q.toLowerCase();
     for (const [a, k] of PHRASE) s = s.replace(new RegExp(`(^|[^a-z0-9])${esc(a)}(?![a-z0-9])`, "g"), `$1${k}`);
     terms = s.split(/\s+/).filter(Boolean)
-      .map((w) => new RegExp("(?:^|[^a-z0-9])(?:" + (SYN[w] || [w]).map(esc).join("|") + ")", "i"));
+      .map((w) => new RegExp("(?:^|[^a-z0-9])(?:" + (own(SYN, w) ? SYN[w] : [w]).map(esc).join("|") + ")", "i"));
   }
   function readHash() {
     const h = new URLSearchParams(location.hash.slice(1));
@@ -502,8 +514,8 @@
     st.subs = new Set((h.get("sub") || "").split(",").filter((x) => SUB[x] && SUB[x].track === st.track));
     // "pnw" alone was "All PNW" (Oregon, WA and ID) before Where took more than one.
     const w = (h.get("where") || "").split(",").flatMap((x) => x === "pnw" ? ["oregon", "waid"] : [x]);
-    st.where = new Set(w.filter((x) => x in ZONE));
-    st.levels = new Set((h.get("level") || "").split(",").filter((x) => x in LEVEL));
+    st.where = new Set(w.filter((x) => own(ZONE, x)));
+    st.levels = new Set((h.get("level") || "").split(",").filter((x) => own(LEVEL, x)));
     st.flags = new Set((h.get("only") || "").split(",").filter((x) => FLAGS.includes(x)));
     setQuery(h.get("q") || "");
   }
@@ -536,7 +548,7 @@
     // the space someone had just typed between two words (user report, 2026-11-09).
     if ($("#q").value.trim() !== st.q) $("#q").value = st.q;
     $("#reset").hidden = !hashString();
-    const hints = [st.track, ...["entry", "staff"].filter((l) => st.levels.has(l))].map((k) => HINT[k]).filter(Boolean);
+    const hints = [st.track, ...["entry", "staff"].filter((l) => st.levels.has(l)), ...st.where].map((k) => HINT[k]).filter(Boolean);
     $("#hint").textContent = hints.join(" · ");
     $("#hint").hidden = !hints.length;
   }
@@ -560,7 +572,10 @@
   const ago = (n) => n == null ? "" : n <= 0 ? "today" : n === 1 ? "1 day ago" : `${n} days ago`;
   const age = (j) => daysAgo(j.posted || j.first_seen) ?? 99;
   const zone = (j) => j.where === "pnw" ? "waid" : j.where;
-  const inZone = (j, z) => zone(j) === z || (z === "remote" && j.also_remote);
+  // A job listed in several local regions carries them all (regions) and shows under
+  // each: its zones, its own first.
+  const zones = (j) => [...new Set([zone(j), ...(j.regions || []).map((r) => (r === "pnw" ? "waid" : r))])];
+  const inZone = (j, z) => zones(j).includes(z) || (z === "remote" && j.also_remote);
   const isNew = (j) => since ? j.first_seen > since : j.first_seen === today;
   const hasFlag = (j, f) => f === "new" ? isNew(j) : f === "week" ? age(j) <= 7 : f === "pay" ? !!j.salary : !(j.clearance || j.clearance_check);
   const fmt = (n) => n.toLocaleString();
@@ -631,7 +646,8 @@
     const sub = SUB[j.sub] && SUB[j.sub].track === j.track ? SUB[j.sub].label : "";
     tags.append(el("span", { class: `tag ${j.track}`, text: (TRACK[j.track] || j.track) + (sub ? ` · ${sub}` : "") }));
     tags.append(el("span", { class: "tag", text: (LEVEL[j.level] || j.level) + (j.yrs >= 1 ? ` · ${j.yrs}+ yrs` : "") }));
-    tags.append(el("span", { class: "tag", text: ZONE[zone(j)] || j.where }));
+    // A tag for each zone the job is listed under, so its card names the chip it shows under.
+    zones(j).forEach((z) => tags.append(el("span", { class: "tag", text: own(ZONE, z) ? ZONE[z] : z })));
     // Work mode as the posting states it. A row filed as remote whose posting says
     // hybrid or on site gets a warning: the listing and the posting disagree.
     if (j.mode === "hybrid" || j.mode === "onsite") {
@@ -925,8 +941,8 @@
 
   function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); changed(); }
   function wire() {
-    $$("[data-key=track] button, [data-level]").forEach((b) => {
-      const h = HINT[b.dataset.v || b.dataset.level]; if (h) b.title = h;
+    $$("[data-key=track] button, [data-level], [data-where]").forEach((b) => {
+      const h = HINT[b.dataset.v || b.dataset.level || b.dataset.where]; if (h) b.title = h;
     });
     for (const [k, v] of Object.entries(SUB)) {
       const b = el("button", { class: "chip", "data-sub": k, title: v.hint, type: "button" }, document.createTextNode(v.label), el("span", { class: "n" }));

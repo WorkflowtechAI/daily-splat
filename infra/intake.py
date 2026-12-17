@@ -243,8 +243,9 @@ def clean_tip(form: dict, look=None) -> dict:
         raise TipError("The Splat lists employers, not recruiters or staffing firms. "
                        "Share the employer's own posting if you can find it.")
     if not splat.where(t["location"], bool(splat.REMOTE.search(t["location"]))):
-        raise TipError("The Splat lists jobs in Oregon, Washington and Idaho, or remote anywhere in the US. "
-                       "Write the place like \"Portland, OR\", \"Seattle, WA\" or \"Remote US\".")
+        raise TipError("The Splat lists jobs in Oregon, Washington and Idaho, the US South, Northeast and "
+                       "Southwest, or remote anywhere in the US. Write the place like \"Portland, OR\", "
+                       "\"Seattle, WA\", \"Phoenix, AZ\" or \"Remote US\".")
     if not splat.rule_track(t["title"]) or not splat.rule_level(t["title"]):
         raise TipError("That job isn't one the Splat lists: cyber, infra and IT, tech PM or sales engineering, "
                        "entry to principal (no internships or directors).")
