@@ -223,9 +223,9 @@
     <span class="lbl">Where</span>
     <button class="chip" data-where="oregon">Portland &amp; OR<span class="n"></span></button>
     <button class="chip" data-where="waid">WA &amp; ID<span class="n"></span></button>
-    <button class="chip" data-where="southwest">Southwest<span class="n"></span></button>
-    <button class="chip" data-where="south">South<span class="n"></span></button>
-    <button class="chip" data-where="northeast">Northeast<span class="n"></span></button>
+    <button class="chip" data-where="southwest">US-Southwest<span class="n"></span></button>
+    <button class="chip" data-where="south">US-South<span class="n"></span></button>
+    <button class="chip" data-where="northeast">US-Northeast<span class="n"></span></button>
     <button class="chip" data-where="remote">Remote US<span class="n"></span></button>
   </div>
   <div class="bar">
@@ -436,8 +436,8 @@
   const LEVEL = { entry: "Entry", mid: "Mid", senior: "Senior", staff: "Staff+" };
   const TRACK = { cyber: "Cyber", eng: "Infra & IT", pm: "Tech PM", se: "Sales Eng" };
   // Keys are the jobs' where values, except waid for "pnw" (zone() below).
-  const ZONE = { oregon: "Portland & OR", waid: "WA & ID", southwest: "Southwest", south: "South", northeast: "Northeast",
-                 remote: "Remote US" };
+  const ZONE = { oregon: "Portland & OR", waid: "WA & ID", southwest: "Region: US-Southwest", south: "Region: US-South",
+                 northeast: "Region: US-Northeast", remote: "Remote US" };
   const FLAGS = ["new", "week", "pay", "noclr"];
   // Kinds of work within a track, read from each posting (see How this works).
   const SUBS = {
@@ -475,9 +475,9 @@
     se: "Sales Eng: sales and solutions engineers, pre-sales and solutions architects for security, cloud and other technology products",
     entry: "Entry: junior, associate, Engineer I / Analyst I, tier 1, new grad and apprentice titles, and roles asking about 0-2 years",
     staff: "Staff+: titles that say staff, principal, distinguished or fellow; Senior Manager titles are under Senior",
-    southwest: "Southwest: AZ, NM, NV",
-    south: "South: DE, DC, FL, GA, MD, NC, SC, VA, WV, AL, KY, MS, TN, AR, LA, OK, TX",
-    northeast: "Northeast: CT, ME, MA, NH, RI, VT, NJ, NY, PA",
+    southwest: "US-Southwest: AZ, NM, NV",
+    south: "US-South: DE, DC, FL, GA, MD, NC, SC, VA, WV, AL, KY, MS, TN, AR, LA, OK, TX",
+    northeast: "US-Northeast: CT, ME, MA, NH, RI, VT, NJ, NY, PA",
   };
   // A search word also finds what people mean by it. Matching is from the start
   // of a word, so "soc" finds SOC and not Associate.
@@ -511,8 +511,10 @@
     // "pnw" alone was "All PNW" (Oregon, WA and ID) before Where took more than one.
     const w = (h.get("where") || "").split(",").flatMap((x) => x === "pnw" ? ["oregon", "waid"] : [x]);
     // Own keys only: "constructor" is in every object, and its HINT would print as code.
-    st.where = new Set(w.filter((x) => Object.hasOwn(ZONE, x)));
-    st.levels = new Set((h.get("level") || "").split(",").filter((x) => Object.hasOwn(LEVEL, x)));
+    // hasOwnProperty, not Object.hasOwn: Safari before 15.4 lacks hasOwn, and a throw here stops the list loading.
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    st.where = new Set(w.filter((x) => own(ZONE, x)));
+    st.levels = new Set((h.get("level") || "").split(",").filter((x) => own(LEVEL, x)));
     st.flags = new Set((h.get("only") || "").split(",").filter((x) => FLAGS.includes(x)));
     setQuery(h.get("q") || "");
   }
