@@ -2767,7 +2767,7 @@ def years_from_text(body: str) -> int | None:
     body = body or ""
     cut = PREFERRED.search(body)
     for part in ((body[:cut.start()], body[cut.start():]) if cut else (body,)):
-        hits = sorted((m.start(), m.end(), int(m[1]) if m[1].isdigit() else NUM_WORD[m[1].lower()])
+        hits = sorted((m.start(), m.end(), int(m[1]) if m[1].isdigit() else fold_get(NUM_WORD, m[1]))
                       for rx in YEARS for m in rx.finditer(part))
         for start, end, n in hits:
             # About-us lines ("With over 10 years of experience, we...") and degree
@@ -2807,8 +2807,8 @@ def office_days(body: str) -> int | None:
             e = CLAUSE.search(line, m.end())
             if AT_HOME.search(line[(starts[-1] if starts else 0):(e.start() if e else len(line))]):
                 continue
-            w = (m[1] or m[2]).lower()
-            return NUM_WORD.get(w) or int(w)
+            w = m[1] or m[2]
+            return fold_get(NUM_WORD, w) or int(w)
     return None
 
 

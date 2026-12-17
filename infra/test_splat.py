@@ -2610,6 +2610,17 @@ def check_reader() -> tuple[int, int]:
         eq(f"years_from_text({s!r})", splat.years_from_text(s), want)
     for s, want in REVIEW_DAYS:
         eq(f"office_days({s!r})", splat.office_days(s), want)
+    # A number word with a letter re.I folds reads as the number; it raised, and the
+    # posting lost every fact the reader had found.
+    for fn, s, want in ((splat.years_from_text, "Requirements\n- ſix years of experience in IT support", 6),
+                        (splat.years_from_text, "You need at least fıve years of experience", 5),
+                        (splat.office_days, "This role is hybrid, in the office thrέe days a week.", None),
+                        (splat.office_days, "Hybrid: in the office fıve days a week.", 5)):
+        try:
+            got = fn(s)
+        except Exception as e:  # noqa: BLE001 - the reader's parsers must not raise
+            got = f"raises {type(e).__name__}"
+        eq(f"{fn.__name__}({s!r})", got, want)
     # governmentjobs.com bars automated access (NEOGOV, 2026-11-11): never fetched, a subdomain
     # included; the name in another host's path is not that host.
     eq("NO_FETCH governmentjobs.com", bool(splat.NO_FETCH.search("https://www.governmentjobs.com/careers/portlandor/jobs/1")), True)
