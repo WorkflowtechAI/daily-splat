@@ -260,13 +260,67 @@ PNW_CITY = re.compile(
     r"boise|meridian|nampa|coeur d.alene|idaho falls|puget sound)\b", re.I)
 PNW_STATE = re.compile(r"\bwashington\b|\boregon\b|\bidaho\b", re.I)
 OR_STATE = re.compile(r"\boregon\b", re.I)
-# Only the shapes a state code actually takes in a location: ", WA", "US-WA",
-# "WA 98101". A bare " OR " is the English word ("NY OR US Remote" was read as
-# Oregon on 2026-10-03). Case-sensitive on purpose.
-PNW_ABBR = re.compile(r"(?:,\s*|\bUSA?\s*-\s*|\bUSA?-)(WA|OR|ID)\b|\b(WA|OR|ID)\s+\d{5}\b")
-OR_ABBR = re.compile(r"(?:,\s*|\bUSA?\s*-\s*|\bUSA?-)OR\b|\bOR\s+\d{5}\b")
-# A segment that names DC, or Washington as a street, is not Washington State.
-NOT_WA_STATE = re.compile(r"\bd\.?\s?c\.?\b|district of columbia|washington\s+(st|street|ave|avenue|blvd|rd|road)\b", re.I)
+# The state named after a city ("Bend, Oregon", "Kent, Washington, USA"). Another
+# state in the same segment does not veto this shape.
+OR_NAMED = re.compile(r",\s*oregon\b", re.I)
+PNW_NAMED = re.compile(r",\s*(?:washington|idaho)\b", re.I)
+
+
+def _code_shape(codes: str, after_name: bool = False) -> re.Pattern:
+    """Only the shapes a state code actually takes in a location: ", WA", "US-WA",
+    "WA 98101", and "WA, United States" at the start of a segment. A bare " OR " is
+    the English word ("NY OR US Remote" was read as Oregon on 2026-10-03).
+    Case-sensitive on purpose. after_name: ", XX" counts only after a city name
+    ("Sterling, VA"), never after another code ("SF, NY, Seattle")."""
+    comma = r"(?<=[a-z.)])\s*,\s*" if after_name else r",\s*"
+    return re.compile(rf"(?:{comma}|\bUSA?\s*-\s*)({codes})\b|\b({codes})\s+\d{{5}}\b|"
+                      rf"^\s*({codes})\s*,\s*(?:United States|USA?\b|U\.S\.)")
+
+
+PNW_ABBR = _code_shape("WA|OR|ID")
+OR_ABBR = _code_shape("OR")
+# Every other state and DC. LA is also Los Angeles ("SF, LA, NYC"), so it counts
+# as Louisiana only after a city name ("Baton Rouge, LA"), never after another code.
+STATE_CODES = ("AL AK AZ AR CA CO CT DE DC FL GA HI IL IN IA KS KY ME MD MA MI MN MS MO MT NE NV NH NJ "
+               "NM NY NC ND OH OK PA RI SC SD TN TX UT VT VA WV WI WY").split()
+# The namesake veto: another state's code after a city name.
+OTHER_ABBR = _code_shape("|".join(STATE_CODES + ["LA"]), after_name=True)
+STATE_NAMES = {
+    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+    "connecticut": "CT", "delaware": "DE", "district of columbia": "DC", "florida": "FL", "georgia": "GA",
+    "hawaii": "HI", "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY",
+    "louisiana": "LA", "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI",
+    "minnesota": "MN", "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
+    "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+    "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "pennsylvania": "PA", "rhode island": "RI",
+    "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT",
+    "vermont": "VT", "virginia": "VA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY",
+}
+_STATE_NAME_RE = "|".join(sorted(STATE_NAMES, key=len, reverse=True))
+# A state name that is a street ("1600 Pennsylvania Ave", "New York Avenue") names no state.
+STATE_STREET = re.compile(rf"\b(?:{_STATE_NAME_RE})\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|"
+                          rf"way|pl|place|ln|lane|pkwy|parkway)\b\.?", re.I)
+# A PNW city or state name with another state's name right after it: "Hillsboro,
+# Texas", "Fort Washington, Maryland". New York is also a city in lists like
+# "San Francisco, Seattle, New York", so it counts only with the country after it
+# ("Astoria, New York, USA").
+NAMESAKE = re.compile(
+    rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern})\s*,\s*"
+    rf"(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)", re.I)
+
+
+def other_state(seg: str) -> bool:
+    """The segment names a state other than Oregon, Washington or Idaho: a code
+    after a city name anywhere in it, or a name right after the PNW name. Its bare
+    city or state-name hits are then namesakes: "Winston-Salem, NC", "Portland, TX",
+    "Astoria, NY" and "Washington, PA" read as Oregon or WA/ID until 2026-12-17."""
+    return bool(OTHER_ABBR.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)))
+
+
+# A segment that names DC, Washington as a street, or Port or Fort Washington
+# (New York, Maryland, Pennsylvania) is not Washington State.
+NOT_WA_STATE = re.compile(r"\bd\.?\s?c\.?\b|district of columbia|washington\s+(st|street|ave|avenue|blvd|rd|road)\b|"
+                          r"\b(?:port|fort)\s+washington\b", re.I)
 # Same-named cities elsewhere.
 NOT_PNW_CITY = re.compile(r"portland,?\s*(me\b|maine)|meridian,?\s*(ms\b|mississippi)|everett,?\s*(ma\b|mass)|"
                           r"bellevue,?\s*(ne\b|nebraska)|richland,?\s*(ms\b|mississippi)|"
@@ -297,6 +351,26 @@ NOT_US = re.compile(
     r"thailand|bangladesh|sri lanka|costa rica|guatemala|uruguay|paraguay|venezuela|ecuador|bolivia", re.I)
 
 
+def pnw_zone(seg: str) -> str | None:
+    """'oregon', 'pnw' or None for one segment of a location."""
+    if NOT_PNW_CITY.search(seg):
+        return None
+    # A city name in a segment that names another country is a namesake
+    # abroad. A state name or code still counts.
+    city = not NOT_US.search(seg)
+    # A bare city or state name in a segment that names another state is a
+    # namesake there; a code or a ", Oregon" after a city still counts.
+    bare = not other_state(seg)
+    wa_ok = not NOT_WA_STATE.search(seg)
+    if OR_ABBR.search(seg) or OR_NAMED.search(seg) or (bare and ((city and OR_CITY.search(seg)) or OR_STATE.search(seg))):
+        return "oregon"
+    if PNW_ABBR.search(seg) or (wa_ok and PNW_NAMED.search(seg)) or (bare and city and PNW_CITY.search(seg)):
+        return "pnw"
+    if bare and wa_ok and PNW_STATE.search(seg):
+        return "pnw"
+    return None
+
+
 def where(location: str, remote_flag: bool = False) -> str | None:
     """'oregon', 'pnw' (WA/ID), 'remote', or None. Local wins: a PNW hybrid that
     also allows remote is local, and a role listed in Seattle and Portland is Oregon's."""
@@ -305,17 +379,10 @@ def where(location: str, remote_flag: bool = False) -> str | None:
     # segment, and the DC in the second must not veto it.
     pnw = False
     for seg in re.split(r"[;|\n]", loc):
-        if NOT_PNW_CITY.search(seg):
-            continue
-        # A city name in a segment that names another country is a namesake
-        # abroad. A state name or code still counts.
-        city = not NOT_US.search(seg)
-        if (city and OR_CITY.search(seg)) or OR_ABBR.search(seg) or OR_STATE.search(seg):
+        z = pnw_zone(seg)
+        if z == "oregon":
             return "oregon"
-        if (city and PNW_CITY.search(seg)) or PNW_ABBR.search(seg):
-            pnw = True
-        elif PNW_STATE.search(seg) and not NOT_WA_STATE.search(seg):
-            pnw = True
+        pnw = pnw or z == "pnw"
     if pnw:
         return "pnw"
     said_remote = bool(REMOTE.search(loc))

@@ -80,6 +80,39 @@ WHERE = [
     ("Bend", False, "oregon"),
     ("Renton, WA", False, "pnw"),
     ("Richland, WA", False, "pnw"),
+    # A bare city or state name beside another state's code or name is a namesake
+    # there. Read as Oregon or WA/ID until 2026-12-17:
+    ("Winston-Salem, NC", False, None),
+    ("Portland, TX", False, None),
+    ("Astoria, NY", False, None),
+    ("Hillsboro, TX", False, None),
+    ("Salem, NJ", False, None),
+    ("Washington, PA", False, None),
+    ("Washington, NC", False, None),
+    ("Richland, SC", False, None),
+    ("North Richland Hills, TX", False, None),
+    ("South Bend, IN", False, None),
+    ("Hillsboro, Texas", False, None),
+    ("Oregon, Ohio", False, None),
+    ("Port Washington, NY, United States", False, None),
+    ("Fort Washington, MD", False, None),
+    ("Fort Washington, PA", False, None),
+    ("Fort Washington Medical Center, United States", False, None),
+    ("Washington, Minnesota, UNITED STATES", False, None),
+    ("Rolls-Royce Motor Cars Washington, Sterling, VA 20166", False, None),
+    ("Astoria, New York, USA", False, None),
+    ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
+    # A leading state code is a code.
+    ("WA, United States", False, "pnw"),
+    ("OR, United States", False, "oregon"),
+    ("AK, United States; WA, United States; OR, United States", True, "oregon"),
+    # And these stay PNW: a city list, a code beside the city, "City, State".
+    ("New York, San Francisco, Seattle, Chicago", False, "pnw"),
+    ("San Francisco, Seattle, New York, US - Remote", False, "pnw"),
+    ("SF, NY, Seattle, Remote", False, "pnw"),
+    ("Seattle, WA or Austin, TX", False, "pnw"),
+    ("Hillsboro, Oregon or Austin, Texas", False, "oregon"),
+    ("Kent, Washington, USA", False, "pnw"),
 ]
 
 MONEY = [
