@@ -1140,10 +1140,15 @@ WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "system
 
 WD_ZONES = ("oregon", "pnw", "remote")   # visited in this order: a job in two zones takes the first one's label
 WD_PAGE = 20
+# An "N Locations" row found under several facets at once names its zone: which
+# facet holds the job is unknown, and naming the group's first facet put jobs in
+# a city they are not in. where() reads each of these as its zone.
+WD_ZONE_PLACE = {"oregon": "Oregon", "pnw": "Washington or Idaho", "remote": "Remote US"}
 
 
-def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str]]:
-    """[(zone, appliedFacets, first descriptor)] for a tenant, in WD_ZONES order:
+def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str | None]]:
+    """[(zone, appliedFacets, descriptor)] for a tenant, in WD_ZONES order (the
+    descriptor of the group's one facet, None for a group of several):
     each zone's kept location facets of one location parameter in ONE list
     (Workday ORs the ids in a list, probed on Cisco 2026-12-17), one group per
     parameter that has any, parameters in the order the facet list gives them.
@@ -1160,7 +1165,7 @@ def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str]]:
             group = [(i, d) for p, i, d, z in leaves if p == param and z == zone]
             ids = list(dict.fromkeys(i for i, _ in group))
             if ids:
-                out.append((zone, {param: ids}, group[0][1]))
+                out.append((zone, {param: ids}, group[0][1] if len(ids) == 1 else None))
     return out
 
 
@@ -1175,8 +1180,9 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     its total takes no more pages than there are WD_QUERIES, it reads every job
     under the group (the title rules sort them out later); else it runs each of
     WD_QUERIES over the group (400 a query at most; searchText has no OR, so one
-    keyword a request). A job under two groups is kept once. A job in two zones keeps the
-    first zone's label ("N Locations" becomes that zone's first facet name).
+    keyword a request). A job under two groups is kept once, and a job in two
+    zones keeps the first zone's label. "N Locations" becomes the group's facet
+    name when the group has one facet, else "N Locations, <zone>" (WD_ZONE_PLACE).
     'all_oregon': no facet at all, every job, each placed in Oregon."""
     base = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
 
@@ -1223,7 +1229,8 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
                     loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
                 out.append(posting(title=j.get("title"), company=name,
                                    url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
-                                   location=desc if re.match(r"\d+ Locations", loc) else loc,
+                                   location=(desc or f"{loc}, {WD_ZONE_PLACE[zone]}") if re.match(r"\d+ Locations", loc)
+                                   else loc,
                                    remote=zone is not None and (zone == "remote" or bool(REMOTE.search(loc))),
                                    posted=_wd_days(j.get("postedOn")), older_than=_wd_older(j.get("postedOn"))))
     return out

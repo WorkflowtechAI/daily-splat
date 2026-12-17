@@ -1443,9 +1443,11 @@ def check_workday_zones() -> tuple[int, int]:
               # A second location parameter: its own request, after the first one's in the zone.
               ("locationRegion", "or", "Oregon")]
     jobs = [
-        # In Hillsboro and Austin: the Oregon zone's, labeled with its first facet.
+        # In Hillsboro and Austin: the Oregon zone's. Its group holds two facets,
+        # so the row names the zone, not a city it may not be in.
         ("Cloud Engineer", "/job/Hillsboro/Cloud_R1", {"locations": ["hil", "aus"]}, "2 Locations"),
-        # In Seattle and remote: the PNW zone's, and not remote by its own text.
+        # In Seattle and remote: the PNW zone's, whose one facet names it, and not
+        # remote by its own text.
         ("Network Engineer", "/job/Seattle/Network_R2", {"locations": ["sea", "rem"]}, "2 Locations"),
         # In Portland and remote, with a place the row names itself.
         ("Security Analyst", "/job/Portland/Security_R3", {"locations": ["pdx", "rem"]}, "Portland, Oregon"),
@@ -1460,8 +1462,23 @@ def check_workday_zones() -> tuple[int, int]:
         rows = splat.src_workday("acme", "wd5", "External", "Acme", "search", st)
     got = [(p["title"], p["location"], p["remote"]) for p in rows]
     checks.append(("src_workday: zones in precedence order, one row per posting, 'N Locations' named by its zone",
-                   got, [("Cloud Engineer", "Hillsboro, Oregon", False), ("Security Analyst", "Portland, Oregon", False),
+                   got, [("Cloud Engineer", "2 Locations, Oregon", False), ("Security Analyst", "Portland, Oregon", False),
                          ("Network Engineer", "Seattle, Washington", False), ("Site Reliability Engineer", "Remote - US", True)]))
+    checks.append(("src_workday: each 'N Locations' label sits in its zone",
+                   [splat.where(p["location"], p["remote"]) for p in rows], ["oregon", "oregon", "pnw", "remote"]))
+
+    # A job that is not in its group's first facet: in Boise and Dallas, where the
+    # PNW group lists Bellevue first. It is named by its zone, never "Bellevue".
+    boise = FakeWorkday([("locations", "bel", "Bellevue, Washington"), ("locations", "boi", "Boise, Idaho"),
+                         ("locations", "dal", "Dallas, Texas"), ("locations", "rem", "Remote - US"),
+                         ("locations", "ral", "Remote - Alaska")],
+                        [("Cloud Engineer", "/job/Boise/Cloud_R1", {"locations": ["boi", "dal"]}, "2 Locations"),
+                         ("Network Engineer", "/job/Remote/Net_R2", {"locations": ["rem", "dal"]}, "2 Locations")])
+    with wd_stub(boise):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: 'N Locations' under a group of several facets names the zone",
+                   [(p["location"], p["remote"], splat.where(p["location"], p["remote"])) for p in rows],
+                   [("2 Locations, Washington or Idaho", False, "pnw"), ("2 Locations, Remote US", True, "remote")]))
     asked = [(c.get("appliedFacets"), c.get("searchText"), c.get("offset")) for c in stub.calls]
     checks.append(("src_workday: one request per zone, its facets in one list, no keyword for a small zone",
                    asked, [({}, "", 0), ({"locations": ["hil", "pdx"]}, "", 0), ({"locationRegion": ["or"]}, "", 0),

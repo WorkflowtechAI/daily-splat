@@ -153,8 +153,10 @@ list and ANDs two parameters, so each parameter is its own group;
 `wd_zones`). Pax8's remote jobs sit partly under `Location_Type` and partly
 under `locations`, and Nordstrom's remote facet is under `locationHierarchy2`
 only. A job is kept once, and a job in two zones keeps the first zone's
-label, so a job in Hillsboro and Austin is Oregon's, and an "N Locations" row
-is named by that zone's first facet. A search tenant's group is read whole
+label, so a job in Hillsboro and Austin is Oregon's. An "N Locations" row is
+named by its group's facet when the group has one, else by its zone ("2
+Locations, Oregon", "2 Locations, Washington or Idaho", "2 Locations, Remote
+US"): which of several facets holds the job is unknown. A search tenant's group is read whole
 when its total fits in as many pages of 20 as there are keywords in
 `WD_QUERIES` (17), and the title rules sort the rows; a bigger group is
 searched one keyword at a time, since Workday's searchText has no OR. A local
