@@ -101,6 +101,16 @@ WHERE = [
     ("Washington, Minnesota, UNITED STATES", False, None),
     ("Rolls-Royce Motor Cars Washington, Sterling, VA 20166", False, "south"),
     ("Astoria, New York, USA", False, "northeast"),
+    # A few words between the PNW name and the other state (AT&T on Foorilla,
+    # 2026-12-17), and USAJOBS's "City, New York".
+    ("Washington Park, Arizona, UNITED STATES", False, "southwest"),
+    ("Altamonte Springs, FL, United States; Washington Park, Florida, UNITED STATES", False, "south"),
+    ("Washington Township, New Jersey", False, "northeast"),
+    ("North Richland Hills, Texas", False, "south"),
+    ("Idaho Springs, Colorado", False, None),
+    ("Medford, New York", False, "northeast"),
+    ("Astoria, New York", False, "northeast"),
+    ("Seattle or Austin, Texas", False, "pnw"),
     ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
     # A leading state code is a code.
     ("WA, United States", False, "pnw"),

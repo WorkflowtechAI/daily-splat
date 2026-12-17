@@ -300,18 +300,24 @@ _STATE_NAME_RE = "|".join(sorted(STATE_NAMES, key=len, reverse=True))
 # A state name that is a street ("1600 Pennsylvania Ave", "New York Avenue") names no state.
 STATE_STREET = re.compile(rf"\b(?:{_STATE_NAME_RE})\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|"
                           rf"way|pl|place|ln|lane|pkwy|parkway)\b\.?", re.I)
-# A PNW city or state name with another state's name right after it: "Hillsboro,
-# Texas", "Fort Washington, Maryland". New York is also a city in lists like
-# "San Francisco, Seattle, New York", so it counts only with the country after it
-# ("Astoria, New York, USA").
+# A PNW city or state name with another state's name after it: "Hillsboro,
+# Texas", "Fort Washington, Maryland". Up to three words may sit between them,
+# as in "Washington Park, Arizona", "Washington Township, New Jersey" and "North
+# Richland Hills, Texas", but never "or" or "and": "Seattle, WA or Austin, Texas"
+# lists two places. New York is also a city in lists like "San Francisco,
+# Seattle, New York", so it counts only with the country after it ("Astoria, New
+# York, USA") or as the second half of a two-part segment, USAJOBS's shape
+# ("Medford, New York").
+_NAMESAKE_WORDS = r"(?:[\s-]+(?!or\b|and\b)[A-Za-z.'-]+){0,3}"
+_PNW_WORD = rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern}){_NAMESAKE_WORDS}\s*,\s*"
 NAMESAKE = re.compile(
-    rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern})\s*,\s*"
-    rf"(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)", re.I)
+    rf"{_PNW_WORD}(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)|"
+    rf"^\s*{_PNW_WORD}new york\s*$", re.I)
 
 
 def other_state(seg: str) -> bool:
     """The segment names a state other than Oregon, Washington or Idaho: a code
-    after a city name anywhere in it, or a name right after the PNW name. Its bare
+    after a city name anywhere in it, or a name after the PNW name. Its bare
     city or state-name hits are then namesakes: "Winston-Salem, NC", "Portland, TX",
     "Astoria, NY" and "Washington, PA" read as Oregon or WA/ID until 2026-12-17."""
     return bool(OTHER_ABBR.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)))
