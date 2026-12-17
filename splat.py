@@ -3416,6 +3416,62 @@ def drop_board_copies(cands: dict) -> int:
     return gone
 
 
+AMAZON_JOB = re.compile(r"^https?://(?:www\.)?amazon\.jobs/(?:[a-z]{2}(?:-[a-z]{2})?/)?jobs/(\d+)", re.I)
+
+
+def posting_link(url: str | None) -> str:
+    """One key per posting, however its link is spelled: the board posting
+    (board_key), the Workday posting (wd_posting), Amazon's job id (the slug
+    after it follows the title, which Amazon edits), else the link less its
+    fragment, a trailing slash, "www." and the case of its scheme and host."""
+    url = (url or "").strip()
+    if bk := board_key(url):
+        return f"{bk[0]}/{bk[1]}"
+    if wk := wd_posting(url):
+        return f"workday:{wk[0]}/{wk[1]}"
+    if m := AMAZON_JOB.match(url):
+        return f"amazon:{m[1]}"
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = (u.hostname or "").removeprefix("www.")
+    except ValueError:
+        return url
+    return urllib.parse.urlunsplit((u.scheme.lower(), host, u.path.rstrip("/"), u.query, ""))
+
+
+def drop_region_copies(cands: dict) -> int:
+    """A row whose places another row of the same posting (posting_link) already
+    shows under, with more besides: an aggregator's "Austin, TX" copy of Amazon's
+    Seattle and Austin row (review, 2026-12-17). Rows are keyed company|title|
+    where, so the copy, keyed on south, sat beside the row keyed on pnw, and
+    US-South listed the job twice. The copy goes; the row it repeats takes its
+    also_remote and, lacking a date, its date. A company row never goes for an
+    aggregator's. Returns how many went."""
+    def zones(p: dict) -> set:
+        return {p["where"], *p.get("regions", ())}
+
+    wide: dict[str, list[str]] = {}
+    for k, p in cands.items():
+        if p.get("regions"):
+            wide.setdefault(posting_link(p["url"]), []).append(k)
+    gone = 0
+    for k in list(cands):
+        p = cands[k]
+        for wk in wide.get(posting_link(p["url"]), ()):
+            w = cands.get(wk)
+            if wk == k or w is None or not zones(p) < zones(w):
+                continue
+            if p.get("origin") == "company" and w.get("origin") != "company":
+                continue
+            if p.get("also_remote"):
+                w["also_remote"] = True
+            w["posted"] = w.get("posted") or p.get("posted")
+            del cands[k]
+            gone += 1
+            break
+    return gone
+
+
 def wd_posting(url: str | None) -> tuple[str, str] | None:
     """(tenant, posting) for a link to a Workday posting, whatever its locale
     prefix or site: Foorilla links Micron's ".../en-US/External/job/Boise-ID---Main-Site/
@@ -3667,6 +3723,7 @@ def main() -> int:
     # drop costs neither.
     cands, older_by_board, workday_30_plus = rules_pass(raw, board_ledger)
     board_copies = drop_board_copies(cands)
+    region_copies = drop_region_copies(cands)
     tip_twins = drop_tip_twins(cands)
     folded = fold_remote_twins(cands)
     carry_jev(cands, jev_cache)   # a board row that replaced a copy takes its Jev answer
@@ -3834,6 +3891,8 @@ def main() -> int:
                    # second rows of one board posting under another key: aggregator copies, or the
                    # board's remote row beside a local copy (drop_board_copies)
                    "board_copies": board_copies,
+                   # copies of one posting whose places its multi-region row already lists (drop_region_copies)
+                   "region_copies": region_copies,
                    "cyber": sum(1 for j in rows if j["track"] == "cyber"),
                    "entry": sum(1 for j in rows if j["level"] == "entry"),
                    "eng": sum(1 for j in rows if j["track"] == "eng"),

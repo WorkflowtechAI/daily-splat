@@ -193,7 +193,10 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    a part of the location that does not say remote: "Seattle | Remote -
    Texas" is `pnw` alone. A remote job, by its words or its source's remote
    flag, never shows under a new region: one that names Oregon or WA/ID shows
-   there, marked `also_remote` so the Remote filter finds it. Codes that are also countries' (DE, AR, MA,
+   there, marked `also_remote` so the Remote filter finds it. A copy of a
+   multi-region job (the same link) in only some of its places is dropped,
+   so each chip lists the job once (`drop_region_copies`, counted in
+   `counts.region_copies`). Codes that are also countries' (DE, AR, MA,
    PA, MD, GA, AZ, SC) never count in a segment that names a place abroad,
    and `LA` is Louisiana only after a city name (`SF, LA, NYC` is New York). Title reads as security, or as
    infrastructure next to it: an infra word (cloud, network, systems,

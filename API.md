@@ -177,6 +177,7 @@ These count what the run removed, and cannot be recomputed from the file:
 | `older_by_board` | Aggregator copies dropped once the employer's own board showed the posting was past the age limit. |
 | `workday_30_plus` | Workday postings, and copies of them, dropped because Workday showed them as "30+ days ago" past the age limit. |
 | `board_copies` | Second rows of one board posting under another title or place. |
+| `region_copies` | Rows dropped because another row of the same posting (the same link, read as one posting whatever its spelling) already shows under every place they name and more, through its `where` and `regions`: an aggregator's "Austin, TX" copy of a Seattle and Austin row. An employer's own row is never dropped for an aggregator's. |
 
 ### sources
 

@@ -2258,6 +2258,76 @@ def check_regions() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_region_copies() -> tuple[int, int]:
+    """An aggregator's one-place copy of a posting whose multi-region row already
+    lists that place goes, so a chip lists the job once (review, 2026-12-17). A
+    real main() run, its one source faked, then drop_region_copies alone."""
+    import contextlib
+    import io
+    import json as _json
+    import tempfile
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+    amazon = "https://www.amazon.jobs/en/jobs/10620629/network-engineer"
+
+    def row(company, loc, url, origin, **kw):
+        return splat.posting(title="Network Engineer", company=company, location=loc, url=url, origin=origin,
+                             posted=ago(3), **kw)
+
+    def fake():
+        return [row("Amazon", "Seattle, Washington, USA; Austin, Texas, USA", amazon, "company"),
+                # Foorilla's copy: another slug, no www, a trailing slash.
+                row("Amazon.com", "Austin, TX", "https://amazon.jobs/en/jobs/10620629/network-engineer-aws/",
+                    "aggregator"),
+                row("Amazon.com", "Phoenix, AZ", amazon, "aggregator")]   # a place the row does not list
+    saved = (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv)
+    with tempfile.TemporaryDirectory() as d:
+        dpath = Path(d)
+        splat.STATE, splat.OUT, splat.STATE_DIR = dpath / "state.json", dpath / "jobs.json", dpath
+        splat.all_sources = lambda only, ledger=None: [("fake", "Fake", fake, ())]
+        splat.load_board_ledger = lambda: {}
+        sys.argv = ["splat.py", "--dry-run", "--no-jev", "--only", "fake", "--dump", str(dpath / "page.json")]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = splat.main()
+            page = _json.loads((dpath / "page.json").read_text(encoding="utf-8"))
+        finally:
+            (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv) = saved
+    c = page["counts"]
+    got = sorted((j["company"], j["where"], tuple(j.get("regions", ()))) for j in page["jobs"])
+
+    def cand(company, where, origin, regions=None, **kw):
+        p = {"company": company, "title": "Network Engineer", "url": "https://careers.example.com/jobs/7",
+             "where": where, "origin": origin, "posted": None, **kw}
+        return {**p, "regions": regions} if regions else p
+    # A company row never goes for an aggregator's; a copy's also_remote and date move to the row it repeats.
+    kept = {"a": cand("Example", "pnw", "aggregator", ["pnw", "south"]), "b": cand("Example", "south", "company")}
+    moved = {"a": cand("Example", "pnw", "company", ["pnw", "south"]),
+             "b": cand("Example", "south", "aggregator", also_remote=True, posted="2026-12-01")}
+    drop = getattr(splat, "drop_region_copies", lambda cands: None)
+    link = getattr(splat, "posting_link", lambda url: None)
+    checks = [
+        ("main: the one-place copy goes, the copy in another place stays", (rc, got),
+         (0, [("Amazon", "pnw", ("pnw", "south")), ("Amazon.com", "southwest", ())])),
+        ("main: region_copies counts it, and US-South counts the job once", (c.get("region_copies"), c["south"]), (1, 1)),
+        ("drop_region_copies: a company row stays beside an aggregator's wider row",
+         (drop(kept), sorted(kept)), (0, ["a", "b"])),
+        ("drop_region_copies: the row kept takes the copy's also_remote and date",
+         (drop(moved), moved["a"].get("also_remote"), moved["a"]["posted"]), (1, True, "2026-12-01")),
+        ("posting_link: Amazon by job id, else the link less www, case, slash and fragment",
+         (link("https://amazon.jobs/jobs/10620629"), link(amazon), link("HTTPS://WWW.Example.com/jobs/7/#apply"),
+          link("https://example.com/jobs/7")),
+         ("amazon:10620629", "amazon:10620629", "https://example.com/jobs/7", "https://example.com/jobs/7")),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
 # where() on text built to make a regex backtrack: "Seattle " and 112 hyphens took
 # 142 s in NAMESAKE (review, 2026-12-17), and a tip can carry any place text. The
 # child process times each string; the parent stops it after WHERE_SPEED_BUDGET
@@ -2665,6 +2735,7 @@ def main() -> int:
     reg_bad, reg_total = check_regions()
     moved_bad, moved_total = check_moved_first_seen()
     speed_bad, speed_total = check_where_speed()
+    copy_bad, copy_total = check_region_copies()
     pace_bad, pace_total = check_workday_pacing()
     read_bad, read_total = check_workday_reads()
     run_bad, run_total = check_workday_runner()
@@ -2672,7 +2743,7 @@ def main() -> int:
     wd30_bad = wd30_bad + pace_bad + read_bad + run_bad + zone_bad
     wd30_total = wd30_total + pace_total + read_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad + speed_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad + speed_bad + copy_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -2825,7 +2896,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(REGIONS) + len(ALSO_REMOTE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total + copy_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
