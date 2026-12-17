@@ -2636,9 +2636,10 @@ def check_reader() -> tuple[int, int]:
                         (splat.years_from_text, "You need at least fıve years of experience", 5),
                         (splat.office_days, "This role is hybrid, in the office thrέe days a week.", None),
                         (splat.office_days, "Hybrid: in the office fıve days a week.", 5)):
+        # The reader's parsers must not raise, so a raise is reported as a failure.
         try:
             got = fn(s)
-        except Exception as e:  # noqa: BLE001 - the reader's parsers must not raise
+        except Exception as e:  # noqa: BLE001
             got = f"raises {type(e).__name__}"
         eq(f"{fn.__name__}({s!r})", got, want)
     # governmentjobs.com bars automated access (NEOGOV, 2026-11-11): never fetched, a subdomain
@@ -2823,9 +2824,10 @@ def main() -> int:
                 bad += 1
                 print(f"{name}.search({company!r}) = {not want}, want {want}")
     for loc, flag, want in WHERE:
+        # where() must never raise, so a raise is reported as a failure.
         try:
             got = splat.where(loc, flag)
-        except Exception as e:  # noqa: BLE001 - where() must never raise, so a raise is a failure here
+        except Exception as e:  # noqa: BLE001
             got = f"raises {type(e).__name__}"
         if got != want:
             bad += 1
@@ -2955,10 +2957,11 @@ def main() -> int:
         if splat.norm(a) != splat.norm(b):
             bad += 1
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
-    total = (len(WHERE) + len(REGIONS) + len(ALSO_REMOTE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
+    total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total + copy_total
-             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(NOT_REMOTE_NAMED) + 1 + len(MIDDLEMAN_URLS))
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total
+             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS)
+             + len(ALSO_REMOTE) + speed_total + copy_total + len(NOT_REMOTE_NAMED) + 1)
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
 
