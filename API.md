@@ -171,7 +171,7 @@ These count what the run removed, and cannot be recomputed from the file:
 
 | Field | Counts |
 |---|---|
-| `dropped_since_last_run` | Jobs in the last written run that are not in this one, for any reason. |
+| `dropped_since_last_run` | Jobs in the last written run that are not in this one, for any reason, less those still listed under a new `id` with the same employer, title and `url` (see [Identity](#identity)). |
 | `remote_twins_folded` | Remote listings merged into the same job's local row (which is then `also_remote`). |
 | `tip_twins` | Member tips dropped because the same employer and title were already listed. |
 | `older_by_board` | Aggregator copies dropped once the employer's own board showed the posting was past the age limit. |
@@ -222,7 +222,7 @@ Every row has these keys:
 | `track` | string | `cyber` (security), `eng` (infrastructure and IT: cloud, platform, DevOps and SRE, network, systems, support), `pm` (project, program and product management of technology work) or `se` (sales and solutions engineering). Title rules propose it and Jev confirms it. |
 | `level` | string | `entry`, `mid`, `senior` or `staff` (staff, principal and up, shown as "Staff+"). Interns, and directors and up, are never listed. |
 | `posted` | string or null | The posting date the source gives, `YYYY-MM-DD`. Workday dates are estimates from "Posted N days ago". An aggregator copy takes the employer board's date when that is earlier. null when the source gives none (member tips). It can be later than `first_seen` when a source re-dates a posting. |
-| `first_seen` | string | The first run of the current unbroken stretch with this `id` on the list. |
+| `first_seen` | string | The first run of the current unbroken stretch with this posting on the list: under this `id`, or under the `id` it had in the last written run when only its `where` changed (the same employer, title and `url`; see [Identity](#identity)). |
 | `last_seen` | string | The last run whose source returned this job. Equals `date`, except on carried rows. |
 | `salary` | string or null | Base pay as display text, or null. See [Salary](#salary). |
 | `source` | string | The source's display name, the same as a `sources[].label`. Carried rows keep the label from the day they were last fetched. |
@@ -254,10 +254,14 @@ means not stated or not read, not "none".
 `id` follows a role, not a posting: one employer, one title, one place. Several
 openings with the same title in the same place share one row and one link. The id
 stays the same when the employer's own board replaces an aggregator copy. It
-changes when a source respells the employer or the title, or when the place rules
-change; the row then counts as both dropped and new that day. A day when
-`new_today` and `dropped_since_last_run` both jump usually means a rules change,
-not a hiring wave.
+changes when a source respells the employer or the title, or when the row's
+`where` changes (new place rules, or a source listing more places). A row whose
+`id` changed while its employer, title and `url` stayed the same is matched to
+its row in the last written run: it keeps that row's `first_seen`, and counts
+as neither new nor dropped. Any other change counts the row as both dropped and
+new that day. A day when `new_today` and `dropped_since_last_run` both jump
+usually means a source respelled employers or titles or moved its links, not a
+hiring wave.
 
 #### Duplicates
 

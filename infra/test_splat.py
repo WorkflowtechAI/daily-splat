@@ -2425,7 +2425,13 @@ def check_moved_first_seen() -> tuple[int, int]:
             (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv) = saved
     rows = [(j["where"], j["first_seen"], j["id"] != old_id) for j in page["jobs"]]
     c = page["counts"]
+    # API.md describes this carry, not the old "dropped and new" (review, 2026-12-17).
+    api = " ".join((ROOT / "API.md").read_text(encoding="utf-8").split())
     checks = [
+        ("API.md: a moved posting keeps first_seen and is neither new nor dropped",
+         ("keeps that row's `first_seen`, and counts as neither new nor dropped" in api,
+          "less those still listed under a new `id`" in api, "the place rules change; the row then counts" in api),
+         (True, True, False)),
         ("main: the moved posting keeps its first_seen under its new id", (rc, rows), (0, [("oregon", ago(15), True)])),
         ("main: the moved posting is neither new nor dropped; the gone one is dropped",
          (c["new_today"], c["dropped_since_last_run"], c["carried"]), (0, 1, 0)),
