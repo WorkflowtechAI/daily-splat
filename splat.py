@@ -1471,7 +1471,7 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     location parameter, every kept location facet of that zone and parameter in
     one appliedFacets list (wd_zones). 'local' reads every job under the group
     (1000 at most). 'search' asks first for the group's no-keyword page: when
-    its total takes no more pages than there are WD_QUERIES, it reads every job
+    its total takes no more than WD_READ_ALL_PAGES pages, it reads every job
     under the group (the title rules sort them out later); else it runs each of
     WD_QUERIES over the group (400 a query at most; searchText has no OR, so one
     keyword a request). A job under two groups is kept once, and a job in two
