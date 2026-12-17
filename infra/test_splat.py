@@ -232,6 +232,16 @@ WHERE = [
     ("Baku, AZ", False, None),
     ("Tbilisi, Georgia", False, None),
     ("United Kingdom, Edinburgh, SC, Freer", False, None),
+    # No state code counts in a segment that names a country abroad (review,
+    # 2026-12-17: these read as South). A country's name as the coded town is the town.
+    ("Bogota, DC, Colombia", False, None),
+    ("Chennai, TN, India", False, None),
+    ("Maceio, AL, Brazil", False, None),
+    ("Campo Grande, MS, Brazil", False, None),
+    ("Mexico, NY", False, "northeast"),
+    ("Poland, ME", False, "northeast"),
+    ("Canada, KY", False, "south"),
+    ("Berlin, CT", False, "northeast"),           # a city abroad drops only country-shaped codes
     ("Mexico City, Mexico", False, None),
     ("London, England", False, None),
     ("Durham, England", False, None),

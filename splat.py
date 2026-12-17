@@ -476,14 +476,20 @@ def region_zones(seg: str) -> set[str]:
     """The new regions one segment of a location names: by every state code and
     every state name or DC it holds, else by a big city when it names no state at
     all. "Seattle, WA or Austin, Texas" names Texas by name beside a WA code."""
-    foreign = bool(NOT_US.search(seg) or FOREIGN_CITY.search(seg))
-    codes = {g for m in REGION_ABBR.finditer(seg) for g in m.groups() if g}
-    if LA_ABBR.search(seg):
+    # A segment that names a country abroad takes no state code: "Chennai, TN,
+    # India" is not Tennessee, nor "Bogota, DC, Colombia" DC. A country's name
+    # that is itself the town a code is tied to is that town ("Mexico, NY").
+    abroad = bool(NOT_US.search(_unclaimed(seg, ANY_CLAIMS)))
+    # A city abroad loses only the codes that are also countries' ("Berlin, DE");
+    # "Berlin, CT" and "Hamburg, NY" are towns here.
+    city_abroad = bool(FOREIGN_CITY.search(seg))
+    codes = set() if abroad else {g for m in REGION_ABBR.finditer(seg) for g in m.groups() if g}
+    if LA_ABBR.search(seg) and not abroad:
         codes.add("LA")
-    if foreign:
+    if city_abroad:
         codes -= COUNTRY_CODES
     zones = {REGION_OF[c] for c in codes}
-    if foreign:
+    if abroad or city_abroad:
         return zones
     # A state name in the city a code is tied to is a town in the code's state
     # ("Florida, NY", "Delaware, OH"), and one right before another state's name
