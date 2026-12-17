@@ -60,6 +60,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from bisect import bisect_left, bisect_right
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -279,14 +280,23 @@ def _code_shape(codes: str, after_name: bool = False) -> re.Pattern:
                       rf"^\s*({codes})\s*,\s*(?:United States|USA?\b|U\.S\.)")
 
 
+def _claim_shapes(codes: str) -> tuple[re.Pattern, re.Pattern, re.Pattern]:
+    """The shapes that tie a state code to one city, for _unclaimed: the code
+    after it ("Austin, TX"), the code and a ZIP ("Sterling, VA 20166"), and the
+    code before it ("US-TX-Austin"). Case-sensitive, as _code_shape."""
+    return (re.compile(rf",\s*(?:{codes})\b"), re.compile(rf"\b(?:{codes})\s+\d{{5}}\b"),
+            re.compile(rf"\bUSA?\s*-\s*(?:{codes})\b"))
+
+
 PNW_ABBR = _code_shape("WA|OR|ID")
 OR_ABBR = _code_shape("OR")
 # Every other state and DC. LA is also Los Angeles ("SF, LA, NYC"), so it counts
 # as Louisiana only after a city name ("Baton Rouge, LA"), never after another code.
 STATE_CODES = ("AL AK AZ AR CA CO CT DE DC FL GA HI IL IN IA KS KY ME MD MA MI MN MS MO MT NE NV NH NJ "
                "NM NY NC ND OH OK PA RI SC SD TN TX UT VT VA WV WI WY").split()
-# The namesake veto: another state's code after a city name.
-OTHER_ABBR = _code_shape("|".join(STATE_CODES + ["LA"]), after_name=True)
+# The namesake veto by code: another state's code claims the city it is tied to
+# (_unclaimed), and an Oregon or WA/ID name in that city is that state's town.
+OTHER_CLAIMS = _claim_shapes("|".join(STATE_CODES + ["LA"]))
 # ", Washington" or ", Idaho" with another state's code right after it is a town
 # there: "Suburban Ford of Romeo, Washington, MI 48095" (Lithia, 2026-12-17),
 # "Store 12, Washington, PA 15301". The code is case-sensitive, so "Seattle,
@@ -328,13 +338,51 @@ NAMESAKE = re.compile(
 LEAD_OTHER = re.compile(rf"^\s*(?:USA?\s*-\s*)?(?:(?-i:{'|'.join(STATE_CODES + ['LA'])})|{_STATE_NAME_RE})\s*-", re.I)
 
 
-def other_state(seg: str) -> bool:
-    """The segment names a state other than Oregon, Washington or Idaho: a code
-    after a city name anywhere in it, a name after the PNW name, or a code or name
-    leading it before a dash. Its bare city or state-name hits are then namesakes:
-    "Winston-Salem, NC", "Portland, TX", "Astoria, NY", "Washington, PA" and
-    "WI-West Bend" read as Oregon or WA/ID until 2026-12-17."""
-    return bool(OTHER_ABBR.search(seg) or LEAD_OTHER.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)))
+# Where one listed place ends and the next begins.
+PLACE_BREAK = re.compile(r"[,/&()|·;\n]|\b(?:or|and)\b", re.I)
+
+
+def _last_end(ends: list[int], pos: int) -> int:
+    """The last of the sorted break ends at or before pos, or the segment's start."""
+    i = bisect_right(ends, pos)
+    return ends[i - 1] if i else 0
+
+
+def _unclaimed(seg: str, shapes: tuple) -> str:
+    """seg with the city each state code is tied to blanked out, so a name there
+    reads as that state's town while a name in another listed place still counts:
+    "Seattle or Austin, TX" keeps Seattle, "Winston-Salem, NC" loses Salem. The
+    city runs from ", XX" back to the last break, or from "US-XX-" on to the next.
+    A code with a ZIP ends a postal address, so it claims back past commas to the
+    last other break: the dealer in "Rolls-Royce Motor Cars Washington, Sterling,
+    VA 20166" is in Virginia."""
+    after, address, before = shapes
+    breaks = [(m.start(), m.end()) for m in PLACE_BREAK.finditer(seg)]
+    starts, ends = [a for a, _ in breaks], [b for _, b in breaks]
+    join_ends = [b for a, b in breaks if seg[a] != ","]
+    spans = [(_last_end(ends, m.start()), m.start()) for m in after.finditer(seg)]
+    spans += [(_last_end(join_ends, m.start()), m.start()) for m in address.finditer(seg)]
+    for m in before.finditer(seg):
+        i = bisect_left(starts, m.end())
+        spans.append((m.end(), starts[i] if i < len(starts) else len(seg)))
+    out, at = [], 0
+    for a, b in sorted(spans):
+        if b > at:
+            a = max(a, at)
+            out += [seg[at:a], " " * (b - a)]
+            at = b
+    return "".join(out) + seg[at:]
+
+
+def bare_text(seg: str) -> str:
+    """The part of a segment where a bare Oregon or WA/ID city or state name
+    counts. None of it when another state's name follows the PNW name or leads
+    the segment before a dash ("Hillsboro, Texas", "WI-West Bend"); else all but
+    the cities other states' codes claim. "Winston-Salem, NC", "Portland, TX",
+    "Astoria, NY" and "Washington, PA" read as Oregon or WA/ID until 2026-12-17."""
+    if LEAD_OTHER.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)):
+        return ""
+    return _unclaimed(seg, OTHER_CLAIMS)
 
 
 # A segment that names DC, Washington as a street, or Port or Fort Washington
@@ -459,15 +507,15 @@ def pnw_zone(seg: str) -> str | None:
     # A city name in a segment that names another country is a namesake
     # abroad. A state name or code still counts.
     city = not NOT_US.search(seg)
-    # A bare city or state name in a segment that names another state is a
-    # namesake there; a code or a ", Oregon" after a city still counts.
-    bare = not other_state(seg)
+    # A bare city or state name counts only outside another state's namesakes
+    # (bare_text); a code or a ", Oregon" after a city counts anywhere.
+    bare = bare_text(seg)
     wa_ok = not NOT_WA_STATE.search(seg)
-    if OR_ABBR.search(seg) or OR_NAMED.search(seg) or (bare and ((city and OR_CITY.search(seg)) or OR_STATE.search(seg))):
+    if OR_ABBR.search(seg) or OR_NAMED.search(seg) or (city and OR_CITY.search(bare)) or OR_STATE.search(bare):
         return "oregon"
-    if PNW_ABBR.search(seg) or (wa_ok and PNW_NAMED.search(seg)) or (bare and city and PNW_CITY.search(seg)):
+    if PNW_ABBR.search(seg) or (wa_ok and PNW_NAMED.search(seg)) or (city and PNW_CITY.search(bare)):
         return "pnw"
-    if bare and wa_ok and PNW_STATE.search(seg):
+    if wa_ok and PNW_STATE.search(bare):
         return "pnw"
     return None
 

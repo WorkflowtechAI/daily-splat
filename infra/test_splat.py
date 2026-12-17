@@ -136,6 +136,20 @@ WHERE = [
     ("SF, NY, Seattle, Remote", False, "pnw"),
     ("Seattle, WA or Austin, TX", False, "pnw"),
     ("Hillsboro, Oregon or Austin, Texas", False, "oregon"),
+    # Another state's code claims only the city it is tied to, never a city listed
+    # beside it (review, 2026-12-17: these read as South or nothing).
+    ("Seattle or Austin, TX", False, "pnw"),
+    ("Portland or Austin, TX", False, "oregon"),
+    ("Seattle / Austin, TX", False, "pnw"),
+    ("Bellevue / Arlington, VA", False, "pnw"),
+    ("New York, NY or Seattle", False, "pnw"),
+    ("San Francisco, CA, Seattle", False, "pnw"),
+    ("Albany or Austin, TX", False, "south"),
+    ("Albany, NY", False, "northeast"),
+    ("Port Washington, NY", False, "northeast"),
+    ("Vancouver, BC", False, None),
+    ("ASTORIA, NY", False, "northeast"),
+    ("US-TX-Portland", False, "south"),
     ("Kent, Washington, USA", False, "pnw"),
     # The new regions (2026-12-17): by state code, state name, DC, or a big city.
     ("Dallas, TX", False, "south"),
@@ -247,6 +261,14 @@ REGIONS = [
     ("Hillsboro, OR; Austin, TX; New York, NY", False, ["oregon", "northeast", "south"]),
     ("Remote - Texas", False, []),
     ("Austin, TX", False, []),
+    # A code claims its own city only, so the city listed beside it counts too.
+    ("Seattle or Austin, TX", False, ["pnw", "south"]),
+    ("Portland or Austin, TX", False, ["oregon", "south"]),
+    ("Seattle / Austin, TX", False, ["pnw", "south"]),
+    ("Bellevue / Arlington, VA", False, ["pnw", "south"]),
+    ("New York, NY or Seattle", False, ["pnw", "northeast"]),
+    ("San Francisco, CA, Seattle", False, []),
+    ("Winston-Salem, NC", False, []),
 ]
 
 MONEY = [

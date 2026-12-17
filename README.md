@@ -182,9 +182,11 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    `TX 75001`, a leading `TX, United States`), state name, DC (`Washington,
    DC` is South, never Washington State), or a short list of big cities when
    the segment names no state. City names that are also Oregon, Washington
-   or Idaho towns (Dallas, Albany, Salem...) need their state, and a PNW city
-   or state name beside another state's code or name is a namesake there
-   (`Winston-Salem, NC`, `Washington, PA`). Precedence: Oregon, then WA/ID,
+   or Idaho towns (Dallas, Albany, Salem...) need their state. A PNW city or
+   state name in the city another state's code is tied to, or with another
+   state's name after it, is a namesake there (`Winston-Salem, NC`,
+   `Washington, PA`, `Hillsboro, Texas`); a city listed beside that one still
+   counts (`Seattle or Austin, TX` is both). Precedence: Oregon, then WA/ID,
    then remote, then northeast, south, southwest. So a remote job that names
    Texas stays remote, and a Seattle job also listed in Austin is `pnw` with
    `regions` ["pnw", "south"]. A new region counts toward `regions` only from
