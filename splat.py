@@ -318,14 +318,19 @@ _PNW_WORD = rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern}){_NAM
 NAMESAKE = re.compile(
     rf"{_PNW_WORD}(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)|"
     rf"^\s*{_PNW_WORD}new york\s*$", re.I)
+# Another state leading the segment before a dash: "WI-West Bend" (Foorilla,
+# 2026-12-17), "US - Texas - North Richland Hills". A veto only: "TX-Dallas" places
+# no row on its own.
+LEAD_OTHER = re.compile(rf"^\s*(?:USA?\s*-\s*)?(?:(?-i:{'|'.join(STATE_CODES + ['LA'])})|{_STATE_NAME_RE})\s*-", re.I)
 
 
 def other_state(seg: str) -> bool:
     """The segment names a state other than Oregon, Washington or Idaho: a code
-    after a city name anywhere in it, or a name after the PNW name. Its bare
-    city or state-name hits are then namesakes: "Winston-Salem, NC", "Portland, TX",
-    "Astoria, NY" and "Washington, PA" read as Oregon or WA/ID until 2026-12-17."""
-    return bool(OTHER_ABBR.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)))
+    after a city name anywhere in it, a name after the PNW name, or a code or name
+    leading it before a dash. Its bare city or state-name hits are then namesakes:
+    "Winston-Salem, NC", "Portland, TX", "Astoria, NY", "Washington, PA" and
+    "WI-West Bend" read as Oregon or WA/ID until 2026-12-17."""
+    return bool(OTHER_ABBR.search(seg) or LEAD_OTHER.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)))
 
 
 # A segment that names DC, Washington as a street, or Port or Fort Washington

@@ -116,6 +116,11 @@ WHERE = [
     ("Store 12, Washington, PA 15301", False, "northeast"),
     ("Office, Washington, NC 27889", False, "south"),
     ("Seattle, Washington in person", False, "pnw"),
+    # Another state leading the segment before a dash (Foorilla, 2026-12-17).
+    ("WI-West Bend\nUS-WI-Madison, United States", False, None),
+    ("WI-West Bend", False, None),
+    ("US - Texas - North Richland Hills", False, "south"),
+    ("US-OR-Portland", False, "oregon"),
     ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
     # A leading state code is a code.
     ("WA, United States", False, "pnw"),
