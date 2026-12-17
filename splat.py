@@ -1290,9 +1290,27 @@ def amazon_location(j: dict) -> str:
     return "; ".join(places)
 
 
+# The searches' state lists. Each PNW state alone, so each keeps its own 1,000-row
+# cap; each new region in one call, since normalized_state_name[] takes several
+# states and ORs them (probed 2026-12-17: 7 South states for "security" gave 2,681
+# hits against 3,462 summed one state at a time, the rest jobs listed in two).
+# "District of Columbia" is the name the API answers to.
+AMAZON_STATES = (
+    ("Washington", ("Washington",)), ("Oregon", ("Oregon",)), ("Idaho", ("Idaho",)),
+    ("Northeast", ("Connecticut", "Maine", "Massachusetts", "New Hampshire", "Rhode Island", "Vermont", "New Jersey",
+                   "New York", "Pennsylvania")),
+    ("South", ("Delaware", "District of Columbia", "Florida", "Georgia", "Maryland", "North Carolina",
+               "South Carolina", "Virginia", "West Virginia", "Alabama", "Kentucky", "Mississippi", "Tennessee",
+               "Arkansas", "Louisiana", "Oklahoma", "Texas")),
+    ("Southwest", ("Arizona", "New Mexico", "Nevada")),
+)
+# What a source wants in its run stats beyond rows (main adds it to stats[sid]).
+SOURCE_NOTES: dict[str, dict] = {}
+
+
 def src_amazon() -> list[dict]:
-    out, seen = [], set()
-    for state in ("Washington", "Oregon", "Idaho"):
+    out, seen, capped = [], set(), []
+    for area, states in AMAZON_STATES:
         for q in ("security", "systems engineer", "systems development engineer", "devops",
                   "site reliability", "cloud engineer", "infrastructure", "network engineer", "cloud support engineer",
                   "it support", "data center technician", "system administrator",
@@ -1305,9 +1323,15 @@ def src_amazon() -> list[dict]:
                   # consultants and TAMs, which the rules drop).
                   "solutions architect", "solutions engineer"):
             offset = 0
-            while offset < 1000:
-                params = {"base_query": q, "normalized_country_code[]": "USA", "normalized_state_name[]": state,
-                          "result_limit": 100, "offset": offset, "sort": "recent"}
+            while True:
+                if offset >= 1000:
+                    # The newest 1,000 only (WA "security" had 1,687 on 2026-12-17): say so.
+                    if int(d.get("hits") or 1001) > 1000:
+                        capped.append(f"{q} in {area}")
+                    break
+                params = [("base_query", q), ("normalized_country_code[]", "USA"),
+                          *[("normalized_state_name[]", s) for s in states],
+                          ("result_limit", 100), ("offset", offset), ("sort", "recent")]
                 d = http_json("https://www.amazon.jobs/en/search.json?" + urllib.parse.urlencode(params))
                 rows = d.get("jobs") or []
                 for j in rows:
@@ -1329,6 +1353,7 @@ def src_amazon() -> list[dict]:
     # which is also what norm() folds Foorilla's "Amazon.com" copy of a role into.
     for p in out:
         p["company"] = "Amazon"
+    SOURCE_NOTES["amazon"] = {"capped": capped}
     return out
 
 
@@ -3265,7 +3290,7 @@ def main() -> int:
     with ThreadPoolExecutor(16) as ex:
         for sid, label, rows, err, secs in ex.map(run, sources):
             stats[sid] = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0,
-                          "error": err, "secs": round(secs, 1)}
+                          "error": err, "secs": round(secs, 1), **SOURCE_NOTES.pop(sid, {})}
             raw += [(sid, r) for r in rows]
             print(f"{sid:32} {'OK ' if err is None else 'ERR'} {len(rows):6} {err or ''}", file=sys.stderr)
 

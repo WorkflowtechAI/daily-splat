@@ -1607,7 +1607,36 @@ def check_amazon() -> tuple[int, int]:
     want = [("Dallas, Texas, USA; Seattle, Washington, USA", "pnw"),
             ("Hillsboro, Oregon, USA", "oregon"),
             ("US, WA, Seattle", "pnw")]
-    checks = [("src_amazon: every listed place, the first-listed first, each once", got, want)]
+    # The searches: each PNW state alone, each new region's states in one call, and a
+    # search that hits the 1,000-row cap says so in the run stats.
+    calls = []
+    full = [{"id_icims": f"s{i}", "title": "Security Engineer", "job_path": f"/en/jobs/s{i}",
+             "normalized_location": "Austin, Texas, USA"} for i in range(100)]
+
+    def fake(url, *a, **k):
+        q = splat.urllib.parse.parse_qs(splat.urllib.parse.urlsplit(url).query)
+        calls.append((q["base_query"][0], tuple(q["normalized_state_name[]"]), int(q["offset"][0])))
+        if q["base_query"][0] == "security" and "Texas" in q["normalized_state_name[]"]:
+            return {"hits": 2681, "jobs": full}
+        return {"hits": 0, "jobs": []}
+    real_sleep = splat.time.sleep
+    splat.http_json, splat.time.sleep = fake, (lambda s: None)
+    try:
+        splat.SOURCE_NOTES.pop("amazon", None)
+        splat.src_amazon()
+        notes = splat.SOURCE_NOTES.pop("amazon", None)
+    finally:
+        splat.http_json, splat.time.sleep = real, real_sleep
+    states = {s for _, s, _ in calls}
+    checks = [
+        ("src_amazon: every listed place, the first-listed first, each once", got, want),
+        ("src_amazon: six state lists, the new regions in one call each",
+         sorted(len(s) for s in states), [1, 1, 1, 3, 9, 17]),
+        ("src_amazon: DC by the name the API answers to", any("District of Columbia" in s for s in states), True),
+        ("src_amazon: the cap, ten pages a search, and the capped search in the stats",
+         (max(o for _, _, o in calls), notes), (900, {"capped": ["security in South"]})),
+        ("src_amazon: 108 searches, a short one a page, the capped one ten", len(calls), 108 + 9),
+    ]
     bad = 0
     for label, g, w in checks:
         if g != w:
