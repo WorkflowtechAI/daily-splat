@@ -1430,9 +1430,13 @@ def src_foorilla() -> list[dict]:
 def src_workable() -> list[dict]:
     """Workable's cross-employer search (jobs.workable.com), no key. It is where the
     small Portland employers are (Energy Trust, Galois, local MSPs). Its matching is
-    loose, so the title rules do the real filtering."""
+    loose, so the title rules do the real filtering. Since 2026-12-17 it also
+    searches one big metro or two in each new region; Workable searches a radius
+    around each ("New York, New York" returned Jersey City and the Bronx)."""
     out, seen = [], set()
-    for loc in ("Portland, Oregon", "Salem, Oregon", "Eugene, Oregon", "Bend, Oregon", "Seattle, Washington"):
+    for loc in ("Portland, Oregon", "Salem, Oregon", "Eugene, Oregon", "Bend, Oregon", "Seattle, Washington",
+                "New York, New York", "Washington, District of Columbia", "Atlanta, Georgia", "Austin, Texas",
+                "Phoenix, Arizona"):
         for q in ("security", "cyber", "systems administrator", "network engineer", "cloud engineer", "devops",
                   "help desk", "IT support", "infrastructure", "IT specialist",
                   "project manager", "program manager", "product manager",
