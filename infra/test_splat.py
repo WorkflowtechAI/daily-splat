@@ -165,6 +165,13 @@ WHERE = [
     ("Brooklyn, NY, United States; Queens, NY, United States", False, "northeast"),
     ("Florida, NY", False, "northeast"),           # a code outranks a name
     ("Indiana, PA", False, "northeast"),
+    # A state named beside another state's code counts (review, 2026-12-17: dropped).
+    ("Austin, Texas or Denver, CO", False, "south"),
+    ("Atlanta, Georgia or Chicago, IL", False, "south"),
+    ("Denver, CO, Atlanta, Georgia", False, "south"),
+    ("DELAWARE, OH", False, None),
+    ("US-OH-Delaware", False, None),
+    ("Delaware OH 43015", False, None),
     ("Phoenix, AZ", False, "southwest"),
     ("Albuquerque, New Mexico", False, "southwest"),
     ("Santa Fe, New Mexico, USA", False, "southwest"),
@@ -269,6 +276,11 @@ REGIONS = [
     ("New York, NY or Seattle", False, ["pnw", "northeast"]),
     ("San Francisco, CA, Seattle", False, []),
     ("Winston-Salem, NC", False, []),
+    # A state's name counts beside another state's code: the union of both.
+    ("Seattle, WA or Austin, Texas", False, ["pnw", "south"]),
+    ("Austin, Texas, Seattle, WA", False, ["pnw", "south"]),
+    ("New York, New York or Seattle, WA", False, ["pnw", "northeast"]),
+    ("Austin, Texas or Denver, CO", False, []),
 ]
 
 MONEY = [

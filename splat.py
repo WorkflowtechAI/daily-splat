@@ -436,6 +436,7 @@ REGION_ABBR = _code_shape("|".join(c for c in REGION_OF if c != "LA"))
 LA_ABBR = _code_shape("LA", after_name=True)
 # Any state's code, for "a code outranks a name": "Delaware, OH", "Florida, NY".
 ANY_ABBR = _code_shape("|".join(c for c in STATE_CODES + ["WA", "OR", "ID"]))
+ANY_CLAIMS = _claim_shapes("|".join(STATE_CODES + ["LA", "WA", "OR", "ID"]))
 ANY_NAME = re.compile(rf"\b(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b", re.I)
 REGION_NAME = re.compile(rf"\b({'|'.join(n for n in sorted(STATE_NAMES, key=len, reverse=True) if STATE_NAMES[n] in REGION_OF)})\b",
                          re.I)
@@ -461,24 +462,26 @@ REGION_CITY = {
 
 
 def region_zones(seg: str) -> set[str]:
-    """The new regions one segment of a location names: by state code, else by
-    state name or DC, else by a big city when it names no state at all."""
+    """The new regions one segment of a location names: by every state code and
+    every state name or DC it holds, else by a big city when it names no state at
+    all. "Seattle, WA or Austin, Texas" names Texas by name beside a WA code."""
     foreign = bool(NOT_US.search(seg) or FOREIGN_CITY.search(seg))
     codes = {g for m in REGION_ABBR.finditer(seg) for g in m.groups() if g}
     if LA_ABBR.search(seg):
         codes.add("LA")
     if foreign:
         codes -= COUNTRY_CODES
-    if codes:
-        return {REGION_OF[c] for c in codes}
-    if foreign or ANY_ABBR.search(seg) or LA_ABBR.search(seg):
-        return set()
-    # A state name right before another is a town there: "Nevada, Missouri, USA".
-    named = STATE_TOWN.sub(" ", STATE_STREET.sub(" ", seg))
-    zones = {REGION_OF[STATE_NAMES[m.group(1).lower()]] for m in REGION_NAME.finditer(named)}
+    zones = {REGION_OF[c] for c in codes}
+    if foreign:
+        return zones
+    # A state name in the city a code is tied to is a town in the code's state
+    # ("Florida, NY", "Delaware, OH"), and one right before another state's name
+    # is a town there ("Nevada, Missouri, USA").
+    named = STATE_TOWN.sub(" ", STATE_STREET.sub(" ", _unclaimed(seg, ANY_CLAIMS)))
+    zones |= {REGION_OF[STATE_NAMES[m.group(1).lower()]] for m in REGION_NAME.finditer(named)}
     if DC_NAME.search(named):
         zones.add("south")
-    if zones or ANY_NAME.search(named):
+    if zones or ANY_ABBR.search(seg) or LA_ABBR.search(seg) or ANY_NAME.search(named):
         return zones
     return {z for z, rx in REGION_CITY.items() if rx.search(seg)}
 
