@@ -3114,6 +3114,7 @@ def rules_pass(raw: list[tuple[str, dict]], board_ledger: dict) -> tuple[dict, i
         w = where(p["location"], p["remote"])
         if not w:
             continue
+        # Every local region, Oregon and WA/ID included, keeps 30 days; remote 14.
         max_age = REMOTE_MAX_AGE_DAYS if w == "remote" else MAX_AGE_DAYS
         a = age_days(p["posted"])
         if a is not None and a > max_age:
@@ -3142,6 +3143,10 @@ def rules_pass(raw: list[tuple[str, dict]], board_ledger: dict) -> tuple[dict, i
         p.update(where=w, track=track, level=level, source=sid,
                  clearance=bool(CLEARANCE.search(p["title"] + " " + p["desc"][:600])),
                  clearance_check=bool(FEDERAL.search(p["company"])))
+        # A local row listed in more than one zone shows under each; where stays the
+        # first of them, so the row's id (company|title|where) does not move.
+        if zs := regions(p["location"], p["remote"]):
+            p["regions"] = zs
         k = f"{norm(p['company'])}|{norm(p['title'])}|{w}"
         old = cands.get(k)
         # One row per role: the company's own board beats an aggregator's copy.
@@ -3377,6 +3382,8 @@ def main() -> int:
         for flag in ("clearance_check", "also_remote"):
             if p.get(flag):
                 jobs[jid][flag] = True
+        if p.get("regions"):
+            jobs[jid]["regions"] = p["regions"]   # only for a row in more than one local zone
         if f:
             apply_read(jobs[jid], f)
         if p["track"] == "pm" and not jobs[jid].get("sub"):
@@ -3424,6 +3431,10 @@ def main() -> int:
                    # "pnw" stays all three states so old counts and links mean what they did.
                    "pnw": sum(1 for j in rows if j["where"] in ("oregon", "pnw")),
                    "oregon": sum(1 for j in rows if j["where"] == "oregon"),
+                   # The new regions count what their chips show: where, or regions for a
+                   # row listed in more than one zone.
+                   **{z: sum(1 for j in rows if j["where"] == z or z in j.get("regions", ()))
+                      for z in ("northeast", "south", "southwest")},
                    "remote": sum(1 for j in rows if j["where"] == "remote" or j.get("also_remote")),
                    "read": sum(1 for j in rows if j.get("read")),
                    "pay": sum(1 for j in rows if j.get("salary"))},

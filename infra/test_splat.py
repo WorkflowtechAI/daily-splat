@@ -1616,6 +1616,55 @@ def check_amazon() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_regions() -> tuple[int, int]:
+    """The new regions in the rules pass and on the page (2026-12-17): a row in
+    several local zones carries them all, where stays the first, the age rule is
+    30 days as for Oregon and WA/ID, and the page counts each region."""
+    import inspect as _inspect
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+
+    def gh(n, title, loc, posted, remote=False):
+        return "greenhouse:acme", splat.posting(title=title, company="Acme", location=loc, remote=remote, posted=posted,
+                                                url=f"https://job-boards.greenhouse.io/acme/jobs/{n}", origin="company")
+    cands, _, _ = splat.rules_pass([
+        gh(1, "Security Engineer", "Seattle, WA; Austin, TX", ago(3)),
+        gh(2, "Network Engineer", "Hillsboro, OR; Austin, TX; New York, NY", ago(3)),
+        gh(3, "Cloud Engineer", "Austin, TX", ago(20)),                  # 30 days for a new region
+        gh(4, "Systems Engineer", "Phoenix, AZ", ago(31)),               # past 30
+        gh(5, "SOC Analyst", "Remote - Texas", ago(20), True),           # past remote's 14
+        gh(6, "Help Desk Technician", "Remote - Texas; Austin, TX", ago(3), True),
+        gh(7, "Site Reliability Engineer", "New York, NY; Washington, DC", ago(3)),
+    ], {})
+    got = {p["title"]: (p["where"], p.get("regions")) for p in cands.values()}
+    # A remote twin folds into a new-region row as it does into an Oregon one.
+    twins = {"acme|sre|south": {"where": "south", "posted": None}, "acme|sre|remote": {"where": "remote", "posted": None}}
+    folded = splat.fold_remote_twins(twins)
+    main_src = _inspect.getsource(splat.main)
+    checks = [
+        ("rules_pass: regions for a row in more than one local zone, where the first",
+         got, {"Security Engineer": ("pnw", ["pnw", "south"]),
+               "Network Engineer": ("oregon", ["oregon", "northeast", "south"]),
+               "Cloud Engineer": ("south", None),
+               "Help Desk Technician": ("remote", None),
+               "Site Reliability Engineer": ("northeast", ["northeast", "south"])}),
+        ("rules_pass: the job id's key keeps the first zone", sorted(k.rsplit("|", 1)[1] for k in cands),
+         ["northeast", "oregon", "pnw", "remote", "south"]),
+        ("fold_remote_twins: a South row takes its remote twin", (folded, twins), (1, {"acme|sre|south": {
+            "where": "south", "posted": None, "also_remote": True}})),
+        ("main: regions on the page row, and a count for each new region",
+         ('jobs[jid]["regions"] = p["regions"]' in main_src,
+          'for z in ("northeast", "south", "southwest")' in main_src), (True, True)),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
 def check_all_oregon() -> tuple[int, int]:
     """A State of Oregon or Multnomah row is in Oregon whatever its text: a bare
     "Phoenix" is Phoenix, Oregon, never Arizona (2026-12-17, the new regions)."""
@@ -1907,8 +1956,9 @@ def main() -> int:
     wd30_bad, wd30_total = check_workday_30_plus()
     amazon_bad, amazon_total = check_amazon()
     allor_bad, allor_total = check_all_oregon()
+    reg_bad, reg_total = check_regions()
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad + amazon_bad + allor_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -2051,7 +2101,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total + allor_total
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
