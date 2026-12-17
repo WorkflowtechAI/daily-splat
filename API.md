@@ -190,7 +190,7 @@ One entry for each source the run tried, sorted by `id`.
 | `fetched` | integer | Rows the source returned before any rule. 0 when `ok` is false. |
 | `kept` | integer | Fresh rows on today's list credited to this source. Carried rows are not counted. |
 | `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. |
-| `capped` | list of strings | Amazon only: the searches that reached their 1,000-row cap, as `<query> in <state or region>`, so older matches were not read. Empty most days. |
+| `capped` | list of strings | Amazon only: the searches that reached their 1,000-row cap, as `<query> in <state or region>`, so older matches were not read. Most days it names the broad searches: on 2026-12-17, security and infrastructure in Washington and security, infrastructure and it support in the South had 1,504 to 2,929 hits each. Results come newest first, so a capped search loses only its oldest matches. |
 
 ### jev and reader
 
