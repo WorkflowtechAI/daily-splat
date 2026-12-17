@@ -3194,6 +3194,21 @@ def fetch_sources(sources: list) -> list[tuple]:
     return [(s, *out[n]) for n, s in enumerate(sources)]
 
 
+def source_stats(label: str, rows: list, err: str | None, secs: float, wd: dict | None = None) -> dict:
+    """A source's entry in stats (jobs.json "sources", less secs). A Workday
+    tenant adds its requests and 429s (wd_post), so a day of limits shows there."""
+    s = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0, "error": err, "secs": round(secs, 1)}
+    if wd is not None:
+        s |= {"requests": wd.get("requests", 0), "http_429": wd.get("http_429", 0)}
+    return s
+
+
+def source_line(sid: str, s: dict) -> str:
+    """The journal's line for one source."""
+    paced = f" [{s['requests']} req, {s['http_429']} x429, {s['secs']:.0f}s]" if "requests" in s else ""
+    return f"{sid:32} {'OK ' if s['ok'] else 'ERR'} {s['fetched']:6}{paced} {s['error'] or ''}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -3223,11 +3238,10 @@ def main() -> int:
     stats: dict[str, dict] = {}
     raw: list[tuple[str, dict]] = []
 
-    for (sid, label, _, _), rows, err, secs, _st in fetch_sources(sources):
-        stats[sid] = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0,
-                      "error": err, "secs": round(secs, 1)}
+    for (sid, label, _, _), rows, err, secs, wd in fetch_sources(sources):
+        stats[sid] = source_stats(label, rows, err, secs, wd)
         raw += [(sid, r) for r in rows]
-        print(f"{sid:32} {'OK ' if err is None else 'ERR'} {len(rows):6} {err or ''}", file=sys.stderr)
+        print(source_line(sid, stats[sid]), file=sys.stderr)
 
     # The found boards are not counted (listed_answered).
     if fails_closed(stats, only):

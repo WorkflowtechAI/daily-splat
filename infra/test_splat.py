@@ -1535,6 +1535,14 @@ def check_workday_runner() -> tuple[int, int]:
                    [("workday:acme", 1, None, {"requests": 2, "http_429": 0}), ("other", 1, None, None)]))
     checks.append(("fetch_sources: the Workday tenant is not on a main-pool thread",
                    names["workday"].rsplit("_", 1)[0] != names["other"].rsplit("_", 1)[0], True))
+    # Its requests and 429s go into the source's stats (jobs.json "sources") and the journal line.
+    st = {s[0]: splat.source_stats(s[1], rows, err, 3.0, wd) for s, rows, err, _, wd in got}
+    checks.append(("source_stats: a Workday tenant's requests and 429s, nothing new for other sources",
+                   ({k: st["workday:acme"].get(k) for k in ("requests", "http_429")}, "requests" in st["other"]),
+                   ({"requests": 2, "http_429": 0}, False)))
+    checks.append(("source_line: the Workday counts in the journal",
+                   [splat.source_line(sid, s).split() for sid, s in st.items()],
+                   [["workday:acme", "OK", "1", "[2", "req,", "0", "x429,", "3s]"], ["other", "OK", "1"]]))
 
     # The deadline: on one host at WD_GAP a turn, two requests a tenant, a deadline
     # at 2 * WD_GAP lets the first tenant finish and fails the rest; another host is not touched.
