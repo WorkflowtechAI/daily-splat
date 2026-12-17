@@ -180,7 +180,8 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    NY PA); `south` (DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX);
    `southwest` (AZ NM NV). A place counts by state code (`, TX`, `US-TX`,
    `TX 75001`, a leading `TX, United States`), state name, DC (`Washington,
-   DC` is South, never Washington State), or a short list of big cities when
+   DC`, `Washington Navy Yard`, `Greater Washington`, `Washington Dulles` and
+   the Washington metro area are South, never Washington State), or a short list of big cities when
    the segment names no state. City names that are also Oregon, Washington
    or Idaho towns (Dallas, Albany, Salem...) need their state. A PNW city or
    state name in the city another state's code is tied to, or with another

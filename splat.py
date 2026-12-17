@@ -396,10 +396,13 @@ def bare_text(seg: str) -> str:
     return _unclaimed(seg, OTHER_CLAIMS)
 
 
-# A segment that names DC, Washington as a street, or Port or Fort Washington
-# (New York, Maryland, Pennsylvania) is not Washington State.
+# The DC area by names that carry no state (review, 2026-12-17: these read as WA).
+DC_AREA = (r"\bwashington\s+navy\s+yard\b|\bgreater\s+washington\b|\bwashington\s+metro(?:politan)?\b|"
+           r"\bwashington\s+dulles\b")
+# A segment that names DC or the DC area, Washington as a street, or Port or Fort
+# Washington (New York, Maryland, Pennsylvania) is not Washington State.
 NOT_WA_STATE = re.compile(r"\bd\.?\s?c\.?\b|district of columbia|washington\s+(st|street|ave|avenue|blvd|rd|road)\b|"
-                          r"\b(?:port|fort)\s+washington\b", re.I)
+                          rf"\b(?:port|fort)\s+washington\b|{DC_AREA}", re.I)
 # Same-named cities elsewhere.
 NOT_PNW_CITY = re.compile(r"portland,?\s*(me\b|maine)|meridian,?\s*(ms\b|mississippi)|everett,?\s*(ma\b|mass)|"
                           r"bellevue,?\s*(ne\b|nebraska)|richland,?\s*(ms\b|mississippi)|"
@@ -452,7 +455,7 @@ ANY_NAME = re.compile(rf"\b(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b", re.I
 REGION_NAME = re.compile(rf"\b({'|'.join(n for n in sorted(STATE_NAMES, key=len, reverse=True) if STATE_NAMES[n] in REGION_OF)})\b",
                          re.I)
 STATE_TOWN = re.compile(rf"\b(?:{_STATE_NAME_RE})(?=\s*,\s*(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b)", re.I)
-DC_NAME = re.compile(r"\bwashington,?\s*d\.?\s?c\b|\bd\.c\.", re.I)
+DC_NAME = re.compile(rf"\bwashington,?\s*d\.?\s?c\b|\bd\.c\.|{DC_AREA}", re.I)
 # Codes that are also countries' (Germany, Argentina, Morocco, Panama, Moldova,
 # Gabon, Azerbaijan, Seychelles). A segment that names a place abroad never takes
 # them: "Berlin, DE" is not Delaware, "United Kingdom, Edinburgh, SC" not South Carolina.

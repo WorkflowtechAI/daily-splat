@@ -182,6 +182,13 @@ WHERE = [
     ("Washington, D.C.", False, "south"),
     ("District of Columbia", False, "south"),
     ("USA-DC-Washington", False, "south"),
+    # The DC area by names with no state (review, 2026-12-17: read as WA/ID).
+    ("Washington Navy Yard", False, "south"),
+    ("Greater Washington", False, "south"),
+    ("Washington Metropolitan Area", False, "south"),
+    ("Washington Dulles", False, "south"),
+    ("Washington", False, "pnw"),
+    ("Seattle, Washington", False, "pnw"),
     # Bare names that are also Oregon, Washington or Idaho towns need their state.
     ("Dallas", False, None),
     ("Dallas, Oregon", False, "oregon"),
