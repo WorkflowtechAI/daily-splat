@@ -1174,6 +1174,24 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     return out
 
 
+def amazon_location(j: dict) -> str:
+    """Every place an amazon.jobs listing names, its first-listed place first, so
+    where() reads them all. normalized_location alone is the first place only: on
+    2026-12-17, 152 rows from the WA, OR and ID searches that pass the rules named
+    Seattle or Portland further down their list and were dropped as Dallas or Austin."""
+    first = j.get("normalized_location") or j.get("location") or ""
+    places = [first] if first else []
+    for x in j.get("locations") or []:
+        try:
+            d = json.loads(x) if isinstance(x, str) else x
+        except ValueError:
+            continue
+        name = d.get("normalizedLocation") if isinstance(d, dict) else None
+        if name and name not in places:
+            places.append(name)
+    return "; ".join(places)
+
+
 def src_amazon() -> list[dict]:
     out, seen = [], set()
     for state in ("Washington", "Oregon", "Idaho"):
@@ -1200,7 +1218,7 @@ def src_amazon() -> list[dict]:
                     seen.add(j.get("id_icims"))
                     out.append(posting(title=j.get("title"), company=j.get("company_name") or "Amazon",
                                        url="https://www.amazon.jobs" + (j.get("job_path") or ""),
-                                       location=j.get("normalized_location") or j.get("location") or "",
+                                       location=amazon_location(j),
                                        posted=iso(j.get("posted_date")),
                                        desc=text((j.get("description_short") or "") + " " + (j.get("basic_qualifications") or "")),
                                        body=body_text("<p>".join(j.get(k) or "" for k in (

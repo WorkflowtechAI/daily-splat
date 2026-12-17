@@ -1500,6 +1500,39 @@ def check_workday_30_plus() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_amazon() -> tuple[int, int]:
+    """src_amazon reads every place a listing names, not only the first (2026-12-17:
+    jobs listed in Dallas and Seattle were dropped as Dallas)."""
+    def loc(name):
+        return splat.json.dumps({"normalizedLocation": name, "city": name.split(",")[0]})
+    jobs = [
+        {"id_icims": "1", "title": "Cloud Support Engineer", "job_path": "/en/jobs/1", "posted_date": "December 1, 2026",
+         "normalized_location": "Dallas, Texas, USA",
+         "locations": [loc("Dallas, Texas, USA"), loc("Seattle, Washington, USA"), loc("Dallas, Texas, USA")]},
+        {"id_icims": "2", "title": "Network Engineer", "job_path": "/en/jobs/2", "posted_date": "December 1, 2026",
+         "normalized_location": "Hillsboro, Oregon, USA", "locations": [loc("Hillsboro, Oregon, USA")]},
+        {"id_icims": "3", "title": "Systems Engineer", "job_path": "/en/jobs/3", "posted_date": "December 1, 2026",
+         "location": "US, WA, Seattle", "locations": ["not json"]},
+    ]
+    real = splat.http_json
+    splat.http_json = lambda url, *a, **k: {"jobs": jobs}
+    try:
+        rows = splat.src_amazon()
+    finally:
+        splat.http_json = real
+    got = [(r["location"], splat.where(r["location"], r["remote"])) for r in rows]
+    want = [("Dallas, Texas, USA; Seattle, Washington, USA", "pnw"),
+            ("Hillsboro, Oregon, USA", "oregon"),
+            ("US, WA, Seattle", "pnw")]
+    checks = [("src_amazon: every listed place, the first-listed first, each once", got, want)]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
 def check_eightfold() -> int:
     rows = splat.eightfold_rows(EIGHTFOLD_POSITIONS, "jobs.autodesk.com", "Autodesk")
     got = [(r["title"], r["url"], splat.where(r["location"], r["remote"]), r["remote"], r["posted"]) for r in rows]
@@ -1766,8 +1799,9 @@ def main() -> int:
     board_bad, board_total = board_bad + title_bad, board_total + title_total
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
+    amazon_bad, amazon_total = check_amazon()
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad)
+           + auto_bad + wd30_bad + amazon_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -1910,7 +1944,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total
+             + board_total + auto_total + wd30_total + amazon_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
