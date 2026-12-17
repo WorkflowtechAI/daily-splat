@@ -16,7 +16,8 @@ The page also posts its two forms to `POST /api/splat-intake`. That endpoint is
 for the page, not for scripts. It is described [at the end](#post-apisplat-intake)
 so the page and the service can be maintained.
 
-This reference was checked against the code and the live files on 2026-11-14.
+This reference was checked against the code and the live files on 2026-11-14, and
+the place fields (`where`, `regions`, the region counts) against the code on 2026-12-17.
 Where it and the code disagree, the code wins: open an issue.
 
 ## Status: version 0
@@ -24,8 +25,8 @@ Where it and the code disagree, the code wins: open an issue.
 - Neither file has a version field yet. A merged change to either file's shape
   is live the next morning.
 - Fields can be added without notice. Read the fields you know and ignore the rest.
-- Enum values can be added too (the `se` track came in v2.1). Treat an unknown
-  value as "other".
+- Enum values can be added too (the `se` track came in v2.1, the `northeast`,
+  `south` and `southwest` places in v4.0). Treat an unknown value as "other".
 - Optional row keys appear only when they are true or known, so a missing key is
   not an error.
 - `jev`, `reader` and `stats` are the operator's run diagnostics. They can change
@@ -143,7 +144,7 @@ The age and grace limits the run used.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `max_age_days` | integer | A job in WA, OR or ID drops when its `posted` date is more than this many days before `date`. Now 30. |
+| `max_age_days` | integer | A local job (any `where` but `remote`) drops when its `posted` date is more than this many days before `date`. Now 30. |
 | `remote_max_age_days` | integer | The same for remote jobs. Now 14. |
 | `grace_days` | integer | How long a failed source's rows are kept (see [Carried rows](#carried-rows)). Now 2. |
 
@@ -161,7 +162,8 @@ included, and can be recomputed from them:
 | `entry` | Rows with `level` `entry`. Other levels have no count. |
 | `oregon` | Rows with `where` `oregon`. |
 | `pnw` | Rows anywhere in WA, OR or ID: `where` `oregon` or `pnw`. On a row, `pnw` means Washington or Idaho only; the count keeps its old meaning so old links still work. |
-| `remote` | Rows with `where` `remote`, plus local rows marked `also_remote`. It overlaps `pnw`. |
+| `northeast`, `south`, `southwest` | Rows with that `where`, plus rows whose `regions` list names it: what the page's chip for the region counts. |
+| `remote` | Rows with `where` `remote`, plus local rows marked `also_remote`. It overlaps every local count. |
 | `read` | Rows marked `read`. |
 | `pay` | Rows with a `salary`. |
 
@@ -188,6 +190,7 @@ One entry for each source the run tried, sorted by `id`.
 | `fetched` | integer | Rows the source returned before any rule. 0 when `ok` is false. |
 | `kept` | integer | Fresh rows on today's list credited to this source. Carried rows are not counted. |
 | `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. |
+| `capped` | list of strings | Amazon only: the searches that reached their 1,000-row cap, as `<query> in <state or region>`, so older matches were not read. Empty most days. |
 
 ### jev and reader
 
@@ -211,7 +214,8 @@ Every row has these keys:
 | `company` | string | The employer's name as the source gives it. One employer can appear under several spellings ("T-Mobile", "T-Mobile USA, Inc."). For one record per employer, see [Joining jobs to companies](#joining-jobs-to-companies). |
 | `url` | string | Where to read and apply: the employer's own posting for board rows, the aggregator's apply link for aggregator rows, the shared link for member tips. Not unique (see [Duplicates](#duplicates)). |
 | `location` | string | The source's place text, for display. Cut to 160 characters with no marker. Filter on `where`. |
-| `where` | string | `oregon`: Oregon, or the Portland area including Vancouver, Camas and Washougal WA. `pnw`: Washington or Idaho, never Oregon. `remote`: remote within the US. A local place wins over remote. Set from the full location before the cut, by rules that sometimes misfire (a "River Bend, LA" can land in `oregon`). |
+| `where` | string | `oregon`: Oregon, or the Portland area including Vancouver, Camas and Washougal WA. `pnw`: Washington or Idaho, never Oregon. `northeast`: CT, ME, MA, NH, RI, VT, NJ, NY or PA. `south`: DE, DC, FL, GA, MD, NC, SC, VA, WV, AL, KY, MS, TN, AR, LA, OK or TX. `southwest`: AZ, NM or NV. `remote`: remote within the US. Oregon and `pnw` win over remote; a remote job that names a place in the other three regions stays `remote`. A row in several local regions takes the first of `oregon`, `pnw`, `northeast`, `south`, `southwest`, and lists them all in `regions`. Set from the full location before the cut, by rules that sometimes misfire. |
+| `regions` | list of strings | Every local region a local row names, in the order above, when that is more than one: `["pnw", "south"]` for a Seattle job also listed in Austin. Missing on remote rows and on rows in one region. The page shows the row under each. |
 | `track` | string | `cyber` (security), `eng` (infrastructure and IT: cloud, platform, DevOps and SRE, network, systems, support), `pm` (project, program and product management of technology work) or `se` (sales and solutions engineering). Title rules propose it and Jev confirms it. |
 | `level` | string | `entry`, `mid`, `senior` or `staff` (staff, principal and up, shown as "Staff+"). Interns, and directors and up, are never listed. |
 | `posted` | string or null | The posting date the source gives, `YYYY-MM-DD`. Workday dates are estimates from "Posted N days ago". An aggregator copy takes the employer board's date when that is earlier. null when the source gives none (member tips). It can be later than `first_seen` when a source re-dates a posting. |
@@ -527,7 +531,7 @@ https://worksearchcollective.com/splat/#track=cyber&where=oregon,remote&level=en
 |---|---|
 | `track` | `cyber`, `eng`, `pm` or `se` |
 | `sub` | Kinds within the chosen track, comma-separated (the `sub` values above) |
-| `where` | `oregon`, `waid` (Washington or Idaho) and `remote`, comma-separated |
+| `where` | `oregon`, `waid` (Washington or Idaho), `southwest`, `south`, `northeast` and `remote`, comma-separated. `pnw` still means `oregon,waid` |
 | `level` | `entry`, `mid`, `senior` and `staff`, comma-separated |
 | `only` | `new`, `week` (posted in the last 7 days), `pay` (shows pay) and `noclr` (no clearance), comma-separated. A row must meet all of them. |
 | `q` | Search words. Each must match the start of a word in the title, employer or place. |
