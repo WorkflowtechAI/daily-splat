@@ -147,17 +147,22 @@ out of time fails with "Workday time budget spent", and its rows are carried
 on grace.
 
 A tenant asks once for its facet list, then once per zone in the order
-Oregon, PNW, remote, with all of the zone's location facets in one list
-(Workday ORs them) under the one location parameter with the most of them
-(`wd_zones`). A job in two zones keeps the first zone's label, so a job in
-Hillsboro and Austin is Oregon's, and an "N Locations" row is named by that
-zone's first facet. A search tenant's zone is read whole when its total fits
-in as many pages of 20 as there are keywords in `WD_QUERIES` (17), and the
-title rules sort the rows; a bigger zone is searched one keyword at a time,
-since Workday's searchText has no OR. A local tenant reads its zones whole.
-On the 2026-12-17 census that comes to about 94 requests on `wd1` (12
-minutes), 74 on `wd5`, 29 on `wd12` and under 20 on each other host it
-covered (Avangrid, alone on `wd3`, answered 429 to the census). Each
+Oregon, PNW, remote, and per location parameter, with all of the zone's
+location facets under that parameter in one list (Workday ORs the ids in a
+list and ANDs two parameters, so each parameter is its own group;
+`wd_zones`). Pax8's remote jobs sit partly under `Location_Type` and partly
+under `locations`, and Nordstrom's remote facet is under `locationHierarchy2`
+only. A job is kept once, and a job in two zones keeps the first zone's
+label, so a job in Hillsboro and Austin is Oregon's, and an "N Locations" row
+is named by that zone's first facet. A search tenant's group is read whole
+when its total fits in as many pages of 20 as there are keywords in
+`WD_QUERIES` (17), and the title rules sort the rows; a bigger group is
+searched one keyword at a time, since Workday's searchText has no OR. A local
+tenant reads its groups whole. On the 2026-12-17 census that comes to at
+least 103 requests on `wd1` (13 minutes), 81 on `wd5`, 30 on `wd12` and 22
+or fewer on each other host it covered (Avangrid, alone on `wd3`, answered
+429 to the census); a keyword that returns more than one page adds a request
+per page. Each
 Workday source's `requests` and `http_429` are in `jobs.json` under
 `sources`, and on its line in the journal.
 

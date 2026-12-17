@@ -1144,23 +1144,23 @@ WD_PAGE = 20
 
 def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str]]:
     """[(zone, appliedFacets, first descriptor)] for a tenant, in WD_ZONES order:
-    each zone's kept location facets in ONE list (Workday ORs the ids in a list,
-    probed on Cisco 2026-12-17), under one location parameter, the one with the
-    most kept facets (NVIDIA and HP expose several; the first listed wins a tie)."""
+    each zone's kept location facets of one location parameter in ONE list
+    (Workday ORs the ids in a list, probed on Cisco 2026-12-17), one group per
+    parameter that has any, parameters in the order the facet list gives them.
+    Workday ANDs two parameters in one appliedFacets, so each parameter is its
+    own request: NVIDIA and HP expose several, Pax8's remote jobs sit partly
+    under Location_Type and partly under locations, and Nordstrom's remote
+    facet is under locationHierarchy2 only (census 2026-12-17)."""
     leaves = [(p, i, d, z) for p, i, d in _wd_facets(facets, [])
               if p and "location" in p.lower() and (z := where(d)) in keep]
-    if not leaves:
-        return []
-    n: dict[str, int] = {}
-    for p, *_ in leaves:
-        n[p] = n.get(p, 0) + 1
-    param = max(n, key=n.get)
+    params = list(dict.fromkeys(p for p, *_ in leaves))
     out = []
     for zone in WD_ZONES:
-        group = [(i, d) for p, i, d, z in leaves if p == param and z == zone]
-        ids = list(dict.fromkeys(i for i, _ in group))
-        if ids:
-            out.append((zone, {param: ids}, group[0][1]))
+        for param in params:
+            group = [(i, d) for p, i, d, z in leaves if p == param and z == zone]
+            ids = list(dict.fromkeys(i for i, _ in group))
+            if ids:
+                out.append((zone, {param: ids}, group[0][1]))
     return out
 
 
@@ -1168,13 +1168,14 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     """Every request goes through wd_post, paced per Workday host; st counts them.
 
     mode 'search' (zones oregon, pnw, remote) and 'local' (oregon, pnw): one
-    request for the facet list, then per zone, in WD_ZONES order, every kept
-    location facet of that zone in one appliedFacets list (wd_zones). 'local'
-    reads every job under the zone (1000 at most). 'search' asks first for the
-    zone's no-keyword page: when its total takes no more pages than there are
-    WD_QUERIES, it reads every job under the zone (the title rules sort them out
-    later); else it runs each of WD_QUERIES over the zone (400 a query at most;
-    searchText has no OR, so one keyword a request). A job in two zones keeps the
+    request for the facet list, then per zone, in WD_ZONES order, and per
+    location parameter, every kept location facet of that zone and parameter in
+    one appliedFacets list (wd_zones). 'local' reads every job under the group
+    (1000 at most). 'search' asks first for the group's no-keyword page: when
+    its total takes no more pages than there are WD_QUERIES, it reads every job
+    under the group (the title rules sort them out later); else it runs each of
+    WD_QUERIES over the group (400 a query at most; searchText has no OR, so one
+    keyword a request). A job under two groups is kept once. A job in two zones keeps the
     first zone's label ("N Locations" becomes that zone's first facet name).
     'all_oregon': no facet at all, every job, each placed in Oregon."""
     base = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"

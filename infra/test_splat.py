@@ -1440,7 +1440,7 @@ def check_workday_zones() -> tuple[int, int]:
     facets = [("locations", "hil", "Hillsboro, Oregon"), ("locations", "pdx", "Portland, Oregon"),
               ("locations", "sea", "Seattle, Washington"), ("locations", "aus", "Austin, Texas"),
               ("locations", "rem", "Remote - US"),
-              # A second location parameter with fewer kept facets: never asked.
+              # A second location parameter: its own request, after the first one's in the zone.
               ("locationRegion", "or", "Oregon")]
     jobs = [
         # In Hillsboro and Austin: the Oregon zone's, labeled with its first facet.
@@ -1464,11 +1464,32 @@ def check_workday_zones() -> tuple[int, int]:
                          ("Network Engineer", "Seattle, Washington", False), ("Site Reliability Engineer", "Remote - US", True)]))
     asked = [(c.get("appliedFacets"), c.get("searchText"), c.get("offset")) for c in stub.calls]
     checks.append(("src_workday: one request per zone, its facets in one list, no keyword for a small zone",
-                   asked, [({}, "", 0), ({"locations": ["hil", "pdx"]}, "", 0), ({"locations": ["sea"]}, "", 0),
-                           ({"locations": ["rem"]}, "", 0)]))
-    checks.append(("src_workday: requests counted", st, {"requests": 4}))
-    checks.append(("wd_zones: local mode keeps oregon and pnw only",
-                   [z for z, _, _ in splat.wd_zones(stub(None, {"limit": 1})["facets"], ("oregon", "pnw"))], ["oregon", "pnw"]))
+                   asked, [({}, "", 0), ({"locations": ["hil", "pdx"]}, "", 0), ({"locationRegion": ["or"]}, "", 0),
+                           ({"locations": ["sea"]}, "", 0), ({"locations": ["rem"]}, "", 0)]))
+    checks.append(("src_workday: requests counted", st, {"requests": 5}))
+
+    # Workday ANDs two parameters, so each one with kept facets is read on its own:
+    # a tie on kept facets where the first-listed parameter holds fewer jobs (Pax8,
+    # census 2026-12-17), and a remote zone under a second parameter only (Nordstrom).
+    multi = FakeWorkday(
+        [("Location_Type", "lt", "Remote"), ("locations", "ru", "Remote - United States"),
+         ("locations", "sea", "Seattle, WA"), ("locations", "nyc", "New York, NY"),
+         ("locationHierarchy2", "rem", "Remote - US")],
+        [("Cloud Engineer", "/job/Remote/A", {"Location_Type": ["lt"], "locations": ["ru"]}, "Remote - United States"),
+         ("Network Engineer", "/job/Remote/B", {"locations": ["ru"]}, "Remote - United States"),
+         ("Security Engineer", "/job/NYC/C", {"locations": ["nyc"], "locationHierarchy2": ["rem"]}, "Remote - US"),
+         ("Systems Engineer", "/job/Seattle/D", {"locations": ["sea"]}, "Seattle, WA")])
+    with wd_stub(multi):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: every location parameter with kept facets is read, each posting once",
+                   sorted(p["url"].rsplit("/", 1)[1] for p in rows), ["A", "B", "C", "D"]))
+    checks.append(("src_workday: one request per zone and parameter",
+                   [c.get("appliedFacets") for c in multi.calls[1:]],
+                   [{"locations": ["sea"]}, {"Location_Type": ["lt"]}, {"locations": ["ru"]},
+                    {"locationHierarchy2": ["rem"]}]))
+    checks.append(("wd_zones: local mode keeps oregon and pnw only, a group per zone and parameter",
+                   [(z, *f) for z, f, _ in splat.wd_zones(stub(None, {"limit": 1})["facets"], ("oregon", "pnw"))],
+                   [("oregon", "locations"), ("oregon", "locationRegion"), ("pnw", "locations")]))
 
     # A zone whose no-keyword total takes more pages than there are keywords is searched.
     pages = len(splat.WD_QUERIES)
