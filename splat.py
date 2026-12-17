@@ -3253,6 +3253,14 @@ def carry_jev(cands: dict, jev_cache: dict) -> int:
     return n
 
 
+def posting_key(j: dict) -> str:
+    """One posting whatever its where: company, title and URL. A row whose where
+    moves (a namesake read right, Amazon's full place list) gets a new id, since
+    the id hashes company|title|where; main() finds yesterday's row by this key so
+    the posting keeps its first_seen and does not count as new or dropped."""
+    return f"{norm(j.get('company') or '')}|{norm(j.get('title') or '')}|{j.get('url') or ''}"
+
+
 def listed_answered(stats: dict) -> tuple[int, int]:
     """(answered, all) over the listed sources. The found boards ("auto:") are
     not counted: they are many small sources on three vendors' APIs, so one
@@ -3424,9 +3432,17 @@ def main() -> int:
     jobs: dict[str, dict] = {}
     keep_jev: set[str] = set()
     keep_read: set[str] = set()
+    prev_by_posting: dict[str, list[str]] = {}
+    for pjid, pj in prev_jobs.items():
+        if pj.get("url"):
+            prev_by_posting.setdefault(posting_key(pj), []).append(pjid)
+    moved: set[str] = set()   # yesterday's ids of postings that are under a new id today
     for k, p in cands.items():
         jid = hashlib.sha1(k.encode()).hexdigest()[:12]
-        old = prev_jobs.get(jid, {})
+        old = prev_jobs.get(jid)
+        was = [] if old is not None else prev_by_posting.get(posting_key(p), [])
+        if old is None:
+            old = min((prev_jobs[i] for i in was), key=lambda j: j.get("first_seen") or TODAY, default={})
         rk = read_key(k, p["url"])
         f = run_facts.get(rk) or reads.get(rk)  # today's read, when there was one, over an older cached one
         if rk in reads:
@@ -3451,6 +3467,7 @@ def main() -> int:
             "via": p["origin"], "clearance": p["clearance"], "checked": p["jev"],
             "sid": p["source"],   # the state's, for source_answered; not on the page
         }
+        moved.update(was)
         # Only when true, so a day-old page and this one read the same.
         if p.get("gate"):
             jobs[jid]["gate"] = p["gate"]  # a member's tip only on LinkedIn or Indeed
@@ -3468,7 +3485,7 @@ def main() -> int:
         stats[p["source"]]["kept"] += 1
     carried = 0
     for jid, j in prev_jobs.items():
-        if jid in jobs:
+        if jid in jobs or jid in moved:
             continue
         if source_answered(j, stats):
             continue  # the source answered and this job was not in it: removed
@@ -3489,7 +3506,7 @@ def main() -> int:
         "rules": {"max_age_days": MAX_AGE_DAYS, "remote_max_age_days": REMOTE_MAX_AGE_DAYS,
                   "grace_days": GRACE_DAYS},
         "counts": {"total": len(rows), "new_today": sum(1 for j in rows if j["first_seen"] == TODAY),
-                   "dropped_since_last_run": len(set(prev_jobs) - set(jobs)), "carried": carried,
+                   "dropped_since_last_run": len(set(prev_jobs) - set(jobs) - moved), "carried": carried,
                    "remote_twins_folded": folded, "tip_twins": tip_twins,
                    # aggregator copies too old by the employer's own board date (rules_pass)
                    "older_by_board": older_by_board,

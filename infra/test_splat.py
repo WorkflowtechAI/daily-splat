@@ -1769,6 +1769,63 @@ def check_regions() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_moved_first_seen() -> tuple[int, int]:
+    """A posting whose where moves (a namesake read right, Amazon's full place list)
+    gets a new id; main() keeps yesterday's first_seen for it, and counts it neither
+    new nor dropped (2026-12-17). A real main() run, its one source faked."""
+    import contextlib
+    import io
+    import json as _json
+    import tempfile
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+    url = "https://www.amazon.jobs/en/jobs/1"
+    old_id = splat.hashlib.sha1(b"amazon|network engineer|pnw").hexdigest()[:12]
+    prev = {"jobs": {
+        old_id: {"id": old_id, "title": "Network Engineer", "company": "Amazon", "url": url, "location": "Seattle, WA",
+                 "where": "pnw", "track": "eng", "level": "mid", "posted": ago(15), "first_seen": ago(15),
+                 "last_seen": ago(1), "sid": "fake"},
+        "gone00000000": {"id": "gone00000000", "title": "Cloud Engineer", "company": "Amazon",
+                         "url": "https://www.amazon.jobs/en/jobs/2", "location": "Seattle, WA", "where": "pnw",
+                         "track": "eng", "level": "mid", "posted": ago(15), "first_seen": ago(15),
+                         "last_seen": ago(1), "sid": "fake"}}}
+
+    def fake():
+        return [splat.posting(title="Network Engineer", company="Amazon", url=url,
+                              location="Seattle, WA; Portland, OR", posted=ago(15))]
+    saved = (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv)
+    with tempfile.TemporaryDirectory() as d:
+        dpath = Path(d)
+        (dpath / "state.json").write_text(_json.dumps(prev), encoding="utf-8")
+        splat.STATE, splat.OUT, splat.STATE_DIR = dpath / "state.json", dpath / "jobs.json", dpath
+        splat.all_sources = lambda only, ledger=None: [("fake", "Fake", fake, ())]
+        splat.load_board_ledger = lambda: {}
+        sys.argv = ["splat.py", "--dry-run", "--no-jev", "--only", "fake", "--dump", str(dpath / "page.json")]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = splat.main()
+            page = _json.loads((dpath / "page.json").read_text(encoding="utf-8"))
+        finally:
+            (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv) = saved
+    rows = [(j["where"], j["first_seen"], j["id"] != old_id) for j in page["jobs"]]
+    c = page["counts"]
+    checks = [
+        ("main: the moved posting keeps its first_seen under its new id", (rc, rows), (0, [("oregon", ago(15), True)])),
+        ("main: the moved posting is neither new nor dropped; the gone one is dropped",
+         (c["new_today"], c["dropped_since_last_run"], c["carried"]), (0, 1, 0)),
+        ("posting_key: company, title and URL, not where",
+         splat.posting_key({"company": "Amazon.com", "title": "Network Engineer", "url": url}),
+         splat.posting_key({"company": "Amazon", "title": "Network  Engineer", "url": url})),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
 def check_all_oregon() -> tuple[int, int]:
     """A State of Oregon or Multnomah row is in Oregon whatever its text: a bare
     "Phoenix" is Phoenix, Oregon, never Arizona (2026-12-17, the new regions)."""
@@ -2061,8 +2118,9 @@ def main() -> int:
     amazon_bad, amazon_total = check_amazon()
     allor_bad, allor_total = check_all_oregon()
     reg_bad, reg_total = check_regions()
+    moved_bad, moved_total = check_moved_first_seen()
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -2210,7 +2268,7 @@ def main() -> int:
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
     total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total
              + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
