@@ -771,6 +771,16 @@ USAJOBS_ITEMS = [
         "JobGrade": [{"Code": "GS"}], "PublicationStartDate": "2026-11-02",
         "UserArea": {"Details": {"JobSummary": "Lead the server team.", "LowGrade": "13",
                                  "SecurityClearance": "Top Secret", "RemoteIndicator": False}}}},
+    # The new regions (2026-12-17): DC and Maryland are South.
+    {"MatchedObjectDescriptor": {
+        "PositionTitle": "IT Specialist (INFOSEC)", "PositionURI": "https://www.usajobs.gov:443/job/893000100",
+        "OrganizationName": "Defense Information Systems Agency", "DepartmentName": "Department of Defense",
+        "PositionLocation": [{"CityName": "Washington, District of Columbia", "CountrySubDivisionCode": "District of Columbia"},
+                             {"CityName": "Fort Meade", "CountrySubDivisionCode": "Maryland"}],
+        "PositionRemuneration": [{"MinimumRange": "120000", "MaximumRange": "156000", "RateIntervalCode": "PA"}],
+        "JobGrade": [{"Code": "GS"}], "PublicationStartDate": "2026-12-10",
+        "UserArea": {"Details": {"JobSummary": "Defend the network.", "LowGrade": "13",
+                                 "SecurityClearance": "Secret", "RemoteIndicator": False}}}},
 ]
 
 
@@ -782,9 +792,18 @@ def check_usajobs() -> int:
     want = [("IT Cybersecurity Specialist", "Bonneville Power Administration", "https://www.usajobs.gov/job/892244600",
              "oregon", "$96K–$125K/yr", "MI", "cyber", False, True),
             ("Supervisory IT Specialist (OS)", "Department of Veterans Affairs", "https://www.usajobs.gov/job/891772600",
-             "pnw", "$107K–$140K/yr", "SE", "eng", True, False)]
+             "pnw", "$107K–$140K/yr", "SE", "eng", True, False),
+            ("IT Specialist (INFOSEC)", "Defense Information Systems Agency", "https://www.usajobs.gov/job/893000100",
+             "south", "$120K–$156K/yr", "SE", "cyber", True, False)]
     if got != want:
         print(f"usajobs_rows = {got!r}, want {want!r}")
+        return 1
+    # USAJOBS_PLACES: one search for each state of every local region, and only those.
+    searched = {splat.STATE_NAMES.get(p.lower()) or {"oregon": "OR", "washington": "WA", "idaho": "ID"}[p.lower()]
+                for p in splat.USAJOBS_PLACES}
+    want_states = set(splat.REGION_OF) | {"OR", "WA", "ID"}
+    if searched != want_states or len(splat.USAJOBS_PLACES) != len(want_states):
+        print(f"USAJOBS_PLACES states = {sorted(searched)}, want {sorted(want_states)}")
         return 1
     return 0
 

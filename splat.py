@@ -1534,7 +1534,16 @@ def src_providence() -> list[dict]:
 # management (the federal cyber, sysadmin, network and help desk jobs), 0854
 # computer engineering, 1550 computer science, 0391 telecommunications.
 USAJOBS_SERIES = "2210;0854;1550;0391"
-USAJOBS_PLACES = ("Oregon", "Washington", "Idaho")
+# One search a state: the PNW, then the South (DC, Maryland and Virginia are the
+# federal IT market), the Northeast and the Southwest (2026-12-17). DC by its
+# state name; "Washington" is Washington State's search.
+USAJOBS_PLACES = ("Oregon", "Washington", "Idaho",
+                  "District of Columbia", "Maryland", "Virginia", "Delaware", "Florida", "Georgia", "North Carolina",
+                  "South Carolina", "West Virginia", "Alabama", "Kentucky", "Mississippi", "Tennessee", "Arkansas",
+                  "Louisiana", "Oklahoma", "Texas",
+                  "Connecticut", "Maine", "Massachusetts", "New Hampshire", "Rhode Island", "Vermont", "New Jersey",
+                  "New York", "Pennsylvania",
+                  "Arizona", "New Mexico", "Nevada")
 # GS grade to the rules' level hint: GS-7 and under hire at entry, GS-13 and up senior.
 USAJOBS_PAY = {"PA": "/yr", "PER YEAR": "/yr", "PH": "/hr", "PER HOUR": "/hr"}
 
@@ -1741,7 +1750,7 @@ def src_usajobs() -> list[dict]:
     out, seen = [], set()
     for q in queries:
         page = 1
-        while page <= 20:  # 500 a page; the IT series in three states and remote is far less
+        while page <= 20:  # 500 a page; the IT series in one state in 30 days is far less
             params = {**q, "JobCategoryCode": USAJOBS_SERIES, "HiringPath": "public", "DatePosted": MAX_AGE_DAYS,
                       "ResultsPerPage": 500, "Page": page, "Fields": "Full"}
             d = http_json("https://data.usajobs.gov/api/search?" + urllib.parse.urlencode(params), headers=headers)
