@@ -1053,6 +1053,83 @@ def _wd_older(s: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+# Workday limits requests per source IP per host (wd1, wd5, ...), not per tenant.
+# Measured from the server on 2026-12-17, after every tenant began answering 429
+# on 2026-11-19: about 10 requests in quick succession to one host, and every
+# tenant on that host answers 429 (nike then intel on wd1) while other hosts
+# answer 200; 2.8 s apart still trips it, 7.2 s apart ran 24 of 24. No
+# Retry-After header. A blocked host clears within 30 s to a few minutes, and
+# requests during the block keep it blocked. So every Workday request waits its
+# turn on its host, WD_GAP apart across all threads, and a 429 pushes that
+# host's next turn WD_BACKOFF out.
+WD_GAP = 7.5          # seconds between two requests to one Workday host
+WD_BACKOFF = 90.0     # seconds a host rests after a 429
+WD_RETRIES = 3        # a request that keeps answering 429 is retried this often, then the tenant fails
+WD_FINAL = re.compile(r"HTTP Error (?:401|403|404|410|422)\b")   # retrying will not change the answer
+
+
+class WdPacer:
+    """One turn at a time per Workday host. clock and sleep are injectable so
+    the tests run on a fake clock. deadline (a clock reading) ends the Workday
+    fetch: a turn at or past it raises "Workday time budget spent"."""
+
+    def __init__(self, gap: float = WD_GAP, backoff: float = WD_BACKOFF, clock=time.monotonic, sleep=time.sleep):
+        self.gap, self.backoff, self.clock, self.sleep = gap, backoff, clock, sleep
+        self.deadline: float | None = None
+        self._next: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def spent(self) -> bool:
+        return self.deadline is not None and self.clock() >= self.deadline
+
+    def wait(self, host: str) -> float:
+        """Block until host's next turn and take it; returns the clock reading it was taken at.
+        Re-checks after each sleep, so a 429 that pushed the turn out meanwhile is honored."""
+        while True:
+            with self._lock:
+                now = self.clock()
+                slot = max(now, self._next.get(host, now))
+                if self.deadline is not None and slot >= self.deadline:
+                    raise RuntimeError("Workday time budget spent")
+                if slot <= now:
+                    self._next[host] = now + self.gap
+                    return now
+            self.sleep(slot - now)
+
+    def limited(self, host: str) -> None:
+        """The host answered 429: its next turn is WD_BACKOFF from now."""
+        with self._lock:
+            self._next[host] = max(self._next.get(host, 0.0), self.clock() + self.backoff)
+
+
+_WD = WdPacer()
+
+
+def wd_post(host: str, url: str, body: dict, st: dict | None = None) -> dict:
+    """One Workday list request, paced on its host (_WD). A 429 rests the host
+    and retries the same request, WD_RETRIES times at most; any other failure is
+    tried three times in all, as http_json does. st counts the requests sent and
+    the 429s seen ("requests", "http_429")."""
+    st = st if st is not None else {}
+    limited = failed = 0
+    while True:
+        _WD.wait(host)
+        st["requests"] = st.get("requests", 0) + 1
+        try:
+            return http_json(url, body, tries=1)
+        except RuntimeError as e:
+            if "HTTP Error 429" in str(e):
+                st["http_429"] = st.get("http_429", 0) + 1
+                _WD.limited(host)
+                limited += 1
+                if limited > WD_RETRIES:
+                    raise
+            else:
+                failed += 1
+                if failed >= 3 or WD_FINAL.search(str(e)):
+                    raise
+
+
 WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "systems engineer", "devops", "reliability",
               "support", "administrator", "help desk",
               # The PM track (2026-11-03). 'local' and 'all_oregon' tenants read every job and need no keyword.
@@ -1061,7 +1138,7 @@ WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "system
               "sales engineer", "solutions engineer", "solutions architect")
 
 
-def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "search") -> list[dict]:
+def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "search", st: dict | None = None) -> list[dict]:
     """mode 'search': every PNW or remote location facet, one keyword search at a time.
     'local': the PNW facets only, every job under them, no keywords; an Oregon
     employer's local list is short, and eleven searches per facet would blow the
@@ -1070,7 +1147,7 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     if mode == "all_oregon":
         targets = [(None, None, "Oregon")]
     else:
-        first = http_json(base, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""})
+        first = wd_post(host, base, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}, st)
         keep = ("oregon", "pnw") if mode == "local" else ("oregon", "pnw", "remote")
         targets = [(p, i, d) for p, i, d in _wd_facets(first.get("facets") or [], [])
                    if p and "location" in p.lower() and where(d) in keep]
@@ -1083,7 +1160,7 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
             offset = 0
             while offset < cap:
                 facets = {param: [fid]} if param else {}
-                d = http_json(base, {"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": q})
+                d = wd_post(host, base, {"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": q}, st)
                 rows = d.get("jobPostings") or []
                 for j in rows:
                     path = j.get("externalPath") or ""
@@ -1101,7 +1178,6 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
                 if len(rows) < 20:
                     break
                 offset += 20
-                time.sleep(0.3)
     if not targets:
         raise RuntimeError("no PNW or remote location facet found")
     return out

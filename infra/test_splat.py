@@ -6,8 +6,11 @@ Every case below is a real location or title string a source returned on
 2026-10-02, most of them a bug the first sample run shipped.
 """
 
+import contextlib
 import importlib.util
+import itertools
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -1371,6 +1374,127 @@ def check_auto_boards() -> tuple[int, int]:
     return bad, len(checks)
 
 
+class FakeClock:
+    """A clock that moves only when something sleeps on it: the Workday pacer's
+    gaps and back-offs cost no real time in these tests."""
+
+    def __init__(self):
+        self.t = 0.0
+        self.lock = threading.Lock()
+
+    def __call__(self) -> float:
+        with self.lock:
+            return self.t
+
+    def sleep(self, d: float) -> None:
+        with self.lock:
+            self.t += max(0.0, d)
+
+
+@contextlib.contextmanager
+def wd_stub(fake_http, clock: "FakeClock | None" = None):
+    """splat.http_json answered by fake_http, and the Workday pacer on a fake clock."""
+    clock = clock or FakeClock()
+    real = splat.http_json, splat._WD
+    splat.http_json, splat._WD = fake_http, splat.WdPacer(clock=clock, sleep=clock.sleep)
+    try:
+        yield clock
+    finally:
+        splat.http_json, splat._WD = real
+
+
+LIMITED = "HTTPError: HTTP Error 429: Too Many Requests"
+
+
+def check_workday_pacing() -> tuple[int, int]:
+    """Workday limits requests per source IP per host (measured 2026-12-17): every
+    request to one host waits WD_GAP after the last, across threads; a 429 rests
+    the host WD_BACKOFF and retries, WD_RETRIES times at most."""
+    checks = []
+    gap, backoff = splat.WD_GAP, splat.WD_BACKOFF
+
+    # Two tenants on one host, four threads each taking turns: never closer than WD_GAP.
+    clock = FakeClock()
+    pacer = splat.WdPacer(clock=clock, sleep=clock.sleep)
+    grants: list[float] = []
+    glock = threading.Lock()
+
+    def tenant():
+        for _ in range(5):
+            t = pacer.wait("wd1")
+            with glock:
+                grants.append(t)
+    threads = [threading.Thread(target=tenant) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    grants.sort()
+    checks.append(("pacer: 20 turns on one host from 4 threads, closest two at least WD_GAP apart",
+                   (len(grants), min(b - a for a, b in itertools.pairwise(grants)) >= gap), (20, True)))
+    # Another host is not held up by the first one's queue.
+    checks.append(("pacer: another host takes its first turn at once", pacer.wait("wd5"), clock()))
+
+    # A 429, then the host answers: one retry, WD_BACKOFF after the first try.
+    sent: list[float] = []
+
+    def once_limited(url, body=None, *a, **k):
+        sent.append(splat._WD.clock())
+        if len(sent) == 1:
+            raise RuntimeError(LIMITED)
+        return {"ok": True}
+    st: dict = {}
+    with wd_stub(once_limited):
+        got = splat.wd_post("wd1", "https://x.wd1.myworkdayjobs.com/jobs", {}, st)
+    checks.append(("wd_post: 429 then 200 answers, counted", (got, st), ({"ok": True}, {"requests": 2, "http_429": 1})))
+    checks.append(("wd_post: the retry waits WD_BACKOFF", sent[1] - sent[0] >= backoff, True))
+
+    # 429 on every try: WD_RETRIES retries, then the 429 is the tenant's error.
+    def always_limited(url, body=None, *a, **k):
+        raise RuntimeError(LIMITED)
+    st = {}
+    with wd_stub(always_limited):
+        try:
+            splat.wd_post("wd1", "https://x.wd1.myworkdayjobs.com/jobs", {}, st)
+            err = None
+        except RuntimeError as e:
+            err = str(e)
+    checks.append(("wd_post: 429 four times fails with the 429", (err, st),
+                   (LIMITED, {"requests": 1 + splat.WD_RETRIES, "http_429": 1 + splat.WD_RETRIES})))
+
+    # Other failures: three tries in all, as http_json gives; a 404 once.
+    for msg, want in (("URLError: timed out", 3), ("HTTPError: HTTP Error 404: Not Found", 1)):
+        def broken(url, body=None, *a, msg=msg, **k):
+            raise RuntimeError(msg)
+        st = {}
+        with wd_stub(broken):
+            try:
+                splat.wd_post("wd5", "https://x.wd5.myworkdayjobs.com/jobs", {}, st)
+            except RuntimeError:
+                pass
+        checks.append((f"wd_post: {msg} tried", st.get("requests"), want))
+
+    # Past the deadline no turn is given.
+    clock = FakeClock()
+    pacer = splat.WdPacer(clock=clock, sleep=clock.sleep)
+    pacer.deadline = gap * 2
+    taken = []
+    try:
+        for _ in range(5):
+            taken.append(pacer.wait("wd1"))
+        err = None
+    except RuntimeError as e:
+        err = str(e)
+    checks.append(("pacer: turns end at the deadline", (taken, err), ([0.0, gap], "Workday time budget spent")))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
 def check_workday_30_plus() -> tuple[int, int]:
     """Workday's "Posted 30+ Days Ago" is more than 30 days (probed 2026-11-12:
     "30 Days Ago" was startDate today-30, the youngest "30+" today-31). It gives
@@ -1392,12 +1516,8 @@ def check_workday_30_plus() -> tuple[int, int]:
             return {"facets": [{"facetParameter": "locations", "values": [{"id": "pdx", "descriptor": "Portland, Oregon"}]}]}
         return {"jobPostings": [{"title": t, "externalPath": p, "locationsText": "Portland, Oregon", "postedOn": o}
                                 for t, p, o in listed]}
-    real = splat.http_json
-    splat.http_json = fake
-    try:
+    with wd_stub(fake):
         wd = {p["title"]: p for p in splat.src_workday("acme", "wd5", "External", "Acme", "local")}
-    finally:
-        splat.http_json = real
 
     # rules_pass over the tenant's rows and aggregators' copies.
     base = "https://acme.wd5.myworkdayjobs.com/External/job/Portland/"
@@ -1733,6 +1853,8 @@ def main() -> int:
     board_bad, board_total = board_bad + title_bad, board_total + title_total
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
+    pace_bad, pace_total = check_workday_pacing()
+    wd30_bad, wd30_total = wd30_bad + pace_bad, wd30_total + pace_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
            + auto_bad + wd30_bad)
     for args, want in MONEY:
