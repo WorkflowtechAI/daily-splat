@@ -1138,48 +1138,93 @@ WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "system
               "sales engineer", "solutions engineer", "solutions architect")
 
 
+WD_ZONES = ("oregon", "pnw", "remote")   # visited in this order: a job in two zones takes the first one's label
+WD_PAGE = 20
+
+
+def wd_zones(facets, keep: tuple) -> list[tuple[str, dict, str]]:
+    """[(zone, appliedFacets, first descriptor)] for a tenant, in WD_ZONES order:
+    each zone's kept location facets in ONE list (Workday ORs the ids in a list,
+    probed on Cisco 2026-12-17), under one location parameter, the one with the
+    most kept facets (NVIDIA and HP expose several; the first listed wins a tie)."""
+    leaves = [(p, i, d, z) for p, i, d in _wd_facets(facets, [])
+              if p and "location" in p.lower() and (z := where(d)) in keep]
+    if not leaves:
+        return []
+    n: dict[str, int] = {}
+    for p, *_ in leaves:
+        n[p] = n.get(p, 0) + 1
+    param = max(n, key=n.get)
+    out = []
+    for zone in WD_ZONES:
+        group = [(i, d) for p, i, d, z in leaves if p == param and z == zone]
+        ids = list(dict.fromkeys(i for i, _ in group))
+        if ids:
+            out.append((zone, {param: ids}, group[0][1]))
+    return out
+
+
 def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "search", st: dict | None = None) -> list[dict]:
-    """mode 'search': every PNW or remote location facet, one keyword search at a time.
-    'local': the PNW facets only, every job under them, no keywords; an Oregon
-    employer's local list is short, and eleven searches per facet would blow the
-    unit's time budget across 25 tenants. 'all_oregon': no facet at all, every job."""
+    """Every request goes through wd_post, paced per Workday host; st counts them.
+
+    mode 'search' (zones oregon, pnw, remote) and 'local' (oregon, pnw): one
+    request for the facet list, then per zone, in WD_ZONES order, every kept
+    location facet of that zone in one appliedFacets list (wd_zones). 'local'
+    reads every job under the zone (1000 at most). 'search' asks first for the
+    zone's no-keyword page: when its total takes no more pages than there are
+    WD_QUERIES, it reads every job under the zone (the title rules sort them out
+    later); else it runs each of WD_QUERIES over the zone (400 a query at most;
+    searchText has no OR, so one keyword a request). A job in two zones keeps the
+    first zone's label ("N Locations" becomes that zone's first facet name).
+    'all_oregon': no facet at all, every job, each placed in Oregon."""
     base = f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+
+    def walk(facets: dict, q: str, cap: int, head: dict | None = None):
+        """The answers for one search, a page at a time, until a short page, the
+        offset-0 answer's total, or cap. head: its offset-0 answer, already asked."""
+        offset, total = 0, None
+        while offset < cap:
+            d = head if offset == 0 and head is not None else wd_post(
+                host, base, {"appliedFacets": facets, "limit": WD_PAGE, "offset": offset, "searchText": q}, st)
+            if offset == 0:
+                total = d.get("total")
+            yield d
+            offset += WD_PAGE
+            if len(d.get("jobPostings") or []) < WD_PAGE or (isinstance(total, int) and offset >= total):
+                break
+
     if mode == "all_oregon":
-        targets = [(None, None, "Oregon")]
+        zones = [(None, {}, "Oregon")]
     else:
         first = wd_post(host, base, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}, st)
-        keep = ("oregon", "pnw") if mode == "local" else ("oregon", "pnw", "remote")
-        targets = [(p, i, d) for p, i, d in _wd_facets(first.get("facets") or [], [])
-                   if p and "location" in p.lower() and where(d) in keep]
-    all_oregon = mode == "all_oregon"
-    queries = WD_QUERIES if mode == "search" else ("",)
-    cap = 400 if mode == "search" else 1000
+        zones = wd_zones(first.get("facets") or [], ("oregon", "pnw") if mode == "local" else WD_ZONES)
+        if not zones:
+            raise RuntimeError("no PNW or remote location facet found")
     out, seen = [], set()
-    for param, fid, desc in targets:
-        for q in queries:
-            offset = 0
-            while offset < cap:
-                facets = {param: [fid]} if param else {}
-                d = wd_post(host, base, {"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": q}, st)
-                rows = d.get("jobPostings") or []
-                for j in rows:
-                    path = j.get("externalPath") or ""
-                    if path in seen:
-                        continue
-                    seen.add(path)
-                    loc = j.get("locationsText") or ""
-                    if all_oregon and not where(loc):
-                        loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
-                    out.append(posting(title=j.get("title"), company=name,
-                                       url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
-                                       location=desc if re.match(r"\d+ Locations", loc) else loc,
-                                       remote=bool(REMOTE.search(desc)), posted=_wd_days(j.get("postedOn")),
-                                       older_than=_wd_older(j.get("postedOn"))))
-                if len(rows) < 20:
-                    break
-                offset += 20
-    if not targets:
-        raise RuntimeError("no PNW or remote location facet found")
+    for zone, facets, desc in zones:
+        if mode == "search":
+            top = wd_post(host, base, {"appliedFacets": facets, "limit": WD_PAGE, "offset": 0, "searchText": ""}, st)
+            total = top.get("total")
+            if isinstance(total, int) and -(-total // WD_PAGE) <= len(WD_QUERIES):
+                answers = [walk(facets, "", 1000, top)]
+            else:
+                answers = [[top]] + [walk(facets, q, 400) for q in WD_QUERIES]
+        else:
+            answers = [walk(facets, "", 1000)]
+        for d in (d for a in answers for d in a):
+            for j in d.get("jobPostings") or []:
+                path = j.get("externalPath") or ""
+                if path in seen:
+                    continue
+                seen.add(path)
+                loc = j.get("locationsText") or ""
+                if zone is None and not where(loc):
+                    loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
+                out.append(posting(title=j.get("title"), company=name,
+                                   url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
+                                   location=desc if re.match(r"\d+ Locations", loc) else loc,
+                                   remote=zone is not None and (zone == "remote" or bool(REMOTE.search(loc))),
+                                   posted=_wd_days(j.get("postedOn")), older_than=_wd_older(j.get("postedOn"))))
     return out
 
 

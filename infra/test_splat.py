@@ -1432,6 +1432,76 @@ class FakeWorkday:
                                 for t, p, _, loc in hits[off:off + body.get("limit", 20)]]}
 
 
+def check_workday_zones() -> tuple[int, int]:
+    """src_workday asks per zone (oregon, pnw, remote, in that order) with the
+    zone's location facets in one list, under the location parameter with the
+    most kept facets; it reads a small zone whole and keyword-searches a big one."""
+    checks = []
+    facets = [("locations", "hil", "Hillsboro, Oregon"), ("locations", "pdx", "Portland, Oregon"),
+              ("locations", "sea", "Seattle, Washington"), ("locations", "aus", "Austin, Texas"),
+              ("locations", "rem", "Remote - US"),
+              # A second location parameter with fewer kept facets: never asked.
+              ("locationRegion", "or", "Oregon")]
+    jobs = [
+        # In Hillsboro and Austin: the Oregon zone's, labeled with its first facet.
+        ("Cloud Engineer", "/job/Hillsboro/Cloud_R1", {"locations": ["hil", "aus"]}, "2 Locations"),
+        # In Seattle and remote: the PNW zone's, and not remote by its own text.
+        ("Network Engineer", "/job/Seattle/Network_R2", {"locations": ["sea", "rem"]}, "2 Locations"),
+        # In Portland and remote, with a place the row names itself.
+        ("Security Analyst", "/job/Portland/Security_R3", {"locations": ["pdx", "rem"]}, "Portland, Oregon"),
+        # Remote only: the remote zone's, labeled by its own text, remote.
+        ("Site Reliability Engineer", "/job/Remote/SRE_R4", {"locations": ["rem"]}, "Remote - US"),
+        # Austin only: in no kept zone, never fetched.
+        ("Help Desk Technician", "/job/Austin/Help_R5", {"locations": ["aus"]}, "Austin, Texas"),
+    ]
+    stub = FakeWorkday(facets, jobs)
+    st: dict = {}
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search", st)
+    got = [(p["title"], p["location"], p["remote"]) for p in rows]
+    checks.append(("src_workday: zones in precedence order, one row per posting, 'N Locations' named by its zone",
+                   got, [("Cloud Engineer", "Hillsboro, Oregon", False), ("Security Analyst", "Portland, Oregon", False),
+                         ("Network Engineer", "Seattle, Washington", False), ("Site Reliability Engineer", "Remote - US", True)]))
+    asked = [(c.get("appliedFacets"), c.get("searchText"), c.get("offset")) for c in stub.calls]
+    checks.append(("src_workday: one request per zone, its facets in one list, no keyword for a small zone",
+                   asked, [({}, "", 0), ({"locations": ["hil", "pdx"]}, "", 0), ({"locations": ["sea"]}, "", 0),
+                           ({"locations": ["rem"]}, "", 0)]))
+    checks.append(("src_workday: requests counted", st, {"requests": 4}))
+    checks.append(("wd_zones: local mode keeps oregon and pnw only",
+                   [z for z, _, _ in splat.wd_zones(stub(None, {"limit": 1})["facets"], ("oregon", "pnw"))], ["oregon", "pnw"]))
+
+    # A zone whose no-keyword total takes more pages than there are keywords is searched.
+    pages = len(splat.WD_QUERIES)
+    big = [(f"Payroll Clerk {n}", f"/job/Portland/Clerk_R{n}", {"locations": ["pdx"]}, "Portland, Oregon")
+           for n in range(pages * 20 + 1)]
+    big += [("Cloud Security Engineer", "/job/Portland/CSE_R1", {"locations": ["pdx"]}, "Portland, Oregon")]
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big)
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    texts = [c.get("searchText") for c in stub.calls[1:]]
+    checks.append(("src_workday: a big zone gets its first page, then one search per keyword",
+                   (texts[0], texts[1:], len(rows)), ("", list(splat.WD_QUERIES), 21)))
+    # Exactly as many pages as keywords: read whole, 17 pages and no keyword.
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big[:pages * 20])
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "search")
+    checks.append(("src_workday: a zone of WD_QUERIES pages is read whole, stopping at its total",
+                   (len(stub.calls), {c.get("searchText") for c in stub.calls}, len(rows)), (1 + pages, {""}, pages * 20)))
+    # local mode reads every job under the zone, whatever its size.
+    stub = FakeWorkday([("locations", "pdx", "Portland, Oregon")], big)
+    with wd_stub(stub):
+        rows = splat.src_workday("acme", "wd5", "External", "Acme", "local")
+    checks.append(("src_workday: local mode reads the zone whole", (len(rows), {c.get("searchText") for c in stub.calls}),
+                   (len(big), {""})))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
 def check_workday_runner() -> tuple[int, int]:
     """fetch_sources: the Workday tenants run on their own threads, one per host,
     beside the main pool, and stop at WD_DEADLINE_MIN."""
@@ -1600,10 +1670,14 @@ def check_workday_30_plus() -> tuple[int, int]:
               ("Security Engineer", "/job/Portland/Security-Engineer_R4", "Posted Today")]
 
     def fake(url, body=None, *a, **k):
-        if (body or {}).get("limit") == 1:
-            return {"facets": [{"facetParameter": "locations", "values": [{"id": "pdx", "descriptor": "Portland, Oregon"}]}]}
-        return {"jobPostings": [{"title": t, "externalPath": p, "locationsText": "Portland, Oregon", "postedOn": o}
-                                for t, p, o in listed]}
+        body = body or {}
+        if body.get("limit") == 1:
+            return {"facets": [{"facetParameter": "locations", "values": [{"id": "pdx", "descriptor": "Portland, Oregon"},
+                                                                          {"id": "aus", "descriptor": "Austin, Texas"}]}]}
+        # Asked with the Oregon zone's facets in one list, and nothing else.
+        rows = listed if body.get("appliedFacets") == {"locations": ["pdx"]} else []
+        return {"total": len(rows), "jobPostings": [{"title": t, "externalPath": p, "locationsText": "Portland, Oregon",
+                                                     "postedOn": o} for t, p, o in rows]}
     with wd_stub(fake):
         wd = {p["title"]: p for p in splat.src_workday("acme", "wd5", "External", "Acme", "local")}
 
@@ -1943,7 +2017,9 @@ def main() -> int:
     wd30_bad, wd30_total = check_workday_30_plus()
     pace_bad, pace_total = check_workday_pacing()
     run_bad, run_total = check_workday_runner()
-    wd30_bad, wd30_total = wd30_bad + pace_bad + run_bad, wd30_total + pace_total + run_total
+    zone_bad, zone_total = check_workday_zones()
+    wd30_bad = wd30_bad + pace_bad + run_bad + zone_bad
+    wd30_total = wd30_total + pace_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
            + auto_bad + wd30_bad)
     for args, want in MONEY:
