@@ -138,7 +138,8 @@ about ten requests in quick succession to one host, every tenant on that host
 answers 429 while other hosts answer 200, and requests 7.2 seconds apart ran
 24 of 24. There is no Retry-After header. So every Workday request waits its
 turn on its host, at least `WD_GAP` (7.5 s) after the last one across all
-threads (`WdPacer`). A 429 rests that host `WD_BACKOFF` (90 s) and retries
+threads (`WdPacer`, `wd_call`): the list requests and the read pass's
+posting reads alike. A 429 rests that host `WD_BACKOFF` (90 s) and retries
 the same request, `WD_RETRIES` (3) times at most; then the tenant fails with
 the 429. The tenants run on one thread per Workday host beside the main pool
 (`fetch_sources`), so their waiting holds up no other source. No Workday
@@ -348,6 +349,12 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
      time and two tries; after 10 failed questions in a row a breaker skips
      the rest of the day's questions. The read pass has 15 minutes and ends
      in time for the unit's 45; a fetch still stuck then is left behind.
+   - Workday posting reads take turns on their Workday host with the list
+     requests (`WD_GAP` apart, a 429 rests the host; see Workday under
+     Sources), on three workers per host beside the read pool
+     (`start_reads`). That allows about 120 reads per host in the pass; a
+     read with no turn left when the pass ends is a "deadline" and is read
+     the next day.
 
 `infra/test_splat.py` holds the rule cases, most of them bugs the
 first sample run shipped. Run it after touching a regex:

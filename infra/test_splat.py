@@ -6,6 +6,7 @@ Every case below is a real location or title string a source returned on
 2026-10-02, most of them a bug the first sample run shipped.
 """
 
+import concurrent.futures
 import contextlib
 import importlib.util
 import itertools
@@ -1699,6 +1700,87 @@ def check_workday_pacing() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_workday_reads() -> tuple[int, int]:
+    """The read pass's Workday posting reads take turns on their host like the
+    list requests (wd_call, _WD), on their own workers per host (start_reads),
+    so ten tenants on wd1 never send 16 reads at once (review, 2026-12-17: the
+    live read pass had 262 of 449 Workday rows unread on 429)."""
+    checks = []
+    gap, backoff = splat.WD_GAP, splat.WD_BACKOFF
+    body = {"jobPostingInfo": {"jobDescription": "<p>" + "Cloud work. " * 80 + "</p>", "remoteType": "Remote"}}
+    wd1 = [{"url": f"https://{t}.wd1.myworkdayjobs.com/en-US/External/job/Portland/Job_{n}"}
+           for t in ("nike", "intel") for n in range(3)]
+    wd5 = {"url": "https://acme.wd5.myworkdayjobs.com/External/job/Portland/Job_9"}
+    other = {"url": "https://jobs.example.test/1"}
+    sent: list = []
+    lock = threading.Lock()
+    clock = FakeClock()
+    limited_once: set = set()
+
+    def fake_get(url, as_json=True, headers=None):
+        host = url.split(".")[1]
+        with lock:
+            sent.append((host, clock(), url))
+        if url.endswith("Job_2") and url not in limited_once:
+            limited_once.add(url)
+            raise RuntimeError(LIMITED)
+        return body
+
+    real = splat.host_get, splat._WD
+    splat.host_get, splat._WD = fake_get, splat.WdPacer(clock=clock, sleep=clock.sleep)
+    try:
+        threads = [threading.Thread(target=splat.fetch_posting, args=(p,)) for p in wd1 + [wd5]]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        times = sorted(t for h, t, _ in sent if h == "wd1")
+        checks.append(("Workday reads: every read to one host waits its turn, WD_GAP apart across threads",
+                       (len(times), min(b - a for a, b in itertools.pairwise(times)) >= gap), (len(wd1) + 2, True)))
+        retried = {u: [t for _, t, v in sent if v == u] for u in limited_once}
+        checks.append(("Workday reads: a 429 rests the host WD_BACKOFF and reads again",
+                       sorted((len(ts), ts[1] - ts[0] >= backoff) for ts in retried.values()), [(2, True), (2, True)]))
+        # wd1 has its next turn ahead; a read on another host goes at once.
+        now = clock()
+        splat.fetch_posting({"url": "https://acme.wd12.myworkdayjobs.com/External/job/Portland/Job_8"})
+        checks.append(("Workday reads: another host is not held up by wd1's queue",
+                       (splat._WD._next["wd1"] > now, [t for h, t, _ in sent if h == "wd12"]), (True, [now])))
+        got = splat.fetch_posting(wd1[0])
+        checks.append(("Workday reads: the posting still reads", (got["mode"], len(got["body"]) > 600), ("remote", True)))
+
+        # Past the pass's end no turn is left: "deadline", which fold_read retries tomorrow.
+        splat._WD.deadline = clock()
+        facts = splat.read_facts({**wd1[0], "title": "Cloud Engineer", "company": "Nike", "track": "eng"}, "")
+        checks.append(("Workday reads: a read with no turn left before the deadline is 'deadline'",
+                       (facts["read"], facts.get("error")), (False, "deadline")))
+    finally:
+        splat.host_get, splat._WD = real
+
+    # start_reads: Workday rows on their own workers per host, the rest on the pool.
+    names: dict = {}
+    todo = [("a", wd1[0]), ("b", wd1[3]), ("c", wd5), ("d", other),
+            ("e", {**wd1[1], "body": "x" * splat.READ_MIN}),       # read from its own text: no fetch
+            ("f", {**wd1[2], "ref": ("gh", "acme", 1)})]          # fetched through its ref, not Workday
+    futs, exs = splat.start_reads(todo, lambda p: names.setdefault(p["url"], threading.current_thread().name))
+    concurrent.futures.wait(futs)
+    for ex in exs:
+        ex.shutdown()
+    pool = lambda k: dict(todo)[k]["url"]   # noqa: E731
+    where_ran = {k: names[pool(k)].split("_")[0] for k in "abcdef"}
+    checks.append(("start_reads: Workday reads on their host's workers, the rest on the pool",
+                   (where_ran["a"], where_ran["b"], where_ran["c"], where_ran["d"] == where_ran["e"] == where_ran["f"],
+                    where_ran["d"].startswith("wdread")),
+                   ("wdread-wd1", "wdread-wd1", "wdread-wd5", True, False)))
+    checks.append(("start_reads: every row submitted once", sorted(k for k, _ in futs.values()), list("abcdef")))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
 def check_workday_30_plus() -> tuple[int, int]:
     """Workday's "Posted 30+ Days Ago" is more than 30 days (probed 2026-11-12:
     "30 Days Ago" was startDate today-30, the youngest "30+" today-31). It gives
@@ -2062,10 +2144,11 @@ def main() -> int:
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
     pace_bad, pace_total = check_workday_pacing()
+    read_bad, read_total = check_workday_reads()
     run_bad, run_total = check_workday_runner()
     zone_bad, zone_total = check_workday_zones()
-    wd30_bad = wd30_bad + pace_bad + run_bad + zone_bad
-    wd30_total = wd30_total + pace_total + run_total + zone_total
+    wd30_bad = wd30_bad + pace_bad + read_bad + run_bad + zone_bad
+    wd30_total = wd30_total + pace_total + read_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
            + auto_bad + wd30_bad)
     for args, want in MONEY:

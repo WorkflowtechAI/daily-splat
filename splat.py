@@ -1068,10 +1068,15 @@ WD_RETRIES = 3        # a request that keeps answering 429 is retried this often
 WD_FINAL = re.compile(r"HTTP Error (?:401|403|404|410|422)\b")   # retrying will not change the answer
 
 
+class WdBudgetSpent(RuntimeError):
+    """No Workday turn is left before the pacer's deadline."""
+
+
 class WdPacer:
     """One turn at a time per Workday host. clock and sleep are injectable so
     the tests run on a fake clock. deadline (a clock reading) ends the Workday
-    fetch: a turn at or past it raises "Workday time budget spent"."""
+    fetch, and later the read pass: a turn at or past it raises WdBudgetSpent
+    ("Workday time budget spent")."""
 
     def __init__(self, gap: float = WD_GAP, backoff: float = WD_BACKOFF, clock=time.monotonic, sleep=time.sleep):
         self.gap, self.backoff, self.clock, self.sleep = gap, backoff, clock, sleep
@@ -1090,7 +1095,7 @@ class WdPacer:
                 now = self.clock()
                 slot = max(now, self._next.get(host, now))
                 if self.deadline is not None and slot >= self.deadline:
-                    raise RuntimeError("Workday time budget spent")
+                    raise WdBudgetSpent("Workday time budget spent")
                 if slot <= now:
                     self._next[host] = now + self.gap
                     return now
@@ -1105,18 +1110,19 @@ class WdPacer:
 _WD = WdPacer()
 
 
-def wd_post(host: str, url: str, body: dict, st: dict | None = None) -> dict:
-    """One Workday list request, paced on its host (_WD). A 429 rests the host
-    and retries the same request, WD_RETRIES times at most; any other failure is
-    tried three times in all, as http_json does. st counts the requests sent and
-    the 429s seen ("requests", "http_429")."""
+def wd_call(host: str, send, st: dict | None = None, tries: int = 3):
+    """send() once per turn on its Workday host (_WD), which is every Workday
+    request: the list requests and the read pass's posting reads. A 429 rests
+    the host and sends again, WD_RETRIES times at most; any other failure is
+    sent tries times in all. st counts the requests sent and the 429s seen
+    ("requests", "http_429")."""
     st = st if st is not None else {}
     limited = failed = 0
     while True:
         _WD.wait(host)
         st["requests"] = st.get("requests", 0) + 1
         try:
-            return http_json(url, body, tries=1)
+            return send()
         except RuntimeError as e:
             if "HTTP Error 429" in str(e):
                 st["http_429"] = st.get("http_429", 0) + 1
@@ -1126,8 +1132,14 @@ def wd_post(host: str, url: str, body: dict, st: dict | None = None) -> dict:
                     raise
             else:
                 failed += 1
-                if failed >= 3 or WD_FINAL.search(str(e)):
+                if failed >= tries or WD_FINAL.search(str(e)):
                     raise
+
+
+def wd_post(host: str, url: str, body: dict, st: dict | None = None) -> dict:
+    """One Workday list request (wd_call): three tries for a failure other than
+    a 429, as http_json gives."""
+    return wd_call(host, lambda: http_json(url, body, tries=1), st)
 
 
 WD_QUERIES = ("security", "cyber", "cloud", "infrastructure", "network", "systems engineer", "devops", "reliability",
@@ -2129,7 +2141,11 @@ def _ashby_read(m) -> dict | None:
 
 
 def _workday_read(m) -> dict:
-    d = host_get(f"https://{m[1]}.{m[2]}.myworkdayjobs.com/wday/cxs/{m[1]}/{m[3]}/{m[4]}")
+    """Paced on its Workday host like the list requests (wd_call): Workday's
+    limit is per host, and the read pass's posting reads count against it.
+    One try for any failure but a 429, as host_get gives; tomorrow tries again."""
+    url = f"https://{m[1]}.{m[2]}.myworkdayjobs.com/wday/cxs/{m[1]}/{m[3]}/{m[4]}"
+    d = wd_call(m[2].lower(), lambda: host_get(url), tries=1)
     info = d.get("jobPostingInfo") or {}
     rt = (info.get("remoteType") or "").lower()
     return {"body": body_text(info.get("jobDescription")),
@@ -2595,6 +2611,36 @@ READ_BUDGET = 15 * 60  # seconds for the read pass; what is left waits for tomor
 RUN_BUDGET = 40 * 60   # the unit allows 45 minutes; the read pass ends in time to write
 _READ_END = [float("inf")]
 _STUCK = [False]  # a read worker never finished: exit without waiting for it
+# Workday reads run on their own workers per wdN host, beside the 16-thread pool:
+# the pacer lets one through per WD_GAP, so in the pool they would sleep on its
+# threads. Three per host, so one worker's Jev questions overlap the next read's
+# wait; the pacer still keeps the host's requests WD_GAP apart.
+WD_READ_WORKERS = 3
+
+
+def wd_read_host(p: dict) -> str | None:
+    """The Workday host (wd1, wd5, ...) the reader fetches this posting from, or None."""
+    if p.get("ref") or len(p.get("body") or "") >= READ_MIN:
+        return None
+    m = WD_URL.search(p.get("url") or "")
+    return m[2].lower() if m else None
+
+
+def start_reads(todo: list, job) -> tuple[dict, list]:
+    """Submit job(p) for each (k, p) of todo: Workday reads (wd_read_host) on
+    WD_READ_WORKERS threads per host, the rest on a 16-thread pool. Returns
+    ({future: (k, p)}, the executors), for main() to wait on and shut down."""
+    pool = ThreadPoolExecutor(16)
+    exs, futs, by_host = [pool], {}, {}
+    for k, p in todo:
+        if host := wd_read_host(p):
+            if host not in by_host:
+                by_host[host] = ThreadPoolExecutor(WD_READ_WORKERS, thread_name_prefix=f"wdread-{host}")
+                exs.append(by_host[host])
+            futs[by_host[host].submit(job, p)] = (k, p)
+        else:
+            futs[pool.submit(job, p)] = (k, p)
+    return futs, exs
 
 
 def read_facts(p: dict, key: str, keep_body: bool = False) -> dict:
@@ -2605,6 +2651,8 @@ def read_facts(p: dict, key: str, keep_body: bool = False) -> dict:
     out: dict = {}
     try:
         return _read_facts(p, key, keep_body, out)
+    except WdBudgetSpent:  # its Workday host has no turn left before the pass ends
+        return {"read": False, "error": "deadline", "tokens": 0}
     except Exception as e:  # noqa: BLE001 - a parsing surprise in one posting never fails the run
         return {"read": False, "error": f"reader: {str(e)[:100]}", "tokens": out.get("tokens", 0)}
 
@@ -2615,6 +2663,8 @@ def _read_facts(p: dict, key: str, keep_body: bool, out: dict) -> dict:
     if len(body) < READ_MIN:
         try:
             got = fetch_posting(p) or {}
+        except WdBudgetSpent:
+            raise
         except Exception as e:  # noqa: BLE001 - one posting never fails the run
             out["error"] = str(e)[:120]
         body = (got.get("body") or "") if len(got.get("body") or "") > len(body) else body
@@ -3310,10 +3360,13 @@ def main() -> int:
         # finishes, say) is left behind, not waited for: the run writes the page anyway.
         budget = max(60.0, min(READ_BUDGET, RUN_BUDGET - (time.monotonic() - _T0) - 180))
         _READ_END[0] = time.monotonic() + budget
-        ex = ThreadPoolExecutor(16)
-        futs = {ex.submit(read_facts, p, key, bool(args.dump_bodies)): (k, p) for k, p in todo}
+        # Workday reads take turns on their hosts until the pass ends; one still
+        # waiting then is "deadline" (read_facts) and is read tomorrow.
+        _WD.deadline = _READ_END[0]
+        futs, exs = start_reads(todo, lambda p: read_facts(p, key, bool(args.dump_bodies)))
         done, pending = wait(futs, timeout=budget + 120)
-        ex.shutdown(wait=False, cancel_futures=True)
+        for ex in exs:
+            ex.shutdown(wait=False, cancel_futures=True)
         read_stats["abandoned"] = len(pending)
         _STUCK[0] = any(f.running() for f in pending)
         for fut in done:
