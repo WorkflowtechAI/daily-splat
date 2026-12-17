@@ -87,6 +87,12 @@ err("clean_tip a staffing firm", lambda: intake.clean_tip({**good, "company": "R
 eq("clean_tip Portland", intake.clean_tip({**good, "location": "Portland, OR"})["location"], "Portland, OR")
 for place in ("Austin, TX", "New York, NY", "Phoenix, AZ"):
     eq(f"clean_tip {place}", intake.clean_tip({**good, "location": place})["location"], place)
+try:
+    intake.clean_tip({**good, "location": "Denver, CO"})
+    eq("the refusal names the regions", "no error", "TipError")
+except intake.TipError as e:
+    eq("the refusal names the regions", all(w in str(e) for w in ("Oregon", "South", "Northeast", "Southwest", "Phoenix, AZ")),
+       True)
 
 # Only the link is required: the rest comes from the posting when the Splat can read it.
 gh = "https://boards.greenhouse.io/okta/jobs/7103874"
