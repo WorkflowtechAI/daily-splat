@@ -183,6 +183,13 @@ WHERE = [
     ("Remote - Dallas; Remote - Houston", False, "remote"),
     ("Remote, USA; Phoenix, AZ", False, "remote"),
     ("Austin, TX; Remote - Canada", False, "south"),
+    # A bare "Remote" beside a US place is remote whether the state is a code or a name.
+    ("Austin, Texas; Remote", False, "remote"),
+    ("Austin, TX; Remote", False, "remote"),
+    ("Remote; Austin, TX", False, "remote"),
+    ("Remote | Austin, TX", False, "remote"),
+    ("Boston, MA; Remote", False, "remote"),
+    ("Remote; Washington D.C.; Atlanta; Boston", True, "remote"),
     ("Austin, TX, United States", True, "remote"),   # the flag, and the text names the country
     ("Remote - Seattle; Remote - Texas", False, "pnw"),
     # Codes that are also countries' codes, and places abroad.

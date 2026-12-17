@@ -499,7 +499,13 @@ def is_remote(loc: str, remote_flag: bool) -> bool:
         return True
     # A new-region place in a segment that says remote is a US mention too:
     # "Remote · Austin, TX". Not one in another segment ("Austin, TX; Remote - Canada").
-    if any(REMOTE.search(seg) and region_zones(seg) for seg in re.split(r"[;|\n]", loc)):
+    segs = re.split(r"[;|\n]", loc)
+    if any(REMOTE.search(seg) and region_zones(seg) for seg in segs):
+        return True
+    # A segment that is nothing but remote words beside a US place, the same by
+    # code as by name: "Austin, TX; Remote" is remote like "Austin, Texas; Remote".
+    if (any(REMOTE.search(seg) and not REMOTE_NOISE.sub("", seg) for seg in segs) and places(loc)
+            and not NOT_US.search(loc)):
         return True
     # A remote flag on a posting whose location names a city abroad (Ashby marks
     # "NL-Amsterdam" isRemote) is not remote from here. Only a location that is
