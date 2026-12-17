@@ -493,6 +493,10 @@
   const st = { track: "all", subs: new Set(), where: new Set(), levels: new Set(), flags: new Set(), q: "" };
   let terms = [], restored = false;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Own keys only: "constructor" is in every object, so SYN.constructor is a function
+  // and HINT's would print as code. hasOwnProperty, not Object.hasOwn: Safari before
+  // 15.4 lacks hasOwn, and a throw in readHash or setQuery stops the list loading.
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   // A phrase with a space ("help desk", "site reliability") stands for its whole
   // synonym set, as its one-word key does; other words each have to match.
   const PHRASE = Object.entries(SYN).flatMap(([k, alts]) => alts.filter((a) => a.includes(" ")).map((a) => [a, k]))
@@ -502,7 +506,7 @@
     let s = q.toLowerCase();
     for (const [a, k] of PHRASE) s = s.replace(new RegExp(`(^|[^a-z0-9])${esc(a)}(?![a-z0-9])`, "g"), `$1${k}`);
     terms = s.split(/\s+/).filter(Boolean)
-      .map((w) => new RegExp("(?:^|[^a-z0-9])(?:" + (SYN[w] || [w]).map(esc).join("|") + ")", "i"));
+      .map((w) => new RegExp("(?:^|[^a-z0-9])(?:" + (own(SYN, w) ? SYN[w] : [w]).map(esc).join("|") + ")", "i"));
   }
   function readHash() {
     const h = new URLSearchParams(location.hash.slice(1));
@@ -510,9 +514,6 @@
     st.subs = new Set((h.get("sub") || "").split(",").filter((x) => SUB[x] && SUB[x].track === st.track));
     // "pnw" alone was "All PNW" (Oregon, WA and ID) before Where took more than one.
     const w = (h.get("where") || "").split(",").flatMap((x) => x === "pnw" ? ["oregon", "waid"] : [x]);
-    // Own keys only: "constructor" is in every object, and its HINT would print as code.
-    // hasOwnProperty, not Object.hasOwn: Safari before 15.4 lacks hasOwn, and a throw here stops the list loading.
-    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     st.where = new Set(w.filter((x) => own(ZONE, x)));
     st.levels = new Set((h.get("level") || "").split(",").filter((x) => own(LEVEL, x)));
     st.flags = new Set((h.get("only") || "").split(",").filter((x) => FLAGS.includes(x)));
