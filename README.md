@@ -214,7 +214,8 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    ZipRecruiter, Lensa... in `MIDDLEMAN`) is dropped, except a member's LinkedIn or Indeed tip, which shows labelled as such (see "Shared by members"). A remote row whose own
    posting says hybrid or onsite (the reader's `mode`, from the employer's
    text or ATS field) is dropped too (`not_remote`, counted in
-   `reader.not_remote`): that job is in an office the listing does not name. On
+   `reader.not_remote`): kept, it would list an office job under Remote US,
+   and the row is not moved to a city its listing names. On
    2026-11-11 97% of links already went to the employer, and 53 of 984
    remote rows said otherwise in their own posting, 46 of them Foorilla's
    remote flag.

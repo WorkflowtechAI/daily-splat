@@ -749,6 +749,9 @@ NOT_REMOTE = [
     ("south", {"read": True, "mode": "onsite"}, False),
     ("northeast", {"read": True, "mode": "hybrid"}, False),
 ]
+# Remote listings that name a city in a new region: remote, so not_remote drops them.
+NOT_REMOTE_NAMED = [("Austin, TX (Remote)", False), ("Austin, TX; Remote", False),
+                    ("Dallas, TX (remote) · United States", True)]
 # MIDDLEMAN: links through email-gated job sites are dropped; the employer's own are not.
 MIDDLEMAN_URLS = [
     ("https://www.dice.com/job-detail/1234", True),
@@ -2897,6 +2900,20 @@ def main() -> int:
         if got != want:
             bad += 1
             print(f"not_remote({where_}, {f!r}) = {got!r}, want {want!r}")
+    # A remote listing that names a city in a region still drops when its posting
+    # reads hybrid, and the stated reason says so rather than "an office the listing
+    # does not name" (review, 2026-12-17).
+    for loc, flag in NOT_REMOTE_NAMED:
+        w = splat.where(loc, flag)
+        got = (w, splat.not_remote({"where": w}, {"read": True, "mode": "hybrid"}))
+        if got != ("remote", True):
+            bad += 1
+            print(f"where/not_remote({loc!r}, {flag}) = {got!r}, want ('remote', True)")
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    stale = "office the listing does not name"
+    if stale in " ".join((splat.not_remote.__doc__ or "").split()) or stale in readme:
+        bad += 1
+        print(f"not_remote's docstring or README still gives the reason {stale!r}")
     for url, want in MIDDLEMAN_URLS:
         got = bool(splat.MIDDLEMAN.search(url))
         if got != want:
@@ -2941,7 +2958,7 @@ def main() -> int:
     total = (len(WHERE) + len(REGIONS) + len(ALSO_REMOTE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
              + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total + speed_total + copy_total
-             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
+             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(NOT_REMOTE_NAMED) + 1 + len(MIDDLEMAN_URLS))
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
 

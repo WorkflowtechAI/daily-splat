@@ -3128,13 +3128,15 @@ def not_presales(p: dict, f: dict | None, tech_employer: bool) -> str | None:
 
 
 def not_remote(p: dict, f: dict | None) -> bool:
-    """A row on the page only as remote whose own posting says it is not: the
-    employer's text or ATS field says hybrid or onsite (the reader's `mode`; an
-    aggregator's own remote label never sets hybrid or onsite). That job is in an
-    office the listing does not name, so it is not for this page. On 2026-11-11, 53
-    of 984 remote rows, 46 of them Foorilla's remote flag ("Analyst I, Falcon
-    Complete GovCloud (Hybrid)" listed as "USA - Remote"). A local row (Oregon,
-    WA/ID or a new region) stays: it is local whatever its mode."""
+    """A row on the page only as remote (where "remote") whose own posting says it
+    is not: the employer's text or ATS field says hybrid or onsite (the reader's
+    `mode`; an aggregator's own remote label never sets hybrid or onsite). Kept,
+    it would list an office job under Remote US, and its where comes from the
+    listing, not the posting, so it drops rather than moving to a city the listing
+    names: "Austin, TX (Remote)" read as hybrid goes too. On 2026-11-11, 53 of 984
+    remote rows, 46 of them Foorilla's remote flag ("Analyst I, Falcon Complete
+    GovCloud (Hybrid)" listed as "USA - Remote"). A local row (Oregon, WA/ID or a
+    new region) stays: it is local whatever its mode."""
     return p.get("where") == "remote" and bool(f) and f.get("mode") in ("hybrid", "onsite")
 
 
