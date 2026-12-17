@@ -189,7 +189,9 @@ One entry for each source the run tried, sorted by `id`.
 | `ok` | boolean | False when the source failed this run. Check this rather than `error`. |
 | `fetched` | integer | Rows the source returned before any rule. 0 when `ok` is false. |
 | `kept` | integer | Fresh rows on today's list credited to this source. Carried rows are not counted. |
-| `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. |
+| `error` | string or null | Why it failed, up to 200 characters, or null. It can be an empty string. A Workday source that ran out of the run's Workday time says `Workday time budget spent`. |
+| `requests` | integer | Workday sources only (`workday:*`): list requests sent this run, retries included. Absent on other sources. |
+| `http_429` | integer | Workday sources only: requests Workday answered with 429 Too Many Requests. Each one rests that Workday host 90 seconds before the next request. Absent on other sources. |
 | `capped` | list of strings | Amazon only: the searches that reached their 1,000-row cap, as `<query> in <state or region>`, so older matches were not read. Most days it names the broad searches: on 2026-12-17, security and infrastructure in Washington and security, infrastructure and it support in the South had 1,504 to 2,929 hits each. Results come newest first, so a capped search loses only its oldest matches. |
 
 ### jev and reader
