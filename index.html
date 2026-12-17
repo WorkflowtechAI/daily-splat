@@ -572,9 +572,10 @@
   const ago = (n) => n == null ? "" : n <= 0 ? "today" : n === 1 ? "1 day ago" : `${n} days ago`;
   const age = (j) => daysAgo(j.posted || j.first_seen) ?? 99;
   const zone = (j) => j.where === "pnw" ? "waid" : j.where;
-  // A job listed in several local regions carries them all (regions) and shows under each.
-  const inZone = (j, z) => zone(j) === z || (z === "remote" && j.also_remote)
-    || (j.regions || []).some((r) => (r === "pnw" ? "waid" : r) === z);
+  // A job listed in several local regions carries them all (regions) and shows under
+  // each: its zones, its own first.
+  const zones = (j) => [...new Set([zone(j), ...(j.regions || []).map((r) => (r === "pnw" ? "waid" : r))])];
+  const inZone = (j, z) => zones(j).includes(z) || (z === "remote" && j.also_remote);
   const isNew = (j) => since ? j.first_seen > since : j.first_seen === today;
   const hasFlag = (j, f) => f === "new" ? isNew(j) : f === "week" ? age(j) <= 7 : f === "pay" ? !!j.salary : !(j.clearance || j.clearance_check);
   const fmt = (n) => n.toLocaleString();
@@ -645,7 +646,8 @@
     const sub = SUB[j.sub] && SUB[j.sub].track === j.track ? SUB[j.sub].label : "";
     tags.append(el("span", { class: `tag ${j.track}`, text: (TRACK[j.track] || j.track) + (sub ? ` · ${sub}` : "") }));
     tags.append(el("span", { class: "tag", text: (LEVEL[j.level] || j.level) + (j.yrs >= 1 ? ` · ${j.yrs}+ yrs` : "") }));
-    tags.append(el("span", { class: "tag", text: ZONE[zone(j)] || j.where }));
+    // A tag for each zone the job is listed under, so its card names the chip it shows under.
+    zones(j).forEach((z) => tags.append(el("span", { class: "tag", text: own(ZONE, z) ? ZONE[z] : z })));
     // Work mode as the posting states it. A row filed as remote whose posting says
     // hybrid or on site gets a warning: the listing and the posting disagree.
     if (j.mode === "hybrid" || j.mode === "onsite") {
