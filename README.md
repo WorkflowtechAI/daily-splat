@@ -131,6 +131,36 @@ Every board token in `splat.py` answered from this box on 2026-10-02. To add
 an employer, add its token to the right dict and run the script once by hand;
 a wrong token shows up as a failed source, it does not break the run.
 
+**Workday** (2026-12-17). From 2026-11-19 every morning run lost most or all
+of its 35 Workday tenants to "HTTP Error 429: Too Many Requests". Workday
+limits requests per source IP per Workday host (`wd1`, `wd5`, ...): after
+about ten requests in quick succession to one host, every tenant on that host
+answers 429 while other hosts answer 200, and requests 7.2 seconds apart ran
+24 of 24. There is no Retry-After header. So every Workday request waits its
+turn on its host, at least `WD_GAP` (7.5 s) after the last one across all
+threads (`WdPacer`). A 429 rests that host `WD_BACKOFF` (90 s) and retries
+the same request, `WD_RETRIES` (3) times at most; then the tenant fails with
+the 429. The tenants run on one thread per Workday host beside the main pool
+(`fetch_sources`), so their waiting holds up no other source. No Workday
+request starts after `WD_DEADLINE_MIN` (25 minutes into the fetch): a tenant
+out of time fails with "Workday time budget spent", and its rows are carried
+on grace.
+
+A tenant asks once for its facet list, then once per zone in the order
+Oregon, PNW, remote, with all of the zone's location facets in one list
+(Workday ORs them) under the one location parameter with the most of them
+(`wd_zones`). A job in two zones keeps the first zone's label, so a job in
+Hillsboro and Austin is Oregon's, and an "N Locations" row is named by that
+zone's first facet. A search tenant's zone is read whole when its total fits
+in as many pages of 20 as there are keywords in `WD_QUERIES` (17), and the
+title rules sort the rows; a bigger zone is searched one keyword at a time,
+since Workday's searchText has no OR. A local tenant reads its zones whole.
+On the 2026-12-17 census that comes to about 94 requests on `wd1` (12
+minutes), 74 on `wd5`, 29 on `wd12` and under 20 on each other host it
+covered (Avangrid, alone on `wd3`, answered 429 to the census). Each
+Workday source's `requests` and `http_429` are in `jobs.json` under
+`sources`, and on its line in the journal.
+
 ## The filters
 
 1. **Rules** (`where`, `rule_track`, `rule_level` in `splat.py`). Location in
@@ -258,8 +288,8 @@ a wrong token shows up as a failed source, it does not break the run.
    Against the audit: 30 of 39 caught, 5 of 150 real sales engineers lost,
    93% of the track right (was 80%). The Kind is what the engineer sells:
    security, cloud and infra, or software and data. Sources search for the titles:
-   Foorilla (remote), Workable, the Workday search tenants, Amazon; every
-   whole-board source needed nothing.
+   Foorilla (remote), Workable, the Workday search tenants (a zone too big
+   to read whole), Amazon; every whole-board source needed nothing.
 2. **Jev** (TypeSafe's typed classifier).
    Three typed questions per new posting: track (cyber / eng / pm / se / neither), level
    (intern / entry / mid / senior / staff / executive), clearance required. "Neither",
