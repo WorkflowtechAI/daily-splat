@@ -1406,6 +1406,94 @@ def wd_stub(fake_http, clock: "FakeClock | None" = None):
 LIMITED = "HTTPError: HTTP Error 429: Too Many Requests"
 
 
+class FakeWorkday:
+    """A stub Workday /jobs endpoint. facets: [(param, id, descriptor)]; jobs:
+    [(title, externalPath, {param: [facet ids]}, locationsText)]. Several ids in
+    one appliedFacets list are ORed, as Workday does (probed on Cisco, 2026-12-17);
+    searchText matches the title; "total" comes with offset 0 only."""
+
+    def __init__(self, facets, jobs):
+        self.facets, self.jobs, self.calls = facets, jobs, []
+
+    def __call__(self, url, body=None, *a, **k):
+        body = body or {}
+        self.calls.append(body)
+        if body.get("limit") == 1:
+            return {"total": len(self.jobs), "jobPostings": [],
+                    "facets": [{"facetParameter": p, "values": [{"id": i, "descriptor": d}]} for p, i, d in self.facets]}
+        hits = [j for j in self.jobs
+                if all(set(ids) & set(j[2].get(p, [])) for p, ids in (body.get("appliedFacets") or {}).items())]
+        q = (body.get("searchText") or "").lower()
+        if q:
+            hits = [j for j in hits if q in j[0].lower()]
+        off = body.get("offset", 0)
+        return {"total": len(hits) if off == 0 else 0,
+                "jobPostings": [{"title": t, "externalPath": p, "locationsText": loc, "postedOn": "Posted Today"}
+                                for t, p, _, loc in hits[off:off + body.get("limit", 20)]]}
+
+
+def check_workday_runner() -> tuple[int, int]:
+    """fetch_sources: the Workday tenants run on their own threads, one per host,
+    beside the main pool, and stop at WD_DEADLINE_MIN."""
+    checks = []
+    pdx = [("locations", "pdx", "Portland, Oregon")]
+    one_job = [("Cloud Engineer", "/job/Portland/Cloud_R1", {"locations": ["pdx"]}, "Portland, Oregon")]
+
+    # A Workday tenant waiting on its host does not hold up another source: each
+    # waits for the other to start, which only finishes if they run side by side.
+    wd_started, other_ran = threading.Event(), threading.Event()
+    names: dict = {}
+    stub = FakeWorkday(pdx, one_job)
+
+    def slow_host(url, body=None, *a, **k):
+        names["workday"] = threading.current_thread().name
+        wd_started.set()
+        other_ran.wait(5)
+        return stub(url, body)
+
+    def other():
+        names["other"] = threading.current_thread().name
+        wd_started.wait(5)
+        other_ran.set()
+        return [splat.posting(title="Security Engineer", company="Other", url="https://x.test/1", location="Remote - US")]
+    src = [("workday:acme", "Acme", splat.src_workday, ("acme", "wd5", "External", "Acme", "local")),
+           ("other", "Other", other, ())]
+    with wd_stub(slow_host):
+        got = splat.fetch_sources(src)
+    checks.append(("fetch_sources: Workday and another source side by side, results in source order",
+                   [(s[0], len(rows), err, st) for s, rows, err, _, st in got],
+                   [("workday:acme", 1, None, {"requests": 2, "http_429": 0}), ("other", 1, None, None)]))
+    checks.append(("fetch_sources: the Workday tenant is not on a main-pool thread",
+                   names["workday"].rsplit("_", 1)[0] != names["other"].rsplit("_", 1)[0], True))
+
+    # The deadline: on one host at WD_GAP a turn, two requests a tenant, a deadline
+    # at 2 * WD_GAP lets the first tenant finish and fails the rest; another host is not touched.
+    real_min = splat.WD_DEADLINE_MIN
+    splat.WD_DEADLINE_MIN = 2 * splat.WD_GAP / 60
+    src = [("workday:a", "A", splat.src_workday, ("a", "wd1", "S", "A", "local")),
+           ("workday:b", "B", splat.src_workday, ("b", "wd1", "S", "B", "local")),
+           ("workday:c", "C", splat.src_workday, ("c", "wd1", "S", "C", "local"))]
+    try:
+        with wd_stub(FakeWorkday(pdx, one_job)):
+            got = splat.fetch_sources(src)
+    finally:
+        splat.WD_DEADLINE_MIN = real_min
+    checks.append(("fetch_sources: tenants past the Workday deadline fail, so grace carries them",
+                   [(s[0], err) for s, _, err, _, _ in got],
+                   [("workday:a", None), ("workday:b", "Workday time budget spent"),
+                    ("workday:c", "Workday time budget spent")]))
+    stats = {s[0]: {"label": s[1], "ok": err is None} for s, _, err, _, _ in got}
+    checks.append(("fetch_sources: a tenant out of time is a source that did not answer",
+                   splat.source_answered({"sid": "workday:b"}, stats), False))
+
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            print(f"{label} = {g!r}, want {w!r}")
+            bad += 1
+    return bad, len(checks)
+
+
 def check_workday_pacing() -> tuple[int, int]:
     """Workday limits requests per source IP per host (measured 2026-12-17): every
     request to one host waits WD_GAP after the last, across threads; a 429 rests
@@ -1854,7 +1942,8 @@ def main() -> int:
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
     pace_bad, pace_total = check_workday_pacing()
-    wd30_bad, wd30_total = wd30_bad + pace_bad, wd30_total + pace_total
+    run_bad, run_total = check_workday_runner()
+    wd30_bad, wd30_total = wd30_bad + pace_bad + run_bad, wd30_total + pace_total + run_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
            + auto_bad + wd30_bad)
     for args, want in MONEY:

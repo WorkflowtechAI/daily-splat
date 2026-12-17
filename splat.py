@@ -3099,6 +3099,56 @@ def source_answered(j: dict, stats: dict) -> bool:
     return next((s["ok"] for s in stats.values() if s["label"] == j.get("source")), True)
 
 
+WD_DEADLINE_MIN = 25   # no Workday request after this many minutes into the fetch phase
+
+
+def run_source(src, st: dict | None = None) -> tuple[list, str | None, float]:
+    """(rows, error or None, seconds) for one source; st goes to a Workday tenant."""
+    _, _, fn, a = src
+    t0 = time.time()
+    try:
+        rows = fn(*a, st=st) if st is not None else fn(*a)
+        return rows, None, time.time() - t0
+    except Exception as e:  # noqa: BLE001 - one source never fails the run
+        return [], str(e)[:200], time.time() - t0
+
+
+def fetch_sources(sources: list) -> list[tuple]:
+    """[(source, rows, error, seconds, Workday counts or None)] in the order of sources.
+
+    The Workday tenants run on their own threads, one per Workday host, beside
+    the 16-thread pool that runs everything else: a host takes one request per
+    WD_GAP (_WD), so a tenant spends most of its time waiting, and in the pool
+    it would hold a thread the other sources need. One thread per host is
+    enough, since the host serializes its tenants anyway. No Workday request
+    starts after WD_DEADLINE_MIN: a tenant not started, or not finished, by then
+    fails with "Workday time budget spent" and is carried on grace."""
+    _WD.deadline = _WD.clock() + WD_DEADLINE_MIN * 60
+    out: dict[int, tuple] = {}
+    by_host: dict[str, list[int]] = {}
+    rest = []
+    for n, s in enumerate(sources):
+        if s[0].startswith("workday:"):
+            by_host.setdefault(s[3][1], []).append(n)
+        else:
+            rest.append(n)
+
+    def host_worker(ns: list[int]) -> None:
+        for n in ns:
+            st = {"requests": 0, "http_429": 0}
+            out[n] = ([], "Workday time budget spent", 0.0, st) if _WD.spent() else (*run_source(sources[n], st), st)
+
+    with ThreadPoolExecutor(max(1, len(by_host))) as wex:
+        futs = [wex.submit(host_worker, ns) for ns in by_host.values()]
+        # Foorilla and Amazon pace themselves; the boards are separate hosts.
+        with ThreadPoolExecutor(16) as ex:
+            for n, r in zip(rest, ex.map(run_source, [sources[n] for n in rest])):
+                out[n] = (*r, None)
+        for f in futs:
+            f.result()
+    return [(s, *out[n]) for n, s in enumerate(sources)]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -3128,23 +3178,11 @@ def main() -> int:
     stats: dict[str, dict] = {}
     raw: list[tuple[str, dict]] = []
 
-    def run(src):
-        sid, label, fn, a = src
-        t0 = time.time()
-        try:
-            rows = fn(*a)
-            return sid, label, rows, None, time.time() - t0
-        except Exception as e:  # noqa: BLE001 - one source never fails the run
-            return sid, label, [], str(e)[:200], time.time() - t0
-
-    # Foorilla and Amazon pace themselves; the boards are separate hosts. 16, not
-    # 8, since 2026-10-21 added 25 Workday tenants and the unit allows 45 minutes.
-    with ThreadPoolExecutor(16) as ex:
-        for sid, label, rows, err, secs in ex.map(run, sources):
-            stats[sid] = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0,
-                          "error": err, "secs": round(secs, 1)}
-            raw += [(sid, r) for r in rows]
-            print(f"{sid:32} {'OK ' if err is None else 'ERR'} {len(rows):6} {err or ''}", file=sys.stderr)
+    for (sid, label, _, _), rows, err, secs, _st in fetch_sources(sources):
+        stats[sid] = {"label": label, "ok": err is None, "fetched": len(rows), "kept": 0,
+                      "error": err, "secs": round(secs, 1)}
+        raw += [(sid, r) for r in rows]
+        print(f"{sid:32} {'OK ' if err is None else 'ERR'} {len(rows):6} {err or ''}", file=sys.stderr)
 
     # The found boards are not counted (listed_answered).
     if fails_closed(stats, only):
