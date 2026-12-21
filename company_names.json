@@ -10625,6 +10625,426 @@
    "vt": null,
    "confidence": "high",
    "notes": "Defense autonomy and drone company (Hivemind, V-BAT), headquartered in San Diego with offices in Dallas, DC and Seattle. Cards from its Ashby board (jobs.ashbyhq.com/shield) show the name Shield. It completed its purchase of Aechelon Technology (South San Francisco military simulation) in June 2026; both Aechelon records are listed. Its announced Echodyne purchase (November 2026) had not closed at review and is not included."
+  },
+  {
+   "id": "amerisourcebergen",
+   "names": [
+    "AmerisourceBergen",
+    "Cencora"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Cencora, Inc.",
+    "AmerisourceBergen Corporation",
+    "AmerisourceBergen Drug Corporation",
+    "AmerisourceBergen Services Corporation",
+    "AmerisourceBergen Specialty Group, LLC",
+    "World Courier, Inc.",
+    "ASD Specialty Healthcare, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "NWEGNLYTBDW4",
+     "name": "CENCORA, INC.",
+     "level": "P"
+    },
+    {
+     "uei": "GTXTRMLFL9U7",
+     "name": "CENCORA GLOBAL CONSULTING SERVICES US CORP",
+     "level": "P"
+    },
+    {
+     "uei": "ZSGWRZ4L1N73",
+     "name": "AMERISOURCEBERGEN HOLDING CORPORATION",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "Y12HDHECA8F6"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Conshohocken PA drug wholesaler, renamed Cencora, Inc. in Aug 2023; cards use both AmerisourceBergen (Workday board myhrabc) and Cencora (careers.cencora.com). Most federal money is AmerisourceBergen Drug Corp (KABZK8W6PQT3), reached as a child of the parent UEIs. TheraCom (Y12HDHECA8F6) is excluded: CareMetx announced on 2026-04-27 that it acquired Cencora's US hub services (Lash Group) and TheraCom free-goods pharmacy operations. The address of GTXTRMLFL9U7 is not shown by USAspending; its alternate names are AmerisourceBergen Corporation and TheraCom."
+  },
+  {
+   "id": "belden",
+   "names": [
+    "Belden Inc."
+   ],
+   "kind": "public company",
+   "legal": [
+    "Belden Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "U1SMWN96JRX5",
+     "name": "BELDEN INC.",
+     "level": "P"
+    },
+    {
+     "uei": "K24URNPEAZK5",
+     "name": "BELDEN INC.",
+     "level": "P"
+    },
+    {
+     "uei": "FD6LLH9LBFZ3",
+     "name": "BELDEN, INC.",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [
+    "YHADQHFW4WA6"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "St. Louis MO network and cable maker; cards link to careers.belden.com. The RUCKUS card is Belden's: Belden completed its acquisition of RUCKUS Networks from Vistance Networks (the former CommScope) on 2026-07-01; no Ruckus UEI is listed because none was verified, and earlier Ruckus contracts sit under CommScope's records. Grass Valley USA (sold 2020) still files under Belden's parent UEI and is excluded."
+  },
+  {
+   "id": "block",
+   "names": [
+    "Block"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Block, Inc.",
+    "Square, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Block, Inc. (Square, Cash App, Afterpay, TIDAL), renamed from Square, Inc. in Dec 2021; cards link to block.xyz careers. No federal-contract UEI was found in USAspending (only a UEI-less SQUARE, INC. record, $0), so contracts stay empty. Whether other companies share the names Block, Inc. or Square, Inc. in labor or court records was not checked."
+  },
+  {
+   "id": "check-point-software",
+   "names": [
+    "Check Point Software"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Check Point Software Technologies Inc.",
+    "Check Point Software Technologies Ltd."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "LH8KFNEGDBT1",
+     "name": "CHECK POINT SOFTWARE TECHNOLOGIES LTD.",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Israeli parent with US arm in Redwood City CA (Check Point Software Technologies Inc, LKDTJYJEME67, a child of the listed parent UEI); cards link to its SmartRecruiters board. No UEIs found for acquired units (Perimeter 81, Lakera, Veriti, Cyberint). Check Point Technology Services, Inc. (Johnstown PA) is a different company."
+  },
+  {
+   "id": "cohesity",
+   "names": [
+    "Cohesity"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Cohesity, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "San Jose CA data security and data protection company. Combined with Veritas' enterprise data-protection business in December 2024; the rest of Veritas stayed with Carlyle. Veritas Technologies LLC (UEI GUZ5TX7GGMN6, Arlington VA, USAspending-listed parent NortonLifeLock) is not listed: ownership of its federal contracts was not confirmed. Cohesity has no USAspending recipient record under its own name, so federal totals show $0."
+  },
+  {
+   "id": "cyderes",
+   "names": [
+    "Cyderes"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Fishtech Group, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "FN8KN3MER5J1",
+     "name": "FISHTECH GROUP LLC",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Kansas City MO managed security firm (13333 Holmes Road). Formerly Fishtech Group; merged with Herjavec Group in December 2021 under the Cyderes brand. Cyderes' current legal entity name could not be confirmed, so only the former name is matched. Its federal records are under FISHTECH GROUP LLC (FN8KN3MER5J1, $0 in FY2024-26); FISHTECH INC (Morton Grove IL) is unrelated."
+  },
+  {
+   "id": "dynamic-solutions-technology",
+   "names": [
+    "Dynamic Solutions Technology LLC"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Dynamic Solutions Technology LLC"
+   ],
+   "avoid": [
+    "Dynamic Solutions Technology"
+   ],
+   "avoid_notes": [
+    "Dynamic Solutions Technology, Inc. (Melbourne FL, a different company that normalizes to the same name)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Bristow VA IT and cybersecurity services firm (dynsoltech.com) supporting federal customers. Its USAspending record (Bristow VA, no UEI, $633K) cannot be counted. UEI EBA1XBK3YHC5 (Porter TX) is another company and is left out. Dynamic Solutions Technology Inc (Melbourne FL) is unrelated; because the names are the same once the suffix is dropped, labor and court records cannot be told apart."
+  },
+  {
+   "id": "eos",
+   "names": [
+    "EOS"
+   ],
+   "kind": "private company",
+   "legal": [
+    "EOS IT Management Solutions, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Cards link to eosits.com (EOS IT Solutions; Prineville OR, Seattle and remote roles). USAspending has a UEI-less record EOS IT MANAGEMENT SOLUTIONS INC in Hayward CA, probably the same company, so the legal name is not confirmed and no contract match is made."
+  },
+  {
+   "id": "elevenlabs",
+   "names": [
+    "Elevenlabs"
+   ],
+   "kind": "private company",
+   "legal": [
+    "ElevenLabs, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "New York based AI voice company; cards link to its Ashby board (ElevenLabs). The legal name ElevenLabs, Inc. was not confirmed from the company's own legal pages. No USAspending recipient record found."
+  },
+  {
+   "id": "evercommerce",
+   "names": [
+    "EverCommerce"
+   ],
+   "kind": "public company",
+   "legal": [
+    "EverCommerce Inc.",
+    "EverCommerce Solutions Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "TTC5JV21M5U5",
+     "name": "BOLD TECHNOLOGIES LTD",
+     "level": "P"
+    },
+    {
+     "uei": "ENATK3E6HWH9",
+     "name": "BOLD TECHNOLOGIES LTD.",
+     "level": "P"
+    },
+    {
+     "uei": "U13NKAFWMN39",
+     "name": "SECURITY INFORMATION SYSTEMS, LLC",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Denver CO, Nasdaq: EVCM. EverCommerce has no USAspending record of its own; the UEIs are its security and alarm units that hold DoD contracts: Bold Technologies (Manitou alarm software) and Security Information Systems (Orlando FL). The two units' names are not in legal because another Security Information Systems, LLC (Labadie MO, LZXMJM6VLBJ5) exists. EverHealth is a division; DrChrono, Updox and other units have no UEI records."
+  },
+  {
+   "id": "first-due",
+   "names": [
+    "First Due"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Locality Media, Inc.",
+    "Locality Media, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "V61TLRMAFKE8",
+     "name": "LOCALITY MEDIA INC.",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Locality Media, Inc. d/b/a First Due, Garden City NY (fire and EMS software); cards link to the Greenhouse board localitymediallcdbafirstdue. UEI V61TLRMAFKE8 is its own and shows $0 in FY2024-26. First Due Fire Protection Services, LLC and other First Due-named companies are unrelated."
+  },
+  {
+   "id": "ioactive",
+   "names": [
+    "IOActive"
+   ],
+   "kind": "private company",
+   "legal": [
+    "IOActive, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "LMBXW78G4CL5",
+     "name": "IOACTIVE, INC.",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Seattle WA security consultancy; cards link to its Rippling board. IOACTIVE, INC. (LMBXW78G4CL5) holds $0 in contracts."
+  },
+  {
+   "id": "lumen-technologies",
+   "names": [
+    "Lumen Technologies"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Lumen Technologies, Inc.",
+    "Level 3 Communications, LLC",
+    "Qwest Corporation",
+    "CenturyLink, Inc.",
+    "CenturyLink Communications, LLC",
+    "Qwest Communications International Inc.",
+    "Lumen Technologies Government Solutions, Inc.",
+    "Level 3 Parent, LLC",
+    "Qwest Services Corporation"
+   ],
+   "avoid": [
+    "Lumen Technologies, LLC"
+   ],
+   "avoid_notes": [
+    "Lumen Technologies, LLC (Decatur GA small business, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "UW6ZMY27PUE1",
+     "name": "LUMEN TECHNOLOGIES, INC.",
+     "level": "P"
+    },
+    {
+     "uei": "FP3BYCCPHDN3",
+     "name": "LUMEN TECHNOLOGIES, INC",
+     "level": "P"
+    },
+    {
+     "uei": "LL22S1ELLY93",
+     "name": "LUMEN TECHNOLOGIES GOVERNMENT SOLUTIONS, INC.",
+     "level": "C"
+    },
+    {
+     "uei": "VVDMKTX1N1L4",
+     "name": "LUMEN TECHNOLOGIES GOVERNMENT SOLUTIONS, INC.",
+     "level": "P"
+    },
+    {
+     "uei": "R649KR5942C3",
+     "name": "LUMEN TECHNOLOGIES GOVERNMENT SOLUTIONS, INC",
+     "level": "P"
+    },
+    {
+     "uei": "WU31HZU6JLV3",
+     "name": "LEVEL 3 PARENT, LLC",
+     "level": "P"
+    },
+    {
+     "uei": "M7CGMNS4L1L8",
+     "name": "CENTURYLINK COMMUNICATIONS, LLC",
+     "level": "C"
+    },
+    {
+     "uei": "E5ULJSPJX8R9",
+     "name": "CENTURYLINK COMMUNICATIONS, LLC",
+     "level": "P"
+    },
+    {
+     "uei": "XB3LR36E52Z4",
+     "name": "LEVEL 3 COMMUNICATIONS, LLC",
+     "level": "P"
+    },
+    {
+     "uei": "YEG5F3Q13JM3",
+     "name": "EMBARQ SOLUTIONS LLC",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "VVGKRTDCCKN9",
+    "GGTQAM3LFFL7",
+    "NGJ1LFJFHVB4",
+    "K5NZXMGJG947",
+    "JF6BP61RFKU8",
+    "ZZWDAUEXMQL1",
+    "K16BVGP86PN8"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Monroe LA / Denver telecom; cards link to internaljobs.centurylink.com. Level 3, Qwest, CenturyLink and Embarq units are its own. The Brightspeed sale of 20 states' local phone companies closed 2022-10-03, but those units still file under Lumen's parent UEI FP3BYCCPHDN3; the ones with money in FY2024-26 are excluded (the Michigan, Pennsylvania and Wisconsin ones inferred from the sold-state list). United Telephone Company of the Northwest (Oregon/Washington) stays Lumen's. A Decatur GA company named Lumen Technologies, LLC shares the name with Lumen Technologies, Inc. once the suffix is dropped, so that legal name is blocked. Latin America and EMEA units sold in 2022-23 show no FY2024-26 money and were not checked further."
+  },
+  {
+   "id": "m-and-t-bank",
+   "names": [
+    "M&T Bank"
+   ],
+   "kind": "public company",
+   "legal": [
+    "M&T Bank Corporation",
+    "Manufacturers and Traders Trust Company",
+    "Wilmington Trust, National Association",
+    "People's United Financial, Inc.",
+    "People's United Bank, National Association"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "KHVDAR3C5JR1",
+     "name": "M&T BANK CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "E5ZPTNJZZQS3",
+     "name": "WILMINGTON TRUST, NATIONAL ASSOCIATION",
+     "level": "P"
+    },
+    {
+     "uei": "RMG8R3K6EXK7",
+     "name": "M&T BANK",
+     "level": "R"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "draft; Buffalo NY"
   }
  ],
  "unclear": [
@@ -10711,6 +11131,10 @@
   {
    "name": "Vailexa",
    "why": "IT and data center staffing firm (Vailexa Technology, Plano TX per its job posts) with no USAspending record and no Texas franchise-tax registration under that name, so there is no legal entity to match."
+  },
+  {
+   "name": "Dhaka Technologies Limited",
+   "why": "Cards are DHS desktop-support jobs on a Zoho board, but USAspending has only UEI-less records at a Washington DC apartment address and no registration or contract could be found, so the entity cannot be identified."
   }
  ]
 }
