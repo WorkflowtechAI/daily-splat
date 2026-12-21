@@ -35,13 +35,13 @@ WHERE = [
     ("Redmond, OR", False, "oregon"),
     ("Redmond, WA", False, "pnw"),
     ("US-OR-Remote", True, "oregon"),
-    ("Salem, MA", False, None),
-    ("Medford, MA", False, None),
+    ("Salem, MA", False, "northeast"),
+    ("Medford, MA", False, "northeast"),
     ("Oregon, WI", False, None),             # a Workday facet on 2026-10-21
     ("Vancouver, BC, Canada", False, None),
-    ("Washington, DC", False, None),
-    ("Washington D.C.", False, None),
-    ("San Francisco, CA | New York City, NY | Washington, DC", False, None),
+    ("Washington, DC", False, "south"),
+    ("Washington D.C.", False, "south"),
+    ("San Francisco, CA | New York City, NY | Washington, DC", False, "northeast"),
     ("Remote - US", False, "remote"),
     ("Remote U.S.", False, "remote"),
     (" -REMOTE, USA-", False, "remote"),
@@ -55,15 +55,15 @@ WHERE = [
     ("Remote, Canada", False, None),
     ("Anywhere in Europe", True, None),
     ("NL-Amsterdam", True, None),           # Ashby isRemote on an onsite role
-    ("New York City", True, None),
+    ("New York City", True, "northeast"),
     ("San Francisco", False, None),
     ("PL-Warsaw-Lixa C", True, None),
     # Read as PNW on 2026-10-03, none of them are:
     ("USA-DC-Washington (remote)", True, "remote"),
     ("USA, DC, Washington (935 Pennslyv Ave NW), United States (remote)", True, "remote"),
-    ("Wash, 213 Washington St., Newark, NJ, United States", False, None),
+    ("Wash, 213 Washington St., Newark, NJ, United States", False, "northeast"),
     ("NY OR US Remote, US", True, "remote"),
-    ("Portland, ME", False, None),
+    ("Portland, ME", False, "northeast"),
     # And these are:
     ("US-WA-Spokane-AD WA (WA019), United States", False, "pnw"),
     ("Seattle, WA | Washington, DC", False, "pnw"),
@@ -75,7 +75,7 @@ WHERE = [
     # City names inside other words, or namesakes, shown as Oregon or PNW on 2026-11-07:
     ("Jerusalem, Israel", False, None),
     ("USA, CA, Camp Pendleton (Bldg 110203), United States", False, None),
-    ("US - Trenton, NJ (TDY)", False, None),
+    ("US - Trenton, NJ (TDY)", False, "northeast"),
     ("Richland County", False, None),
     ("Tel Aviv, Israel; Portland, OR", False, "oregon"),
     # And the real ones still are:
@@ -84,6 +84,250 @@ WHERE = [
     ("Bend", False, "oregon"),
     ("Renton, WA", False, "pnw"),
     ("Richland, WA", False, "pnw"),
+    # A bare city or state name beside another state's code or name is a namesake
+    # there. Read as Oregon or WA/ID until 2026-12-17:
+    ("Winston-Salem, NC", False, "south"),
+    ("Portland, TX", False, "south"),
+    ("Astoria, NY", False, "northeast"),
+    ("Hillsboro, TX", False, "south"),
+    ("Salem, NJ", False, "northeast"),
+    ("Washington, PA", False, "northeast"),
+    ("Washington, NC", False, "south"),
+    ("Richland, SC", False, "south"),
+    ("North Richland Hills, TX", False, "south"),
+    ("South Bend, IN", False, None),
+    ("Hillsboro, Texas", False, "south"),
+    ("Oregon, Ohio", False, None),
+    ("Port Washington, NY, United States", False, "northeast"),
+    ("Fort Washington, MD", False, "south"),
+    ("Fort Washington, PA", False, "northeast"),
+    ("Fort Washington Medical Center, United States", False, None),
+    ("Washington, Minnesota, UNITED STATES", False, None),
+    ("Rolls-Royce Motor Cars Washington, Sterling, VA 20166", False, "south"),
+    ("Astoria, New York, USA", False, "northeast"),
+    # A few words between the PNW name and the other state (AT&T on Foorilla,
+    # 2026-12-17), and USAJOBS's "City, New York".
+    ("Washington Park, Arizona, UNITED STATES", False, "southwest"),
+    ("Altamonte Springs, FL, United States; Washington Park, Florida, UNITED STATES", False, "south"),
+    ("Washington Township, New Jersey", False, "northeast"),
+    ("North Richland Hills, Texas", False, "south"),
+    ("Idaho Springs, Colorado", False, None),
+    ("Medford, New York", False, "northeast"),
+    ("Astoria, New York", False, "northeast"),
+    ("Seattle or Austin, Texas", False, "pnw"),
+    # ", Washington" with another state's code after it is the town (Lithia, 2026-12-17).
+    ("Suburban Ford of Romeo, Washington, MI 48095", False, None),
+    ("Store 12, Washington, PA 15301", False, "northeast"),
+    ("Office, Washington, NC 27889", False, "south"),
+    ("Seattle, Washington in person", False, "pnw"),
+    # Another state leading the segment before a dash (Foorilla, 2026-12-17).
+    ("WI-West Bend\nUS-WI-Madison, United States", False, None),
+    ("WI-West Bend", False, None),
+    ("US - Texas - North Richland Hills", False, "south"),
+    ("US-OR-Portland", False, "oregon"),
+    ("New York, New York, USA; Seattle, Washington, USA; Astoria, New York, USA", False, "pnw"),
+    # A leading state code is a code.
+    ("WA, United States", False, "pnw"),
+    ("OR, United States", False, "oregon"),
+    ("AK, United States; WA, United States; OR, United States", True, "oregon"),
+    # And these stay PNW: a city list, a code beside the city, "City, State".
+    ("New York, San Francisco, Seattle, Chicago", False, "pnw"),
+    ("San Francisco, Seattle, New York, US - Remote", False, "pnw"),
+    ("SF, NY, Seattle, Remote", False, "pnw"),
+    ("Seattle, WA or Austin, TX", False, "pnw"),
+    ("Hillsboro, Oregon or Austin, Texas", False, "oregon"),
+    # Another state's code claims only the city it is tied to, never a city listed
+    # beside it (review, 2026-12-17: these read as South or nothing).
+    ("Seattle or Austin, TX", False, "pnw"),
+    ("Portland or Austin, TX", False, "oregon"),
+    ("Seattle / Austin, TX", False, "pnw"),
+    ("Bellevue / Arlington, VA", False, "pnw"),
+    ("New York, NY or Seattle", False, "pnw"),
+    ("San Francisco, CA, Seattle", False, "pnw"),
+    ("Albany or Austin, TX", False, "south"),
+    ("Albany, NY", False, "northeast"),
+    ("Port Washington, NY", False, "northeast"),
+    ("Vancouver, BC", False, None),
+    ("ASTORIA, NY", False, "northeast"),
+    ("US-TX-Portland", False, "south"),
+    ("Kent, Washington, USA", False, "pnw"),
+    # The new regions (2026-12-17): by state code, state name, DC, or a big city.
+    ("Dallas, TX", False, "south"),
+    ("Austin, Texas, USA", False, "south"),
+    ("US-GA-Atlanta", False, "south"),
+    ("TX, United States", False, "south"),
+    ("Lubbock, TX, United States; Plainview, TX, United States", False, "south"),
+    ("Herndon, VA 20171", False, "south"),
+    ("Meridian, MS", False, "south"),
+    ("Salem, VA", False, "south"),
+    ("Boston", False, "northeast"),
+    ("New York, NY (HQ); San Francisco, CA", False, "northeast"),
+    ("Brooklyn, NY, United States; Queens, NY, United States", False, "northeast"),
+    ("Florida, NY", False, "northeast"),           # a code outranks a name
+    ("Indiana, PA", False, "northeast"),
+    # A state named beside another state's code counts (review, 2026-12-17: dropped).
+    ("Austin, Texas or Denver, CO", False, "south"),
+    ("Atlanta, Georgia or Chicago, IL", False, "south"),
+    ("Denver, CO, Atlanta, Georgia", False, "south"),
+    ("DELAWARE, OH", False, None),
+    ("US-OH-Delaware", False, None),
+    ("Delaware OH 43015", False, None),
+    ("Phoenix, AZ", False, "southwest"),
+    ("Albuquerque, New Mexico", False, "southwest"),
+    ("Santa Fe, New Mexico, USA", False, "southwest"),
+    ("Sparks, Nevada, USA", False, "southwest"),
+    ("Las Vegas", False, "southwest"),
+    # DC is South, in every shape, and never Washington State.
+    ("Washington, DC, United States", False, "south"),
+    ("Washington, D.C.", False, "south"),
+    ("District of Columbia", False, "south"),
+    ("USA-DC-Washington", False, "south"),
+    # The DC area by names with no state (review, 2026-12-17: read as WA/ID).
+    ("Washington Navy Yard", False, "south"),
+    ("Greater Washington", False, "south"),
+    ("Washington Metropolitan Area", False, "south"),
+    ("Washington Dulles", False, "south"),
+    ("Washington", False, "pnw"),
+    ("Seattle, Washington", False, "pnw"),
+    # Bare names that are also Oregon, Washington or Idaho towns need their state.
+    ("Dallas", False, None),
+    ("Dallas, Oregon", False, "oregon"),
+    ("Dallas | Polk County, Oregon", False, "oregon"),
+    ("Albany", False, None),
+    ("Springfield", False, None),
+    ("Phoenix, Oregon", False, "oregon"),
+    ("Durham, OR", False, "oregon"),
+    ("Austin, MN", False, None),
+    # A town's code is OR in capitals; "or" between two towns lists them.
+    ("Albany, OR", False, "oregon"),
+    ("Springfield, Oregon", False, "oregon"),
+    ("Redmond OR 97756", False, "oregon"),
+    ("Springfield or Boston", False, "northeast"),
+    ("Albany or Atlanta", False, "south"),
+    ("Redmond or Austin", False, "pnw"),
+    # Oregon, then WA/ID, then northeast, south, southwest, whatever the order listed.
+    ("New York, NY; Seattle, WA", False, "pnw"),
+    ("Austin, TX; Seattle, WA", False, "pnw"),
+    ("New York, NY; Portland, OR", False, "oregon"),
+    ("Hillsboro, OR; Austin, TX; Morrisville, NC", False, "oregon"),
+    ("Atlanta, GA; New York, NY", False, "northeast"),
+    ("Phoenix, AZ; Dallas, TX", False, "south"),
+    # Remote stays remote when it names a new-region place; on-site places there are local.
+    ("Remote - Texas", False, "remote"),
+    ("Remote, NEW YORK", False, "remote"),
+    ("Dallas, TX (remote) · United States", True, "remote"),
+    ("Washington, DC, US (remote)", True, "remote"),
+    ("Work from home, VA, United States (remote)", True, "remote"),
+    ("Remote · Austin, TX", True, "remote"),
+    ("Remote - Dallas; Remote - Houston", False, "remote"),
+    ("Remote, USA; Phoenix, AZ", False, "remote"),
+    ("Austin, TX; Remote - Canada", False, "south"),
+    # A bare "Remote" beside a US place is remote whether the state is a code or a name.
+    ("Austin, Texas; Remote", False, "remote"),
+    ("Austin, TX; Remote", False, "remote"),
+    ("Remote; Austin, TX", False, "remote"),
+    ("Remote | Austin, TX", False, "remote"),
+    ("Boston, MA; Remote", False, "remote"),
+    ("Remote; Washington D.C.; Atlanta; Boston", True, "remote"),
+    ("Austin, TX, United States", True, "remote"),   # the flag, and the text names the country
+    ("Remote - Seattle; Remote - Texas", False, "pnw"),
+    # Codes that are also countries' codes, and places abroad.
+    ("Berlin, DE", False, None),
+    ("Munich, DE", True, None),
+    ("Buenos Aires, AR", False, None),
+    ("Casablanca, MA", False, None),
+    ("Baku, AZ", False, None),
+    ("Tbilisi, Georgia", False, None),
+    ("United Kingdom, Edinburgh, SC, Freer", False, None),
+    # No state code counts in a segment that names a country abroad (review,
+    # 2026-12-17: these read as South). A country's name as the coded town is the town.
+    ("Bogota, DC, Colombia", False, None),
+    ("Chennai, TN, India", False, None),
+    ("Maceio, AL, Brazil", False, None),
+    ("Campo Grande, MS, Brazil", False, None),
+    ("Mexico, NY", False, "northeast"),
+    ("Poland, ME", False, "northeast"),
+    ("Canada, KY", False, "south"),
+    ("Berlin, CT", False, "northeast"),           # a city abroad drops only country-shaped codes
+    ("Mexico City, Mexico", False, None),
+    ("London, England", False, None),
+    ("Durham, England", False, None),
+    # LA is Los Angeles in a city list, Louisiana after a city name.
+    ("SF, LA, NYC", False, "northeast"),
+    ("SF, LA", False, None),
+    ("Baton Rouge, LA", False, "south"),
+    ("River Bend, LA", False, "south"),
+    ("New Orleans, LA 70112", False, "south"),
+    # State names as streets, as towns, and inside other names.
+    ("1600 Pennsylvania Ave NW", False, None),
+    ("New York Avenue, Portland, OR", False, "oregon"),
+    ("Nevada, Missouri, USA", False, None),
+    ("Delaware, OH", False, None),
+    ("Virginia, MN", False, None),
+    ("Kansas City, MO", False, None),
+    ("Arkansas", False, "south"),
+    ("New England", False, None),
+    # Letters re.I folds and str.lower() keeps: a KeyError here stopped the run
+    # (review, 2026-12-17). The name reads as the state the pattern matched.
+    ("Vİrginia", False, "south"),
+    ("Texaſ", False, "south"),
+    ("Louısıana", False, "south"),
+    ("Maſſachusetts", False, "northeast"),
+    ("Austin, Texaſ", False, "south"),
+    ("Indian Trail, NC", False, "south"),
+]
+
+# regions(): every local zone a local row names, when more than its where. A new
+# region counts only from a segment that does not say remote (2026-12-17).
+REGIONS = [
+    # (location, remote flag, expected)
+    ("Seattle, WA; Austin, TX", False, ["pnw", "south"]),
+    ("Remote - Seattle, WA; Remote - Austin, TX", False, []),
+    ("Seattle | Remote - Texas", False, []),
+    ("California, USA, Remote; Colorado, USA, Remote; Oregon, USA, Remote; Texas, USA, Remote; "
+     "Washington, USA, Remote", False, ["oregon", "pnw"]),
+    ("California, USA, Remote; Massachusetts, USA, Remote; New York, USA, Remote; Washington, USA, Remote",
+     False, []),
+    ("Hybrid @ Bellevue or Remote @ Florida", False, []),
+    ("Hillsboro, OR; Austin, TX; New York, NY", False, ["oregon", "northeast", "south"]),
+    ("Remote - Texas", False, []),
+    ("Austin, TX", False, []),
+    # A code claims its own city only, so the city listed beside it counts too.
+    ("Seattle or Austin, TX", False, ["pnw", "south"]),
+    ("Portland or Austin, TX", False, ["oregon", "south"]),
+    ("Seattle / Austin, TX", False, ["pnw", "south"]),
+    ("Bellevue / Arlington, VA", False, ["pnw", "south"]),
+    ("New York, NY or Seattle", False, ["pnw", "northeast"]),
+    ("San Francisco, CA, Seattle", False, []),
+    ("Winston-Salem, NC", False, []),
+    # A state's name counts beside another state's code: the union of both.
+    ("Seattle, WA or Austin, Texas", False, ["pnw", "south"]),
+    ("Austin, Texas, Seattle, WA", False, ["pnw", "south"]),
+    ("New York, New York or Seattle, WA", False, ["pnw", "northeast"]),
+    ("Austin, Texas or Denver, CO", False, []),
+    # A remote job, by its flag or its words, never shows under a new region
+    # (review, 2026-12-17: Providence's remote postings showed under South).
+    ("WA, United States; CA, United States; AK, United States; TX, United States; MT, United States; "
+     "OR, United States; NM, United States", True, ["oregon", "pnw"]),
+    ("Portland, OR, United States; AK, United States; WA, United States; TX, United States", True, ["oregon", "pnw"]),
+    ("San Francisco; New York City; Seattle; US - Remote", False, []),
+    ("Seattle, WA; Austin, TX; Remote", False, []),
+    ("Seattle, WA; Austin, TX", True, ["pnw", "south"]),   # a flag on cities is not trusted
+]
+
+# also_remote(): a remote job shown under Oregon or WA/ID, so the Remote filter finds it.
+ALSO_REMOTE = [
+    # (location, remote flag, expected)
+    ("US-OR-Remote", True, True),
+    ("WA, United States; TX, United States; OR, United States", True, True),
+    ("Renton, WA, United States; WA, United States", True, True),
+    ("Seattle | Remote - Texas", False, True),
+    ("Hybrid @ Bellevue or Remote @ Florida", False, True),
+    ("Seattle, WA", False, False),
+    ("Seattle, WA", True, False),
+    ("Seattle, WA; Austin, TX", False, False),
+    ("Remote - US", False, False),
+    ("Austin, TX; Remote", False, False),
 ]
 
 MONEY = [
@@ -502,7 +746,12 @@ NOT_REMOTE = [
     ("remote", None, False),
     ("oregon", {"read": True, "mode": "hybrid"}, False),  # local whatever its mode
     ("pnw", {"read": True, "mode": "onsite"}, False),
+    ("south", {"read": True, "mode": "onsite"}, False),
+    ("northeast", {"read": True, "mode": "hybrid"}, False),
 ]
+# Remote listings that name a city in a new region: remote, so not_remote drops them.
+NOT_REMOTE_NAMED = [("Austin, TX (Remote)", False), ("Austin, TX; Remote", False),
+                    ("Dallas, TX (remote) · United States", True)]
 # MIDDLEMAN: links through email-gated job sites are dropped; the employer's own are not.
 MIDDLEMAN_URLS = [
     ("https://www.dice.com/job-detail/1234", True),
@@ -661,6 +910,16 @@ USAJOBS_ITEMS = [
         "JobGrade": [{"Code": "GS"}], "PublicationStartDate": "2026-11-02",
         "UserArea": {"Details": {"JobSummary": "Lead the server team.", "LowGrade": "13",
                                  "SecurityClearance": "Top Secret", "RemoteIndicator": False}}}},
+    # The new regions (2026-12-17): DC and Maryland are South.
+    {"MatchedObjectDescriptor": {
+        "PositionTitle": "IT Specialist (INFOSEC)", "PositionURI": "https://www.usajobs.gov:443/job/893000100",
+        "OrganizationName": "Defense Information Systems Agency", "DepartmentName": "Department of Defense",
+        "PositionLocation": [{"CityName": "Washington, District of Columbia", "CountrySubDivisionCode": "District of Columbia"},
+                             {"CityName": "Fort Meade", "CountrySubDivisionCode": "Maryland"}],
+        "PositionRemuneration": [{"MinimumRange": "120000", "MaximumRange": "156000", "RateIntervalCode": "PA"}],
+        "JobGrade": [{"Code": "GS"}], "PublicationStartDate": "2026-12-10",
+        "UserArea": {"Details": {"JobSummary": "Defend the network.", "LowGrade": "13",
+                                 "SecurityClearance": "Secret", "RemoteIndicator": False}}}},
 ]
 
 
@@ -672,9 +931,18 @@ def check_usajobs() -> int:
     want = [("IT Cybersecurity Specialist", "Bonneville Power Administration", "https://www.usajobs.gov/job/892244600",
              "oregon", "$96K–$125K/yr", "MI", "cyber", False, True),
             ("Supervisory IT Specialist (OS)", "Department of Veterans Affairs", "https://www.usajobs.gov/job/891772600",
-             "pnw", "$107K–$140K/yr", "SE", "eng", True, False)]
+             "pnw", "$107K–$140K/yr", "SE", "eng", True, False),
+            ("IT Specialist (INFOSEC)", "Defense Information Systems Agency", "https://www.usajobs.gov/job/893000100",
+             "south", "$120K–$156K/yr", "SE", "cyber", True, False)]
     if got != want:
         print(f"usajobs_rows = {got!r}, want {want!r}")
+        return 1
+    # USAJOBS_PLACES: one search for each state of every local region, and only those.
+    searched = {splat.STATE_NAMES.get(p.lower()) or {"oregon": "OR", "washington": "WA", "idaho": "ID"}[p.lower()]
+                for p in splat.USAJOBS_PLACES}
+    want_states = set(splat.REGION_OF) | {"OR", "WA", "ID"}
+    if searched != want_states or len(splat.USAJOBS_PLACES) != len(want_states):
+        print(f"USAJOBS_PLACES states = {sorted(searched)}, want {sorted(want_states)}")
         return 1
     return 0
 
@@ -744,6 +1012,7 @@ def check_tips() -> int:
         splat._FIND_LEFT[0] = 5
         hit = splat.find_source("Acme", "Help Desk Technician", "oregon")
         miss_place = splat.find_source("Acme", "Help Desk Technician", "remote")
+        south = splat.find_source("Acme", "Help Desk Technician", "south")
         miss_name = splat.find_source("Other", "Help Desk Technician", "oregon")
         splat._FIND_LEFT[0] = 0
         capped = splat.find_source("Acme", "Help Desk Technician", "oregon")
@@ -753,6 +1022,7 @@ def check_tips() -> int:
     checks = [
         ("find_source match", hit, {"url": "https://acme.example/careers?gh_jid=7", "ref": ("gh", "acme", 7)}),
         ("find_source other place", miss_place, None),
+        ("find_source a tip in a new region", south, {"url": "https://acme.example/careers?gh_jid=8", "ref": ("gh", "acme", 8)}),
         ("find_source board of another name", miss_name, None),
         ("find_source past the cap", capped, None),
         ("tip_slugs", splat.tip_slugs("Hilgers PLLC"), ["hilgers", "hilgerspllc", "hilgers-pllc"]),
@@ -950,9 +1220,9 @@ def check_title_dates() -> tuple[int, int]:
     # The board's own row (85 days, so it drops by its own date) and Jobicy's fresh copy: the copy drops too.
     stale, stale_n, _ = splat.rules_pass([own(pse, ago(85)), jobicy(pse, ago(2))], {})
     # The same title listed again on the board 3 days ago, in another city: the copy stays, on that date.
-    fresh, fresh_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, ago(3), "Austin, TX", 2), jobicy(pse, ago(2))], {})
+    fresh, fresh_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, ago(3), "Denver, CO", 2), jobicy(pse, ago(2))], {})
     # One listing of the title has no date: it may be new, so the copy keeps its own.
-    undated, undated_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, None, "Austin, TX", 2), jobicy(pse, ago(2))], {})
+    undated, undated_n, _ = splat.rules_pass([own(pse, ago(85)), own(pse, None, "Denver, CO", 2), jobicy(pse, ago(2))], {})
     # Another title, another employer, a member's tip, a copy that links to the board: none matched by title.
     other, other_n, _ = splat.rules_pass([
         own(pse, ago(85)),
@@ -975,7 +1245,7 @@ def check_title_dates() -> tuple[int, int]:
         jobicy("Senior Platform Engineer", ago(0), company="Kong Inc."),   # gone from the board at its last read
         jobicy("Security Engineer", ago(1), company="Socket"),             # board last read 9 days ago: too old to trust
     ], led)
-    dates = splat.own_dates([own(pse, ago(85)), own(pse, ago(3), "Austin, TX", 2), jobicy(pse, ago(2))], led)
+    dates = splat.own_dates([own(pse, ago(85)), own(pse, ago(3), "Denver, CO", 2), jobicy(pse, ago(2))], led)
     redate = jobicy("Senior SRE, Managed Gateways", ago(0), company="Kong Inc.")[1]
     # Review, 2026-11-18. A hand-kept Greenhouse board whose listings link to the
     # employer's own site (Okta's do) still dates the copies.
@@ -1359,7 +1629,7 @@ def check_auto_boards() -> tuple[int, int]:
         ("main: found boards from the ledger; fails_closed; copies dropped before the twin steps; Jev carried before asked",
          ("all_sources(only, board_ledger)" in main_src, "if fails_closed(stats, only):" in main_src,
           0 < at("rules_pass(raw, board_ledger)") < at("drop_board_copies(cands)") < at("drop_tip_twins(")
-          < at("carry_jev(cands, jev_cache)") < at("jev_key(p) not in jev_cache][:JEV_MAX_PER_RUN]"),
+          < at("carry_jev(cands, jev_cache)") < at("jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]"),
           '"board_copies": board_copies' in main_src),
          (True, True, True, True)),
         ("main: the grace by source id, kept in the state and not on the page",
@@ -1878,6 +2148,356 @@ def check_workday_30_plus() -> tuple[int, int]:
     return bad, len(checks)
 
 
+def check_amazon() -> tuple[int, int]:
+    """src_amazon reads every place a listing names, not only the first (2026-12-17:
+    jobs listed in Dallas and Seattle were dropped as Dallas)."""
+    def loc(name):
+        return splat.json.dumps({"normalizedLocation": name, "city": name.split(",")[0]})
+    jobs = [
+        {"id_icims": "1", "title": "Cloud Support Engineer", "job_path": "/en/jobs/1", "posted_date": "December 1, 2026",
+         "normalized_location": "Dallas, Texas, USA",
+         "locations": [loc("Dallas, Texas, USA"), loc("Seattle, Washington, USA"), loc("Dallas, Texas, USA")]},
+        {"id_icims": "2", "title": "Network Engineer", "job_path": "/en/jobs/2", "posted_date": "December 1, 2026",
+         "normalized_location": "Hillsboro, Oregon, USA", "locations": [loc("Hillsboro, Oregon, USA")]},
+        {"id_icims": "3", "title": "Systems Engineer", "job_path": "/en/jobs/3", "posted_date": "December 1, 2026",
+         "location": "US, WA, Seattle", "locations": ["not json"]},
+    ]
+    real = splat.http_json
+    splat.http_json = lambda url, *a, **k: {"jobs": jobs}
+    try:
+        rows = splat.src_amazon()
+    finally:
+        splat.http_json = real
+    got = [(r["location"], splat.where(r["location"], r["remote"])) for r in rows]
+    want = [("Dallas, Texas, USA; Seattle, Washington, USA", "pnw"),
+            ("Hillsboro, Oregon, USA", "oregon"),
+            ("US, WA, Seattle", "pnw")]
+    # A multi-place row names its key under the first place alone, its location until
+    # 2026-12-17, and carry_jev reuses the answer cached there.
+    old_key = splat.jev_key({**rows[0], "location": "Dallas, Texas, USA"})
+    prev_keys = [r.get("jev_prev") for r in rows]
+    cache = {old_key: {"track": "eng", "level": "mid", "seen": "2026-12-16"}}
+    carried = splat.carry_jev({"k": rows[0]}, cache)
+    # The searches: each PNW state alone, each new region's states in one call, and a
+    # search that hits the 1,000-row cap says so in the run stats.
+    calls = []
+    full = [{"id_icims": f"s{i}", "title": "Security Engineer", "job_path": f"/en/jobs/s{i}",
+             "normalized_location": "Austin, Texas, USA"} for i in range(100)]
+
+    def fake(url, *a, **k):
+        q = splat.urllib.parse.parse_qs(splat.urllib.parse.urlsplit(url).query)
+        calls.append((q["base_query"][0], tuple(q["normalized_state_name[]"]), int(q["offset"][0])))
+        if q["base_query"][0] == "security" and "Texas" in q["normalized_state_name[]"]:
+            return {"hits": 2681, "jobs": full}
+        return {"hits": 0, "jobs": []}
+    real_sleep = splat.time.sleep
+    splat.http_json, splat.time.sleep = fake, (lambda s: None)
+    try:
+        splat.SOURCE_NOTES.pop("amazon", None)
+        splat.src_amazon()
+        notes = splat.SOURCE_NOTES.pop("amazon", None)
+    finally:
+        splat.http_json, splat.time.sleep = real, real_sleep
+    states = {s for _, s, _ in calls}
+    checks = [
+        ("src_amazon: every listed place, the first-listed first, each once", got, want),
+        ("src_amazon: jev_prev on the multi-place row only, and carry_jev takes its answer",
+         (prev_keys, carried, cache.get(splat.jev_key(rows[0]), {}).get("track")), ([old_key, None, None], 1, "eng")),
+        ("src_amazon: six state lists, the new regions in one call each",
+         sorted(len(s) for s in states), [1, 1, 1, 3, 9, 17]),
+        ("src_amazon: DC by the name the API answers to", any("District of Columbia" in s for s in states), True),
+        ("src_amazon: the cap, ten pages a search, and the capped search in the stats",
+         (max(o for _, _, o in calls), notes), (900, {"capped": ["security in South"]})),
+        ("src_amazon: 108 searches, a short one a page, the capped one ten", len(calls), 108 + 9),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
+def check_regions() -> tuple[int, int]:
+    """The new regions in the rules pass and on the page (2026-12-17): a row in
+    several local zones carries them all, where stays the first, the age rule is
+    30 days as for Oregon and WA/ID, and the page counts each region."""
+    import inspect as _inspect
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+
+    def gh(n, title, loc, posted, remote=False):
+        return "greenhouse:acme", splat.posting(title=title, company="Acme", location=loc, remote=remote, posted=posted,
+                                                url=f"https://job-boards.greenhouse.io/acme/jobs/{n}", origin="company")
+    cands, _, _ = splat.rules_pass([
+        gh(1, "Security Engineer", "Seattle, WA; Austin, TX", ago(3)),
+        gh(2, "Network Engineer", "Hillsboro, OR; Austin, TX; New York, NY", ago(3)),
+        gh(3, "Cloud Engineer", "Austin, TX", ago(20)),                  # 30 days for a new region
+        gh(4, "Systems Engineer", "Phoenix, AZ", ago(31)),               # past 30
+        gh(5, "SOC Analyst", "Remote - Texas", ago(20), True),           # past remote's 14
+        gh(6, "Help Desk Technician", "Remote - Texas; Austin, TX", ago(3), True),
+        gh(7, "Site Reliability Engineer", "New York, NY; Washington, DC", ago(3)),
+        # Providence's shape: remote by its flag, its places a list of states.
+        gh(8, "Security Engineer II", "WA, United States; TX, United States; OR, United States; NM, United States",
+           ago(3), True),
+    ], {})
+    got = {p["title"]: (p["where"], p.get("regions")) for p in cands.values()}
+    remote_too = sorted(p["title"] for p in cands.values() if p.get("also_remote"))
+    # A remote twin folds into a new-region row as it does into an Oregon one.
+    twins = {"acme|sre|south": {"where": "south", "posted": None}, "acme|sre|remote": {"where": "remote", "posted": None}}
+    folded = splat.fold_remote_twins(twins)
+    main_src = _inspect.getsource(splat.main)
+    checks = [
+        ("rules_pass: regions for a row in more than one local zone, where the first",
+         got, {"Security Engineer": ("pnw", ["pnw", "south"]),
+               "Network Engineer": ("oregon", ["oregon", "northeast", "south"]),
+               "Cloud Engineer": ("south", None),
+               "Help Desk Technician": ("remote", None),
+               "Site Reliability Engineer": ("northeast", ["northeast", "south"]),
+               "Security Engineer II": ("oregon", ["oregon", "pnw"])}),
+        ("rules_pass: a remote job under Oregon or WA/ID is also_remote, and only it", remote_too,
+         ["Security Engineer II"]),
+        ("rules_pass: the job id's key keeps the first zone", sorted(k.rsplit("|", 1)[1] for k in cands),
+         ["northeast", "oregon", "oregon", "pnw", "remote", "south"]),
+        ("fold_remote_twins: a South row takes its remote twin", (folded, twins), (1, {"acme|sre|south": {
+            "where": "south", "posted": None, "also_remote": True}})),
+        ("main: regions on the page row, and a count for each new region",
+         ('jobs[jid]["regions"] = p["regions"]' in main_src,
+          'for z in ("northeast", "south", "southwest")' in main_src), (True, True)),
+        # Jev and the reader stop at a cap: Oregon and WA/ID first, then the new regions, then remote.
+        ("by_zone: home first, source order kept within a rank",
+         [r["n"] for r in splat.by_zone([{"n": 1, "where": "remote"}, {"n": 2, "where": "south"},
+                                         {"n": 3, "where": "oregon"}, {"n": 4, "where": "northeast"},
+                                         {"n": 5, "where": "pnw"}, {"n": 6, "where": "remote"}])],
+         [3, 5, 2, 4, 1, 6]),
+        ("by_zone: the read pass's (key, row) pairs", [k for k, _ in splat.by_zone(
+            [("a", {"where": "remote"}), ("b", {"where": "southwest"}), ("c", {"where": "pnw"})], row=lambda kp: kp[1])],
+         ["c", "b", "a"]),
+        ("main: both todo lists sorted before their caps",
+         ("by_zone([p for p in cands.values() if jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]" in main_src,
+          "row=lambda kp: kp[1])[:READ_MAX_PER_RUN]" in main_src), (True, True)),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
+def check_region_copies() -> tuple[int, int]:
+    """An aggregator's one-place copy of a posting whose multi-region row already
+    lists that place goes, so a chip lists the job once (review, 2026-12-17). A
+    real main() run, its one source faked, then drop_region_copies alone."""
+    import contextlib
+    import io
+    import json as _json
+    import tempfile
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+    amazon = "https://www.amazon.jobs/en/jobs/10620629/network-engineer"
+
+    def row(company, loc, url, origin, **kw):
+        return splat.posting(title="Network Engineer", company=company, location=loc, url=url, origin=origin,
+                             posted=ago(3), **kw)
+
+    def fake():
+        return [row("Amazon", "Seattle, Washington, USA; Austin, Texas, USA", amazon, "company"),
+                # Foorilla's copy: another slug, no www, a trailing slash.
+                row("Amazon.com", "Austin, TX", "https://amazon.jobs/en/jobs/10620629/network-engineer-aws/",
+                    "aggregator"),
+                row("Amazon.com", "Phoenix, AZ", amazon, "aggregator")]   # a place the row does not list
+    saved = (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv)
+    with tempfile.TemporaryDirectory() as d:
+        dpath = Path(d)
+        splat.STATE, splat.OUT, splat.STATE_DIR = dpath / "state.json", dpath / "jobs.json", dpath
+        splat.all_sources = lambda only, ledger=None: [("fake", "Fake", fake, ())]
+        splat.load_board_ledger = lambda: {}
+        sys.argv = ["splat.py", "--dry-run", "--no-jev", "--only", "fake", "--dump", str(dpath / "page.json")]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = splat.main()
+            page = _json.loads((dpath / "page.json").read_text(encoding="utf-8"))
+        finally:
+            (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv) = saved
+    c = page["counts"]
+    got = sorted((j["company"], j["where"], tuple(j.get("regions", ()))) for j in page["jobs"])
+
+    def cand(company, where, origin, regions=None, **kw):
+        p = {"company": company, "title": "Network Engineer", "url": "https://careers.example.com/jobs/7",
+             "where": where, "origin": origin, "posted": None, **kw}
+        return {**p, "regions": regions} if regions else p
+    # A company row never goes for an aggregator's; a copy's also_remote and date move to the row it repeats.
+    kept = {"a": cand("Example", "pnw", "aggregator", ["pnw", "south"]), "b": cand("Example", "south", "company")}
+    moved = {"a": cand("Example", "pnw", "company", ["pnw", "south"]),
+             "b": cand("Example", "south", "aggregator", also_remote=True, posted="2026-12-01")}
+    drop = getattr(splat, "drop_region_copies", lambda cands: None)
+    link = getattr(splat, "posting_link", lambda url: None)
+    checks = [
+        ("main: the one-place copy goes, the copy in another place stays", (rc, got),
+         (0, [("Amazon", "pnw", ("pnw", "south")), ("Amazon.com", "southwest", ())])),
+        ("main: region_copies counts it, and US-South counts the job once", (c.get("region_copies"), c["south"]), (1, 1)),
+        ("drop_region_copies: a company row stays beside an aggregator's wider row",
+         (drop(kept), sorted(kept)), (0, ["a", "b"])),
+        ("drop_region_copies: the row kept takes the copy's also_remote and date",
+         (drop(moved), moved["a"].get("also_remote"), moved["a"]["posted"]), (1, True, "2026-12-01")),
+        ("posting_link: Amazon by job id, else the link less www, case, slash and fragment",
+         (link("https://amazon.jobs/jobs/10620629"), link(amazon), link("HTTPS://WWW.Example.com/jobs/7/#apply"),
+          link("https://example.com/jobs/7")),
+         ("amazon:10620629", "amazon:10620629", "https://example.com/jobs/7", "https://example.com/jobs/7")),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
+# where() on text built to make a regex backtrack: "Seattle " and 112 hyphens took
+# 142 s in NAMESAKE (review, 2026-12-17), and a tip can carry any place text. The
+# child process times each string; the parent stops it after WHERE_SPEED_BUDGET
+# seconds, so a regression fails this check instead of hanging the tests.
+WHERE_SPEED_MAX = 0.2      # seconds for one where()
+WHERE_SPEED_BUDGET = 60    # seconds for the whole child
+WHERE_SPEED_CHILD = """
+import importlib.util, json, sys, time
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("splat", Path(sys.argv[1]) / "splat.py")
+splat = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(splat)
+for i, (loc, flag) in enumerate(json.load(sys.stdin)):
+    t = time.perf_counter()
+    splat.where(loc, flag)
+    print(i, round(time.perf_counter() - t, 4), flush=True)
+"""
+
+
+def where_speed_cases(n: int = 2000) -> list[tuple[str, bool]]:
+    """Runs of n hyphens, spaces, dots, apostrophes, commas and mixes after each
+    Oregon, WA/ID and new-region name, bare and with a state after them."""
+    heads = ["Seattle", "Seattle ", "Portland", "Portland ", "Oregon", "Oregon ", "Washington", "Washington ",
+             "Idaho", "Idaho ", "Winston-Salem", "Texas", "Texas ", "New York", "Austin", "Atlanta", "Phoenix",
+             "Washington, DC", "TX", "Remote "]
+    runs = ["-", " ", ".", "'", ",", " -", "- ", "-.", ".'", ", ", " ,", "a-", "a ", "-a", "' -.,", ", TX "]
+    tails = ["", ", Texas", ", TX", ", New York, USA"]
+    cases = [(h + (r * n)[:n] + t, False) for h in heads for r in runs for t in tails]
+    return cases + [(loc, True) for loc, _ in cases[::len(tails)]]
+
+
+def check_where_speed() -> tuple[int, int]:
+    import json as _json
+    import subprocess
+    cases = where_speed_cases()
+    try:
+        r = subprocess.run([sys.executable, "-c", WHERE_SPEED_CHILD, str(ROOT)], input=_json.dumps(cases),
+                           capture_output=True, text=True, timeout=WHERE_SPEED_BUDGET)
+        out, err, late = r.stdout, r.stderr, None
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        err, late = "", WHERE_SPEED_BUDGET
+    times = {int(i): float(s) for i, s in (line.split() for line in out.splitlines() if line.strip())}
+    slow = [(cases[i][0][:30], s) for i, s in sorted(times.items()) if s > WHERE_SPEED_MAX]
+    bad = 0
+    if late is not None or len(times) != len(cases):
+        bad += 1
+        stuck = cases[len(times)][0][:30] if len(times) < len(cases) else "?"
+        print(f"where() speed: {len(times)}/{len(cases)} strings done in {late or 'the run'} s; stuck on {stuck!r}...",
+              err[-300:])
+    if slow:
+        bad += 1
+        print(f"where() over {WHERE_SPEED_MAX} s on {len(slow)} strings, first {slow[:3]!r}")
+    return bad, 2
+
+
+def check_moved_first_seen() -> tuple[int, int]:
+    """A posting whose where moves (a namesake read right, Amazon's full place list)
+    gets a new id; main() keeps yesterday's first_seen for it, and counts it neither
+    new nor dropped (2026-12-17). A real main() run, its one source faked."""
+    import contextlib
+    import io
+    import json as _json
+    import tempfile
+    from datetime import timedelta as _td
+    today = splat.NOW.date()
+    ago = lambda n: (today - _td(days=n)).isoformat()   # noqa: E731
+    url = "https://www.amazon.jobs/en/jobs/1"
+    old_id = splat.hashlib.sha1(b"amazon|network engineer|pnw").hexdigest()[:12]
+    prev = {"jobs": {
+        old_id: {"id": old_id, "title": "Network Engineer", "company": "Amazon", "url": url, "location": "Seattle, WA",
+                 "where": "pnw", "track": "eng", "level": "mid", "posted": ago(15), "first_seen": ago(15),
+                 "last_seen": ago(1), "sid": "fake"},
+        "gone00000000": {"id": "gone00000000", "title": "Cloud Engineer", "company": "Amazon",
+                         "url": "https://www.amazon.jobs/en/jobs/2", "location": "Seattle, WA", "where": "pnw",
+                         "track": "eng", "level": "mid", "posted": ago(15), "first_seen": ago(15),
+                         "last_seen": ago(1), "sid": "fake"}}}
+
+    def fake():
+        return [splat.posting(title="Network Engineer", company="Amazon", url=url,
+                              location="Seattle, WA; Portland, OR", posted=ago(15))]
+    saved = (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv)
+    with tempfile.TemporaryDirectory() as d:
+        dpath = Path(d)
+        (dpath / "state.json").write_text(_json.dumps(prev), encoding="utf-8")
+        splat.STATE, splat.OUT, splat.STATE_DIR = dpath / "state.json", dpath / "jobs.json", dpath
+        splat.all_sources = lambda only, ledger=None: [("fake", "Fake", fake, ())]
+        splat.load_board_ledger = lambda: {}
+        sys.argv = ["splat.py", "--dry-run", "--no-jev", "--only", "fake", "--dump", str(dpath / "page.json")]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                rc = splat.main()
+            page = _json.loads((dpath / "page.json").read_text(encoding="utf-8"))
+        finally:
+            (splat.STATE, splat.OUT, splat.STATE_DIR, splat.all_sources, splat.load_board_ledger, sys.argv) = saved
+    rows = [(j["where"], j["first_seen"], j["id"] != old_id) for j in page["jobs"]]
+    c = page["counts"]
+    # API.md describes this carry, not the old "dropped and new" (review, 2026-12-17).
+    api = " ".join((ROOT / "API.md").read_text(encoding="utf-8").split())
+    checks = [
+        ("API.md: a moved posting keeps first_seen and is neither new nor dropped",
+         ("keeps that row's `first_seen`, and counts as neither new nor dropped" in api,
+          "less those still listed under a new `id`" in api, "the place rules change; the row then counts" in api),
+         (True, True, False)),
+        ("main: the moved posting keeps its first_seen under its new id", (rc, rows), (0, [("oregon", ago(15), True)])),
+        ("main: the moved posting is neither new nor dropped; the gone one is dropped",
+         (c["new_today"], c["dropped_since_last_run"], c["carried"]), (0, 1, 0)),
+        ("posting_key: company, title and URL, not where",
+         splat.posting_key({"company": "Amazon.com", "title": "Network Engineer", "url": url}),
+         splat.posting_key({"company": "Amazon", "title": "Network  Engineer", "url": url})),
+    ]
+    bad = 0
+    for label, g, w in checks:
+        if g != w:
+            bad += 1
+            print(f"{label} = {g!r}, want {w!r}")
+    return bad, len(checks)
+
+
+def check_all_oregon() -> tuple[int, int]:
+    """A State of Oregon or Multnomah row is in Oregon whatever its text: a bare
+    "Phoenix" is Phoenix, Oregon, never Arizona (2026-12-17, the new regions)."""
+    texts = ["Phoenix", "Salem", "3 Locations", "Durham", "Remote"]
+
+    def fake(url, body=None, *a, **k):
+        return {"jobPostings": [{"title": "Information Systems Specialist 6", "externalPath": f"/job/x/R{i}",
+                                 "locationsText": t, "postedOn": "Posted Today"} for i, t in enumerate(texts)]}
+    real = splat.http_json
+    splat.http_json = fake
+    try:
+        rows = splat.src_workday("oregon", "wd5", "SOR_External_Career_Site", "State of Oregon", "all_oregon")
+    finally:
+        splat.http_json = real
+    got = [(r["location"], splat.where(r["location"], r["remote"])) for r in rows]
+    want = [("Phoenix, Oregon", "oregon"), ("Salem", "oregon"), ("Oregon", "oregon"), ("Durham, Oregon", "oregon"),
+            ("Remote, Oregon", "oregon")]
+    if got != want:
+        print(f"src_workday all_oregon = {got!r}, want {want!r}")
+        return 1, 1
+    return 0, 1
+
+
 def check_eightfold() -> int:
     rows = splat.eightfold_rows(EIGHTFOLD_POSITIONS, "jobs.autodesk.com", "Autodesk")
     got = [(r["title"], r["url"], splat.where(r["location"], r["remote"]), r["remote"], r["posted"]) for r in rows]
@@ -2011,6 +2631,18 @@ def check_reader() -> tuple[int, int]:
         eq(f"years_from_text({s!r})", splat.years_from_text(s), want)
     for s, want in REVIEW_DAYS:
         eq(f"office_days({s!r})", splat.office_days(s), want)
+    # A number word with a letter re.I folds reads as the number; it raised, and the
+    # posting lost every fact the reader had found.
+    for fn, s, want in ((splat.years_from_text, "Requirements\n- ſix years of experience in IT support", 6),
+                        (splat.years_from_text, "You need at least fıve years of experience", 5),
+                        (splat.office_days, "This role is hybrid, in the office thrέe days a week.", None),
+                        (splat.office_days, "Hybrid: in the office fıve days a week.", 5)):
+        # The reader's parsers must not raise, so a raise is reported as a failure.
+        try:
+            got = fn(s)
+        except Exception as e:  # noqa: BLE001
+            got = f"raises {type(e).__name__}"
+        eq(f"{fn.__name__}({s!r})", got, want)
     # governmentjobs.com bars automated access (NEOGOV, 2026-11-11): never fetched, a subdomain
     # included; the name in another host's path is not that host.
     eq("NO_FETCH governmentjobs.com", bool(splat.NO_FETCH.search("https://www.governmentjobs.com/careers/portlandor/jobs/1")), True)
@@ -2144,6 +2776,12 @@ def main() -> int:
     board_bad, board_total = board_bad + title_bad, board_total + title_total
     auto_bad, auto_total = check_auto_boards()
     wd30_bad, wd30_total = check_workday_30_plus()
+    amazon_bad, amazon_total = check_amazon()
+    allor_bad, allor_total = check_all_oregon()
+    reg_bad, reg_total = check_regions()
+    moved_bad, moved_total = check_moved_first_seen()
+    speed_bad, speed_total = check_where_speed()
+    copy_bad, copy_total = check_region_copies()
     pace_bad, pace_total = check_workday_pacing()
     read_bad, read_total = check_workday_reads()
     run_bad, run_total = check_workday_runner()
@@ -2151,7 +2789,7 @@ def main() -> int:
     wd30_bad = wd30_bad + pace_bad + read_bad + run_bad + zone_bad
     wd30_total = wd30_total + pace_total + read_total + run_total + zone_total
     bad = (check_eightfold() + check_usajobs() + check_tips() + check_fold_remote_twins() + reader_bad + board_bad
-           + auto_bad + wd30_bad)
+           + auto_bad + wd30_bad + amazon_bad + allor_bad + reg_bad + moved_bad + speed_bad + copy_bad)
     for args, want in MONEY:
         if splat.money(*args) != want:
             bad += 1
@@ -2187,10 +2825,24 @@ def main() -> int:
                 bad += 1
                 print(f"{name}.search({company!r}) = {not want}, want {want}")
     for loc, flag, want in WHERE:
-        got = splat.where(loc, flag)
+        # where() must never raise, so a raise is reported as a failure.
+        try:
+            got = splat.where(loc, flag)
+        except Exception as e:  # noqa: BLE001
+            got = f"raises {type(e).__name__}"
         if got != want:
             bad += 1
             print(f"where({loc!r}, {flag}) = {got!r}, want {want!r}")
+    for loc, flag, want in REGIONS:
+        got = splat.regions(loc, flag)
+        if got != want:
+            bad += 1
+            print(f"regions({loc!r}, {flag}) = {got!r}, want {want!r}")
+    for loc, flag, want in ALSO_REMOTE:
+        got = splat.also_remote(loc, flag) if hasattr(splat, "also_remote") else None
+        if got != want:
+            bad += 1
+            print(f"also_remote({loc!r}, {flag}) = {got!r}, want {want!r}")
     for title, want in TRACK:
         got = splat.rule_track(title)
         if got != want:
@@ -2251,6 +2903,20 @@ def main() -> int:
         if got != want:
             bad += 1
             print(f"not_remote({where_}, {f!r}) = {got!r}, want {want!r}")
+    # A remote listing that names a city in a region still drops when its posting
+    # reads hybrid, and the stated reason says so rather than "an office the listing
+    # does not name" (review, 2026-12-17).
+    for loc, flag in NOT_REMOTE_NAMED:
+        w = splat.where(loc, flag)
+        got = (w, splat.not_remote({"where": w}, {"read": True, "mode": "hybrid"}))
+        if got != ("remote", True):
+            bad += 1
+            print(f"where/not_remote({loc!r}, {flag}) = {got!r}, want ('remote', True)")
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    stale = "office the listing does not name"
+    if stale in " ".join((splat.not_remote.__doc__ or "").split()) or stale in readme:
+        bad += 1
+        print(f"not_remote's docstring or README still gives the reason {stale!r}")
     for url, want in MIDDLEMAN_URLS:
         got = bool(splat.MIDDLEMAN.search(url))
         if got != want:
@@ -2292,10 +2958,11 @@ def main() -> int:
         if splat.norm(a) != splat.norm(b):
             bad += 1
             print(f"norm({a!r}) = {splat.norm(a)!r} != norm({b!r}) = {splat.norm(b)!r}")
-    total = (len(WHERE) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
+    total = (len(WHERE) + len(REGIONS) + len(TRACK) + len(TRACK_SEC_TOPIC) + len(TRACK_PM) + len(LEVEL_PM) + len(LEVEL) + len(NORM)
              + len(TECH_SOURCE) + len(APPLY_JEV) + len(MONEY) + len(ASHBY_PAY) + len(MOJIBAKE) + 4 + len(AGENCY) + len(FEDERAL) + 4 + reader_total
-             + board_total + auto_total + wd30_total
-             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS))
+             + board_total + auto_total + wd30_total + amazon_total + allor_total + reg_total + moved_total
+             + len(TRACK_SE) + len(LEVEL_SE) + len(READ_DUE) + len(se_subs) + 2 + len(FOLD_READ) + len(CROSS_CONFIRM) + len(NOT_PRESALES) + len(NOT_REMOTE) + len(MIDDLEMAN_URLS)
+             + len(ALSO_REMOTE) + speed_total + copy_total + len(NOT_REMOTE_NAMED) + 1)
     print(f"{total - bad}/{total} passed")
     return 1 if bad else 0
 

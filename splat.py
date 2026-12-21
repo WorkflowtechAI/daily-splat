@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The daily splat: cybersecurity, the infra and IT around it, the project,
 program and product managers of technology work, and the sales engineers who sell
-it, entry to senior, in the Pacific Northwest or remote from it. Built for the
-job-hunt cabal.
+it, entry to senior, in the Pacific Northwest, the US South, Northeast and
+Southwest, or remote in the US. Built for the job-hunt cabal.
 
 Runs once a day on the Foundry VPS (infra/daily-splat). Each run:
 
@@ -14,8 +14,8 @@ Runs once a day on the Foundry VPS (infra/daily-splat). Each run:
      cards link to is read directly too (auto_boards, from boards.json).
   2. FILTERS with rules: a title that reads as security, infra engineering, a
      technology project, program or product manager, or a sales engineer, a level
-     that is not intern/junior/director, and a location in WA/OR/ID or remote
-     within the US.
+     that is not intern/junior/director, and a location in Oregon, WA/ID, the
+     South, the Northeast or the Southwest (where()), or remote within the US.
   3. ASKS JEV (TypeSafe's typed classifier) what track and level each NEW
      posting is, so "Member of Technical Staff" lands and "Security Officer"
      at a warehouse does not. Answers are cached by posting, so a day costs
@@ -60,6 +60,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from bisect import bisect_left, bisect_right
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -247,26 +248,161 @@ FEDERAL = re.compile(
 # Oregon is the page's home (2026-10-21: 18 of 252 PNW rows were Oregon, all
 # Amazon, Intel or Nike), so it gets its own bucket. Vancouver, Camas and
 # Washougal are Portland metro and count with it. Whole words only: on
-# 2026-11-07 "Jerusalem" read as Salem and "Trenton, NJ" as Renton.
+# 2026-11-07 "Jerusalem" read as Salem and "Trenton, NJ" as Renton. The OR after
+# a town is the code only in capitals: "Springfield or Boston" lists two towns.
+_OR = r"(?:(?-i:OR)|oregon)"
 OR_CITY = re.compile(
     r"\b(?:portland|beaverton|hillsboro|tigard|tualatin|lake oswego|wilsonville|gresham|happy valley|"
     r"milwaukie|clackamas|oregon city|west linn|sherwood|forest grove|troutdale|vancouver,?\s*(wa|washington)|"
-    r"camas|washougal|salem|eugene|springfield,?\s*(or|oregon)|corvallis|albany,?\s*(or|oregon)|bend|"
-    r"redmond,?\s*(or|oregon)|medford|ashland,?\s*(or|oregon)|klamath falls|roseburg|grants pass|"
-    r"the dalles|hood river|prineville|hermiston|umatilla|boardman|pendleton|astoria|newport,?\s*(or|oregon))\b", re.I)
+    rf"camas|washougal|salem|eugene|springfield,?\s*{_OR}|corvallis|albany,?\s*{_OR}|bend|"
+    rf"redmond,?\s*{_OR}|medford|ashland,?\s*{_OR}|klamath falls|roseburg|grants pass|"
+    rf"the dalles|hood river|prineville|hermiston|umatilla|boardman|pendleton|astoria|newport,?\s*{_OR})\b", re.I)
 PNW_CITY = re.compile(
     r"\b(?:seattle|bellevue|redmond|kirkland|bothell|everett|tacoma|olympia|spokane|renton|issaquah|"
     r"lynnwood|tukwila|sammamish|woodinville|mukilteo|bellingham|richland|kennewick|pullman|"
     r"boise|meridian|nampa|coeur d.alene|idaho falls|puget sound)\b", re.I)
 PNW_STATE = re.compile(r"\bwashington\b|\boregon\b|\bidaho\b", re.I)
 OR_STATE = re.compile(r"\boregon\b", re.I)
-# Only the shapes a state code actually takes in a location: ", WA", "US-WA",
-# "WA 98101". A bare " OR " is the English word ("NY OR US Remote" was read as
-# Oregon on 2026-10-03). Case-sensitive on purpose.
-PNW_ABBR = re.compile(r"(?:,\s*|\bUSA?\s*-\s*|\bUSA?-)(WA|OR|ID)\b|\b(WA|OR|ID)\s+\d{5}\b")
-OR_ABBR = re.compile(r"(?:,\s*|\bUSA?\s*-\s*|\bUSA?-)OR\b|\bOR\s+\d{5}\b")
-# A segment that names DC, or Washington as a street, is not Washington State.
-NOT_WA_STATE = re.compile(r"\bd\.?\s?c\.?\b|district of columbia|washington\s+(st|street|ave|avenue|blvd|rd|road)\b", re.I)
+# The state named after a city ("Bend, Oregon", "Kent, Washington, USA"). Another
+# state in the same segment does not veto this shape, except for a code right
+# after Washington or Idaho (PNW_NAMED, below STATE_CODES).
+OR_NAMED = re.compile(r",\s*oregon\b", re.I)
+
+
+def _code_shape(codes: str, after_name: bool = False) -> re.Pattern:
+    """Only the shapes a state code actually takes in a location: ", WA", "US-WA",
+    "WA 98101", and "WA, United States" at the start of a segment. A bare " OR " is
+    the English word ("NY OR US Remote" was read as Oregon on 2026-10-03).
+    Case-sensitive on purpose. after_name: ", XX" counts only after a city name
+    ("Sterling, VA"), never after another code ("SF, NY, Seattle")."""
+    comma = r"(?<=[a-z.)])\s*,\s*" if after_name else r",\s*"
+    return re.compile(rf"(?:{comma}|\bUSA?\s*-\s*)({codes})\b|\b({codes})\s+\d{{5}}\b|"
+                      rf"^\s*({codes})\s*,\s*(?:United States|USA?\b|U\.S\.)")
+
+
+def _claim_shapes(codes: str) -> tuple[re.Pattern, re.Pattern, re.Pattern]:
+    """The shapes that tie a state code to one city, for _unclaimed: the code
+    after it ("Austin, TX"), the code and a ZIP ("Sterling, VA 20166"), and the
+    code before it ("US-TX-Austin"). Case-sensitive, as _code_shape."""
+    return (re.compile(rf",\s*(?:{codes})\b"), re.compile(rf"\b(?:{codes})\s+\d{{5}}\b"),
+            re.compile(rf"\bUSA?\s*-\s*(?:{codes})\b"))
+
+
+PNW_ABBR = _code_shape("WA|OR|ID")
+OR_ABBR = _code_shape("OR")
+# Every other state and DC. LA is also Los Angeles ("SF, LA, NYC"), so it counts
+# as Louisiana only after a city name ("Baton Rouge, LA"), never after another code.
+STATE_CODES = ("AL AK AZ AR CA CO CT DE DC FL GA HI IL IN IA KS KY ME MD MA MI MN MS MO MT NE NV NH NJ "
+               "NM NY NC ND OH OK PA RI SC SD TN TX UT VT VA WV WI WY").split()
+# The namesake veto by code: another state's code claims the city it is tied to
+# (_unclaimed), and an Oregon or WA/ID name in that city is that state's town.
+OTHER_CLAIMS = _claim_shapes("|".join(STATE_CODES + ["LA"]))
+# ", Washington" or ", Idaho" with another state's code right after it is a town
+# there: "Suburban Ford of Romeo, Washington, MI 48095" (Lithia, 2026-12-17),
+# "Store 12, Washington, PA 15301". The code is case-sensitive, so "Seattle,
+# Washington in person" stays WA.
+PNW_NAMED = re.compile(rf",\s*(?:washington|idaho)\b(?!\s*,?\s*(?-i:{'|'.join(STATE_CODES + ['LA'])})\b)", re.I)
+STATE_NAMES = {
+    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+    "connecticut": "CT", "delaware": "DE", "district of columbia": "DC", "florida": "FL", "georgia": "GA",
+    "hawaii": "HI", "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY",
+    "louisiana": "LA", "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI",
+    "minnesota": "MN", "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
+    "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+    "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "pennsylvania": "PA", "rhode island": "RI",
+    "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT",
+    "vermont": "VT", "virginia": "VA", "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY",
+}
+_STATE_NAME_RE = "|".join(sorted(STATE_NAMES, key=len, reverse=True))
+
+
+def fold_get(table: dict, text: str):
+    """table's value for text that a re.I pattern built from table's lowercase
+    keys matched, or None. re.I folds a few letters str.lower() keeps ("Texaſ"
+    matches texas, "Vİrginia" virginia), so a key the plain lookup misses is
+    matched the way the pattern matched it; a KeyError there stopped the run."""
+    hit = table.get(text.lower())
+    if hit is None:
+        hit = next((v for k, v in table.items() if re.fullmatch(re.escape(k), text, re.I)), None)
+    return hit
+# A state name that is a street ("1600 Pennsylvania Ave", "New York Avenue") names no state.
+STATE_STREET = re.compile(rf"\b(?:{_STATE_NAME_RE})\s+(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|"
+                          rf"way|pl|place|ln|lane|pkwy|parkway)\b\.?", re.I)
+# A PNW city or state name with another state's name after it: "Hillsboro,
+# Texas", "Fort Washington, Maryland". Up to three words may sit between them,
+# as in "Washington Park, Arizona", "Washington Township, New Jersey" and "North
+# Richland Hills, Texas", but never "or" or "and": "Seattle, WA or Austin, Texas"
+# lists two places. New York is also a city in lists like "San Francisco,
+# Seattle, New York", so it counts only with the country after it ("Astoria, New
+# York, USA") or as the second half of a two-part segment, USAJOBS's shape
+# ("Medford, New York"). A word is letters, dots and apostrophes, and only spaces
+# and hyphens part words, so the two share no character and each text has one
+# split: with "-" in both, "Seattle" and 112 hyphens took 142 s (review, 2026-12-17).
+_NAMESAKE_WORDS = r"(?:[\s-]+(?!or\b|and\b)[A-Za-z.']+){0,3}"
+_PNW_WORD = rf"(?:{OR_CITY.pattern}|{PNW_CITY.pattern}|{PNW_STATE.pattern}){_NAMESAKE_WORDS}\s*,\s*"
+NAMESAKE = re.compile(
+    rf"{_PNW_WORD}(?:(?!new york\b)(?:{_STATE_NAME_RE})\b(?!\s+city)|new york\s*,\s*(?:USA?|United States|U\.S\.?)\s*$)|"
+    rf"^\s*{_PNW_WORD}new york\s*$", re.I)
+# Another state leading the segment before a dash: "WI-West Bend" (Foorilla,
+# 2026-12-17), "US - Texas - North Richland Hills". A veto only: "TX-Dallas" places
+# no row on its own.
+LEAD_OTHER = re.compile(rf"^\s*(?:USA?\s*-\s*)?(?:(?-i:{'|'.join(STATE_CODES + ['LA'])})|{_STATE_NAME_RE})\s*-", re.I)
+
+
+# Where one listed place ends and the next begins.
+PLACE_BREAK = re.compile(r"[,/&()|·;\n]|\b(?:or|and)\b", re.I)
+
+
+def _last_end(ends: list[int], pos: int) -> int:
+    """The last of the sorted break ends at or before pos, or the segment's start."""
+    i = bisect_right(ends, pos)
+    return ends[i - 1] if i else 0
+
+
+def _unclaimed(seg: str, shapes: tuple) -> str:
+    """seg with the city each state code is tied to blanked out, so a name there
+    reads as that state's town while a name in another listed place still counts:
+    "Seattle or Austin, TX" keeps Seattle, "Winston-Salem, NC" loses Salem. The
+    city runs from ", XX" back to the last break, or from "US-XX-" on to the next.
+    A code with a ZIP ends a postal address, so it claims back past commas to the
+    last other break: the dealer in "Rolls-Royce Motor Cars Washington, Sterling,
+    VA 20166" is in Virginia."""
+    after, address, before = shapes
+    breaks = [(m.start(), m.end()) for m in PLACE_BREAK.finditer(seg)]
+    starts, ends = [a for a, _ in breaks], [b for _, b in breaks]
+    join_ends = [b for a, b in breaks if seg[a] != ","]
+    spans = [(_last_end(ends, m.start()), m.start()) for m in after.finditer(seg)]
+    spans += [(_last_end(join_ends, m.start()), m.start()) for m in address.finditer(seg)]
+    for m in before.finditer(seg):
+        i = bisect_left(starts, m.end())
+        spans.append((m.end(), starts[i] if i < len(starts) else len(seg)))
+    out, at = [], 0
+    for a, b in sorted(spans):
+        if b > at:
+            a = max(a, at)
+            out += [seg[at:a], " " * (b - a)]
+            at = b
+    return "".join(out) + seg[at:]
+
+
+def bare_text(seg: str) -> str:
+    """The part of a segment where a bare Oregon or WA/ID city or state name
+    counts. None of it when another state's name follows the PNW name or leads
+    the segment before a dash ("Hillsboro, Texas", "WI-West Bend"); else all but
+    the cities other states' codes claim. "Winston-Salem, NC", "Portland, TX",
+    "Astoria, NY" and "Washington, PA" read as Oregon or WA/ID until 2026-12-17."""
+    if LEAD_OTHER.search(seg) or NAMESAKE.search(STATE_STREET.sub(" ", seg)):
+        return ""
+    return _unclaimed(seg, OTHER_CLAIMS)
+
+
+# The DC area by names that carry no state (review, 2026-12-17: these read as WA).
+DC_AREA = (r"\bwashington\s+navy\s+yard\b|\bgreater\s+washington\b|\bwashington\s+metro(?:politan)?\b|"
+           r"\bwashington\s+dulles\b")
+# A segment that names DC or the DC area, Washington as a street, or Port or Fort
+# Washington (New York, Maryland, Pennsylvania) is not Washington State.
+NOT_WA_STATE = re.compile(r"\bd\.?\s?c\.?\b|district of columbia|washington\s+(st|street|ave|avenue|blvd|rd|road)\b|"
+                          rf"\b(?:port|fort)\s+washington\b|{DC_AREA}", re.I)
 # Same-named cities elsewhere.
 NOT_PNW_CITY = re.compile(r"portland,?\s*(me\b|maine)|meridian,?\s*(ms\b|mississippi)|everett,?\s*(ma\b|mass)|"
                           r"bellevue,?\s*(ne\b|nebraska)|richland,?\s*(ms\b|mississippi)|"
@@ -287,51 +423,192 @@ US = re.compile(
 # place, and then the place has to be in the US.
 REMOTE_NOISE = re.compile(r"remote|anywhere|work from home|\bwfh\b|distributed|virtual|telecommute|"
                           r"flexible|fully|eligible|office|first|only|friendly|\bor\b|\band\b|\bin\b|[^a-z]+", re.I)
+# New Mexico and New England are not Mexico and England, and Indiana and Indian
+# Trail, NC are not India.
 NOT_US = re.compile(
-    r"canada|mexico|brazil|argentina|colombia|chile|peru|latam|latin america|europe|\beu\b|emea|"
-    r"united kingdom|\buk\b|england|ireland|germany|france|spain|portugal|netherlands|poland|"
-    r"romania|ukraine|israel|india|pakistan|philippines|apac|asia|australia|new zealand|japan|"
+    r"canada|(?<!new )mexico|brazil|argentina|colombia|chile|peru|latam|latin america|europe|\beu\b|emea|"
+    r"united kingdom|\buk\b|(?<!new )england|ireland|germany|france|spain|portugal|netherlands|poland|"
+    r"romania|ukraine|israel|\bindia\b|pakistan|philippines|apac|asia|australia|new zealand|japan|"
     r"singapore|africa|nigeria|kenya|egypt|turkey|vietnam|indonesia|china|korea|taiwan|"
     r"emirates|\buae\b|dubai|saudi|qatar|bahrain|switzerland|austria|belgium|sweden|norway|denmark|"
     r"finland|italy|greece|czech|hungary|bulgaria|serbia|croatia|estonia|latvia|lithuania|malaysia|"
     r"thailand|bangladesh|sri lanka|costa rica|guatemala|uruguay|paraguay|venezuela|ecuador|bolivia", re.I)
 
+# The local regions past the PNW (2026-12-17), by state: the Census South with DC,
+# the Census Northeast, and the Southwest as Arizona, New Mexico and Nevada.
+REGION_STATES = {
+    "northeast": "CT ME MA NH RI VT NJ NY PA",
+    "south": "DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX",
+    "southwest": "AZ NM NV",
+}
+REGION_OF = {code: z for z, codes in REGION_STATES.items() for code in codes.split()}
+# Every local zone, in the order a row that names several goes under: Oregon,
+# then WA/ID, then the new regions. A remote row stays remote unless it names
+# Oregon, Washington or Idaho.
+LOCAL_ZONES = ("oregon", "pnw", "northeast", "south", "southwest")
+REGION_ABBR = _code_shape("|".join(c for c in REGION_OF if c != "LA"))
+LA_ABBR = _code_shape("LA", after_name=True)
+# Any state's code, for "a code outranks a name": "Delaware, OH", "Florida, NY".
+ANY_ABBR = _code_shape("|".join(c for c in STATE_CODES + ["WA", "OR", "ID"]))
+ANY_CLAIMS = _claim_shapes("|".join(STATE_CODES + ["LA", "WA", "OR", "ID"]))
+ANY_NAME = re.compile(rf"\b(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b", re.I)
+REGION_NAME = re.compile(rf"\b({'|'.join(n for n in sorted(STATE_NAMES, key=len, reverse=True) if STATE_NAMES[n] in REGION_OF)})\b",
+                         re.I)
+STATE_TOWN = re.compile(rf"\b(?:{_STATE_NAME_RE})(?=\s*,\s*(?:{_STATE_NAME_RE}|oregon|washington|idaho)\b)", re.I)
+DC_NAME = re.compile(rf"\bwashington,?\s*d\.?\s?c\b|\bd\.c\.|{DC_AREA}", re.I)
+# Codes that are also countries' (Germany, Argentina, Morocco, Panama, Moldova,
+# Gabon, Azerbaijan, Seychelles). A segment that names a place abroad never takes
+# them: "Berlin, DE" is not Delaware, "United Kingdom, Edinburgh, SC" not South Carolina.
+COUNTRY_CODES = {"DE", "AR", "MA", "PA", "MD", "GA", "AZ", "SC"}
+FOREIGN_CITY = re.compile(r"\b(?:berlin|munich|münchen|hamburg|frankfurt|cologne|köln|stuttgart|düsseldorf|"
+                          r"buenos aires|casablanca|rabat|marrakech|marrakesh|tangier|chisinau|chișinău|"
+                          r"baku|tbilisi|batumi|libreville)\b", re.I)
+# Big cities whose names are nowhere else a job would be, read only when the
+# segment names no state. Never a name that is also an Oregon, Washington or
+# Idaho town (Dallas, Albany, Salem, Springfield, Lebanon, Newport, Medford...):
+# those need their state. Arlington, VA and Mesa, AZ come in by their codes.
+REGION_CITY = {
+    "northeast": re.compile(r"\b(?:new york city|nyc|manhattan|brooklyn|boston|philadelphia|pittsburgh)\b", re.I),
+    "south": re.compile(r"\b(?:atlanta|miami|houston|austin|san antonio|raleigh|durham|charlotte|nashville|"
+                        r"tampa|orlando)\b", re.I),
+    "southwest": re.compile(r"\b(?:phoenix|scottsdale|tempe|chandler|albuquerque|las vegas|reno|tucson)\b", re.I),
+}
+
+
+def region_zones(seg: str) -> set[str]:
+    """The new regions one segment of a location names: by every state code and
+    every state name or DC it holds, else by a big city when it names no state at
+    all. "Seattle, WA or Austin, Texas" names Texas by name beside a WA code."""
+    # A segment that names a country abroad takes no state code: "Chennai, TN,
+    # India" is not Tennessee, nor "Bogota, DC, Colombia" DC. A country's name
+    # that is itself the town a code is tied to is that town ("Mexico, NY").
+    abroad = bool(NOT_US.search(_unclaimed(seg, ANY_CLAIMS)))
+    # A city abroad loses only the codes that are also countries' ("Berlin, DE");
+    # "Berlin, CT" and "Hamburg, NY" are towns here.
+    city_abroad = bool(FOREIGN_CITY.search(seg))
+    codes = set() if abroad else {g for m in REGION_ABBR.finditer(seg) for g in m.groups() if g}
+    if LA_ABBR.search(seg) and not abroad:
+        codes.add("LA")
+    if city_abroad:
+        codes -= COUNTRY_CODES
+    zones = {REGION_OF[c] for c in codes}
+    if abroad or city_abroad:
+        return zones
+    # A state name in the city a code is tied to is a town in the code's state
+    # ("Florida, NY", "Delaware, OH"), and one right before another state's name
+    # is a town there ("Nevada, Missouri, USA").
+    named = STATE_TOWN.sub(" ", STATE_STREET.sub(" ", _unclaimed(seg, ANY_CLAIMS)))
+    zones |= {REGION_OF[c] for m in REGION_NAME.finditer(named) if (c := fold_get(STATE_NAMES, m.group(1))) in REGION_OF}
+    if DC_NAME.search(named):
+        zones.add("south")
+    if zones or ANY_ABBR.search(seg) or LA_ABBR.search(seg) or ANY_NAME.search(named):
+        return zones
+    return {z for z, rx in REGION_CITY.items() if rx.search(seg)}
+
+
+@lru_cache(maxsize=1 << 16)
+def places(location: str) -> tuple[str, ...]:
+    """Every local zone a location names, in LOCAL_ZONES order. One segment at a
+    time: "Seattle, WA | Washington, DC" is PNW by its first segment, and the DC
+    in the second must not veto it. A new region counts only from a segment that
+    does not say remote: "Seattle | Remote - Texas" is WA/ID alone. A job remote
+    as a whole loses its new regions in regions(), which knows the remote flag."""
+    found: set[str] = set()
+    for seg in re.split(r"[;|\n]", location or ""):
+        z = pnw_zone(seg)
+        if z:
+            found.add(z)
+        if not REMOTE.search(seg):
+            found |= region_zones(seg)
+    return tuple(z for z in LOCAL_ZONES if z in found)
+
+
+def pnw_zone(seg: str) -> str | None:
+    """'oregon', 'pnw' or None for one segment of a location."""
+    if NOT_PNW_CITY.search(seg):
+        return None
+    # A city name in a segment that names another country is a namesake
+    # abroad. A state name or code still counts.
+    city = not NOT_US.search(seg)
+    # A bare city or state name counts only outside another state's namesakes
+    # (bare_text); a code or a ", Oregon" after a city counts anywhere.
+    bare = bare_text(seg)
+    wa_ok = not NOT_WA_STATE.search(seg)
+    if OR_ABBR.search(seg) or OR_NAMED.search(seg) or (city and OR_CITY.search(bare)) or OR_STATE.search(bare):
+        return "oregon"
+    if PNW_ABBR.search(seg) or (wa_ok and PNW_NAMED.search(seg)) or (city and PNW_CITY.search(bare)):
+        return "pnw"
+    if wa_ok and PNW_STATE.search(bare):
+        return "pnw"
+    return None
+
 
 def where(location: str, remote_flag: bool = False) -> str | None:
-    """'oregon', 'pnw' (WA/ID), 'remote', or None. Local wins: a PNW hybrid that
-    also allows remote is local, and a role listed in Seattle and Portland is Oregon's."""
+    """'oregon', 'pnw' (WA/ID), 'remote', 'northeast', 'south', 'southwest', or
+    None. Oregon and WA/ID win over remote: a PNW hybrid that also allows remote is
+    local, and a role listed in Seattle and Portland is Oregon's. A remote row that
+    names a place in the new regions stays remote ("Remote - Texas", Foorilla's
+    "Dallas, TX (remote) · United States"); only an on-site or hybrid place there
+    is local. A row in several new regions goes under the first of northeast,
+    south, southwest, so a source that reorders its places never moves the row."""
     loc = location or ""
-    # One segment at a time: "Seattle, WA | Washington, DC" is PNW by its first
-    # segment, and the DC in the second must not veto it.
-    pnw = False
-    for seg in re.split(r"[;|\n]", loc):
-        if NOT_PNW_CITY.search(seg):
-            continue
-        # A city name in a segment that names another country is a namesake
-        # abroad. A state name or code still counts.
-        city = not NOT_US.search(seg)
-        if (city and OR_CITY.search(seg)) or OR_ABBR.search(seg) or OR_STATE.search(seg):
-            return "oregon"
-        if (city and PNW_CITY.search(seg)) or PNW_ABBR.search(seg):
-            pnw = True
-        elif PNW_STATE.search(seg) and not NOT_WA_STATE.search(seg):
-            pnw = True
-    if pnw:
-        return "pnw"
+    zones = places(loc)
+    if zones and zones[0] in ("oregon", "pnw"):
+        return zones[0]
+    if is_remote(loc, remote_flag):
+        return "remote"
+    return zones[0] if zones else None
+
+
+def is_remote(loc: str, remote_flag: bool) -> bool:
+    """A remote US row by its words, or by the source's remote flag when the text
+    is the country or nothing but remote words."""
     said_remote = bool(REMOTE.search(loc))
     if not (said_remote or remote_flag):
-        return None
+        return False
     if not said_remote:
         # Flag only: the text is a place. Trust it when that place is the country.
-        return "remote" if US_COUNTRY.search(loc) or not REMOTE_NOISE.sub("", loc) else None
+        # A flag on a city ("New York City", Ashby isRemote) leaves the city's region.
+        return bool(US_COUNTRY.search(loc) or not REMOTE_NOISE.sub("", loc))
     if US.search(loc) or (WORLD.search(loc) and not NOT_US.search(loc)):
-        return "remote"
-    # A remote flag on a posting whose location names a city (Ashby marks
-    # "NL-Amsterdam" and "New York City" isRemote) is not remote from here.
-    # Only a location that is nothing but remote words passes without a US mention.
-    if not REMOTE_NOISE.sub("", loc) and not NOT_US.search(loc):
-        return "remote"
-    return None
+        return True
+    # A new-region place in a segment that says remote is a US mention too:
+    # "Remote · Austin, TX". Not one in another segment ("Austin, TX; Remote - Canada").
+    segs = re.split(r"[;|\n]", loc)
+    if any(REMOTE.search(seg) and region_zones(seg) for seg in segs):
+        return True
+    # A segment that is nothing but remote words beside a US place, the same by
+    # code as by name: "Austin, TX; Remote" is remote like "Austin, Texas; Remote".
+    if (any(REMOTE.search(seg) and not REMOTE_NOISE.sub("", seg) for seg in segs) and places(loc)
+            and not NOT_US.search(loc)):
+        return True
+    # A remote flag on a posting whose location names a city abroad (Ashby marks
+    # "NL-Amsterdam" isRemote) is not remote from here. Only a location that is
+    # nothing but remote words passes without a US mention.
+    return bool(not REMOTE_NOISE.sub("", loc) and not NOT_US.search(loc))
+
+
+def regions(location: str, remote_flag: bool = False) -> list[str]:
+    """Every local zone a local row names, when that is more than its where: a
+    Seattle role also listed in Austin shows under WA & ID and South. A remote
+    job (is_remote, by its words or a trusted flag) never shows under the new
+    regions: one that names Oregon or WA/ID is local there (also_remote) and
+    keeps only those two. Empty for a remote row and for a row in one zone."""
+    loc = location or ""
+    zones = places(loc)
+    if where(loc, remote_flag) not in LOCAL_ZONES:
+        return []
+    if is_remote(loc, remote_flag):
+        zones = tuple(z for z in zones if z in ("oregon", "pnw"))
+    return list(zones) if len(zones) > 1 else []
+
+
+def also_remote(location: str, remote_flag: bool = False) -> bool:
+    """A remote job that shows under Oregon or WA/ID because it names one, so the
+    Remote filter finds it too: "US-OR-Remote", or Providence's remote postings
+    whose flag is set and whose places list WA and OR among other states."""
+    loc = location or ""
+    return where(loc, remote_flag) in ("oregon", "pnw") and is_remote(loc, remote_flag)
 
 
 # Data and ML platforms say "platform" and "infrastructure" too, and are not
@@ -1242,7 +1519,9 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
                     continue
                 seen.add(path)
                 loc = j.get("locationsText") or ""
-                if zone is None and not where(loc):
+                # Every all_oregon job is in Oregon: "Phoenix" or "Durham" alone is the
+                # Oregon town, not Arizona's or North Carolina's.
+                if zone is None and where(loc) != "oregon":
                     loc = f"{loc}, Oregon" if loc and not re.match(r"\d+ Locations", loc) else "Oregon"
                 out.append(posting(title=j.get("title"), company=name,
                                    url=f"https://{tenant}.{host}.myworkdayjobs.com/{site}{path}",
@@ -1253,9 +1532,45 @@ def src_workday(tenant: str, host: str, site: str, name: str, mode: str = "searc
     return out
 
 
+def amazon_location(j: dict) -> str:
+    """Every place an amazon.jobs listing names, its first-listed place first, so
+    where() reads them all. normalized_location alone is the first place only: on
+    2026-12-17, 152 rows from the WA, OR and ID searches that pass the rules named
+    Seattle or Portland further down their list and were dropped as Dallas or Austin."""
+    first = j.get("normalized_location") or j.get("location") or ""
+    places = [first] if first else []
+    for x in j.get("locations") or []:
+        try:
+            d = json.loads(x) if isinstance(x, str) else x
+        except ValueError:
+            continue
+        name = d.get("normalizedLocation") if isinstance(d, dict) else None
+        if name and name not in places:
+            places.append(name)
+    return "; ".join(places)
+
+
+# The searches' state lists. Each PNW state alone, so each keeps its own 1,000-row
+# cap; each new region in one call, since normalized_state_name[] takes several
+# states and ORs them (probed 2026-12-17: 7 South states for "security" gave 2,681
+# hits against 3,462 summed one state at a time, the rest jobs listed in two).
+# "District of Columbia" is the name the API answers to.
+AMAZON_STATES = (
+    ("Washington", ("Washington",)), ("Oregon", ("Oregon",)), ("Idaho", ("Idaho",)),
+    ("Northeast", ("Connecticut", "Maine", "Massachusetts", "New Hampshire", "Rhode Island", "Vermont", "New Jersey",
+                   "New York", "Pennsylvania")),
+    ("South", ("Delaware", "District of Columbia", "Florida", "Georgia", "Maryland", "North Carolina",
+               "South Carolina", "Virginia", "West Virginia", "Alabama", "Kentucky", "Mississippi", "Tennessee",
+               "Arkansas", "Louisiana", "Oklahoma", "Texas")),
+    ("Southwest", ("Arizona", "New Mexico", "Nevada")),
+)
+# What a source wants in its run stats beyond rows (main adds it to stats[sid]).
+SOURCE_NOTES: dict[str, dict] = {}
+
+
 def src_amazon() -> list[dict]:
-    out, seen = [], set()
-    for state in ("Washington", "Oregon", "Idaho"):
+    out, seen, capped = [], set(), []
+    for area, states in AMAZON_STATES:
         for q in ("security", "systems engineer", "systems development engineer", "devops",
                   "site reliability", "cloud engineer", "infrastructure", "network engineer", "cloud support engineer",
                   "it support", "data center technician", "system administrator",
@@ -1268,9 +1583,15 @@ def src_amazon() -> list[dict]:
                   # consultants and TAMs, which the rules drop).
                   "solutions architect", "solutions engineer"):
             offset = 0
-            while offset < 1000:
-                params = {"base_query": q, "normalized_country_code[]": "USA", "normalized_state_name[]": state,
-                          "result_limit": 100, "offset": offset, "sort": "recent"}
+            while True:
+                if offset >= 1000:
+                    # The newest 1,000 only (WA "security" had 1,687 on 2026-12-17): say so.
+                    if int(d.get("hits") or 1001) > 1000:
+                        capped.append(f"{q} in {area}")
+                    break
+                params = [("base_query", q), ("normalized_country_code[]", "USA"),
+                          *[("normalized_state_name[]", s) for s in states],
+                          ("result_limit", 100), ("offset", offset), ("sort", "recent")]
                 d = http_json("https://www.amazon.jobs/en/search.json?" + urllib.parse.urlencode(params))
                 rows = d.get("jobs") or []
                 for j in rows:
@@ -1279,7 +1600,7 @@ def src_amazon() -> list[dict]:
                     seen.add(j.get("id_icims"))
                     out.append(posting(title=j.get("title"), company=j.get("company_name") or "Amazon",
                                        url="https://www.amazon.jobs" + (j.get("job_path") or ""),
-                                       location=j.get("normalized_location") or j.get("location") or "",
+                                       location=amazon_location(j),
                                        posted=iso(j.get("posted_date")),
                                        desc=text((j.get("description_short") or "") + " " + (j.get("basic_qualifications") or "")),
                                        body=body_text("<p>".join(j.get(k) or "" for k in (
@@ -1292,6 +1613,12 @@ def src_amazon() -> list[dict]:
     # which is also what norm() folds Foorilla's "Amazon.com" copy of a role into.
     for p in out:
         p["company"] = "Amazon"
+        # Until 2026-12-17 the row's place was the first-listed one only, and Jev's
+        # key holds the place as written: carry_jev reuses the answer cached under it.
+        first = p["location"].split("; ", 1)[0]
+        if first != p["location"]:
+            p["jev_prev"] = jev_key({**p, "location": first})
+    SOURCE_NOTES["amazon"] = {"capped": capped}
     return out
 
 
@@ -1368,9 +1695,13 @@ def src_foorilla() -> list[dict]:
 def src_workable() -> list[dict]:
     """Workable's cross-employer search (jobs.workable.com), no key. It is where the
     small Portland employers are (Energy Trust, Galois, local MSPs). Its matching is
-    loose, so the title rules do the real filtering."""
+    loose, so the title rules do the real filtering. Since 2026-12-17 it also
+    searches one big metro or two in each new region; Workable searches a radius
+    around each ("New York, New York" returned Jersey City and the Bronx)."""
     out, seen = [], set()
-    for loc in ("Portland, Oregon", "Salem, Oregon", "Eugene, Oregon", "Bend, Oregon", "Seattle, Washington"):
+    for loc in ("Portland, Oregon", "Salem, Oregon", "Eugene, Oregon", "Bend, Oregon", "Seattle, Washington",
+                "New York, New York", "Washington, District of Columbia", "Atlanta, Georgia", "Austin, Texas",
+                "Phoenix, Arizona"):
         for q in ("security", "cyber", "systems administrator", "network engineer", "cloud engineer", "devops",
                   "help desk", "IT support", "infrastructure", "IT specialist",
                   "project manager", "program manager", "product manager",
@@ -1472,7 +1803,16 @@ def src_providence() -> list[dict]:
 # management (the federal cyber, sysadmin, network and help desk jobs), 0854
 # computer engineering, 1550 computer science, 0391 telecommunications.
 USAJOBS_SERIES = "2210;0854;1550;0391"
-USAJOBS_PLACES = ("Oregon", "Washington", "Idaho")
+# One search a state: the PNW, then the South (DC, Maryland and Virginia are the
+# federal IT market), the Northeast and the Southwest (2026-12-17). DC by its
+# state name; "Washington" is Washington State's search.
+USAJOBS_PLACES = ("Oregon", "Washington", "Idaho",
+                  "District of Columbia", "Maryland", "Virginia", "Delaware", "Florida", "Georgia", "North Carolina",
+                  "South Carolina", "West Virginia", "Alabama", "Kentucky", "Mississippi", "Tennessee", "Arkansas",
+                  "Louisiana", "Oklahoma", "Texas",
+                  "Connecticut", "Maine", "Massachusetts", "New Hampshire", "Rhode Island", "Vermont", "New Jersey",
+                  "New York", "Pennsylvania",
+                  "Arizona", "New Mexico", "Nevada")
 # GS grade to the rules' level hint: GS-7 and under hire at entry, GS-13 and up senior.
 USAJOBS_PAY = {"PA": "/yr", "PER YEAR": "/yr", "PH": "/hr", "PER HOUR": "/hr"}
 
@@ -1679,7 +2019,7 @@ def src_usajobs() -> list[dict]:
     out, seen = [], set()
     for q in queries:
         page = 1
-        while page <= 20:  # 500 a page; the IT series in three states and remote is far less
+        while page <= 20:  # 500 a page; the IT series in one state in 30 days is far less
             params = {**q, "JobCategoryCode": USAJOBS_SERIES, "HiringPath": "public", "DatePosted": MAX_AGE_DAYS,
                       "ResultsPerPage": 500, "Page": page, "Fields": "Full"}
             d = http_json("https://data.usajobs.gov/api/search?" + urllib.parse.urlencode(params), headers=headers)
@@ -1992,6 +2332,17 @@ JEV_VERSION = "v5"
 def jev_key(p: dict) -> str:
     raw = f"{JEV_VERSION}|{p['title']}|{p['company']}|{p['location']}".lower()
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
+
+
+# Jev and the reader each stop at a per-run cap, and the rest waits a day. Oregon
+# and WA/ID rows go first, then the new regions, then remote, so a busy day cuts
+# the home market last.
+ZONE_RANK = {"oregon": 0, "pnw": 0, "northeast": 1, "south": 1, "southwest": 1}
+
+
+def by_zone(items: list, row=lambda x: x) -> list:
+    """items in ZONE_RANK order, source order within a rank. row: the row of an item."""
+    return sorted(items, key=lambda x: ZONE_RANK.get(row(x).get("where"), 2))
 
 
 # Jev down must not cost the run (review, 2026-11-09: retries held the slots and an
@@ -2425,7 +2776,7 @@ def years_from_text(body: str) -> int | None:
     body = body or ""
     cut = PREFERRED.search(body)
     for part in ((body[:cut.start()], body[cut.start():]) if cut else (body,)):
-        hits = sorted((m.start(), m.end(), int(m[1]) if m[1].isdigit() else NUM_WORD[m[1].lower()])
+        hits = sorted((m.start(), m.end(), int(m[1]) if m[1].isdigit() else fold_get(NUM_WORD, m[1]))
                       for rx in YEARS for m in rx.finditer(part))
         for start, end, n in hits:
             # About-us lines ("With over 10 years of experience, we...") and degree
@@ -2465,8 +2816,8 @@ def office_days(body: str) -> int | None:
             e = CLAUSE.search(line, m.end())
             if AT_HOME.search(line[(starts[-1] if starts else 0):(e.start() if e else len(line))]):
                 continue
-            w = (m[1] or m[2]).lower()
-            return NUM_WORD.get(w) or int(w)
+            w = m[1] or m[2]
+            return fold_get(NUM_WORD, w) or int(w)
     return None
 
 
@@ -2777,13 +3128,15 @@ def not_presales(p: dict, f: dict | None, tech_employer: bool) -> str | None:
 
 
 def not_remote(p: dict, f: dict | None) -> bool:
-    """A row on the page only as remote whose own posting says it is not: the
-    employer's text or ATS field says hybrid or onsite (the reader's `mode`; an
-    aggregator's own remote label never sets hybrid or onsite). That job is in an
-    office somewhere outside the PNW, so it is not for this page. On 2026-11-11, 53
-    of 984 remote rows, 46 of them Foorilla's remote flag ("Analyst I, Falcon
-    Complete GovCloud (Hybrid)" listed as "USA - Remote"). A PNW row stays: it is
-    local whatever its mode."""
+    """A row on the page only as remote (where "remote") whose own posting says it
+    is not: the employer's text or ATS field says hybrid or onsite (the reader's
+    `mode`; an aggregator's own remote label never sets hybrid or onsite). Kept,
+    it would list an office job under Remote US, and its where comes from the
+    listing, not the posting, so it drops rather than moving to a city the listing
+    names: "Austin, TX (Remote)" read as hybrid goes too. On 2026-11-11, 53 of 984
+    remote rows, 46 of them Foorilla's remote flag ("Analyst I, Falcon Complete
+    GovCloud (Hybrid)" listed as "USA - Remote"). A local row (Oregon, WA/ID or a
+    new region) stays: it is local whatever its mode."""
     return p.get("where") == "remote" and bool(f) and f.get("mode") in ("hybrid", "onsite")
 
 
@@ -3085,6 +3438,62 @@ def drop_board_copies(cands: dict) -> int:
     return gone
 
 
+AMAZON_JOB = re.compile(r"^https?://(?:www\.)?amazon\.jobs/(?:[a-z]{2}(?:-[a-z]{2})?/)?jobs/(\d+)", re.I)
+
+
+def posting_link(url: str | None) -> str:
+    """One key per posting, however its link is spelled: the board posting
+    (board_key), the Workday posting (wd_posting), Amazon's job id (the slug
+    after it follows the title, which Amazon edits), else the link less its
+    fragment, a trailing slash, "www." and the case of its scheme and host."""
+    url = (url or "").strip()
+    if bk := board_key(url):
+        return f"{bk[0]}/{bk[1]}"
+    if wk := wd_posting(url):
+        return f"workday:{wk[0]}/{wk[1]}"
+    if m := AMAZON_JOB.match(url):
+        return f"amazon:{m[1]}"
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = (u.hostname or "").removeprefix("www.")
+    except ValueError:
+        return url
+    return urllib.parse.urlunsplit((u.scheme.lower(), host, u.path.rstrip("/"), u.query, ""))
+
+
+def drop_region_copies(cands: dict) -> int:
+    """A row whose places another row of the same posting (posting_link) already
+    shows under, with more besides: an aggregator's "Austin, TX" copy of Amazon's
+    Seattle and Austin row (review, 2026-12-17). Rows are keyed company|title|
+    where, so the copy, keyed on south, sat beside the row keyed on pnw, and
+    US-South listed the job twice. The copy goes; the row it repeats takes its
+    also_remote and, lacking a date, its date. A company row never goes for an
+    aggregator's. Returns how many went."""
+    def zones(p: dict) -> set:
+        return {p["where"], *p.get("regions", ())}
+
+    wide: dict[str, list[str]] = {}
+    for k, p in cands.items():
+        if p.get("regions"):
+            wide.setdefault(posting_link(p["url"]), []).append(k)
+    gone = 0
+    for k in list(cands):
+        p = cands[k]
+        for wk in wide.get(posting_link(p["url"]), ()):
+            w = cands.get(wk)
+            if wk == k or w is None or not zones(p) < zones(w):
+                continue
+            if p.get("origin") == "company" and w.get("origin") != "company":
+                continue
+            if p.get("also_remote"):
+                w["also_remote"] = True
+            w["posted"] = w.get("posted") or p.get("posted")
+            del cands[k]
+            gone += 1
+            break
+    return gone
+
+
 def wd_posting(url: str | None) -> tuple[str, str] | None:
     """(tenant, posting) for a link to a Workday posting, whatever its locale
     prefix or site: Foorilla links Micron's ".../en-US/External/job/Boise-ID---Main-Site/
@@ -3115,6 +3524,7 @@ def rules_pass(raw: list[tuple[str, dict]], board_ledger: dict) -> tuple[dict, i
         w = where(p["location"], p["remote"])
         if not w:
             continue
+        # Every local region, Oregon and WA/ID included, keeps 30 days; remote 14.
         max_age = REMOTE_MAX_AGE_DAYS if w == "remote" else MAX_AGE_DAYS
         a = age_days(p["posted"])
         if a is not None and a > max_age:
@@ -3143,6 +3553,13 @@ def rules_pass(raw: list[tuple[str, dict]], board_ledger: dict) -> tuple[dict, i
         p.update(where=w, track=track, level=level, source=sid,
                  clearance=bool(CLEARANCE.search(p["title"] + " " + p["desc"][:600])),
                  clearance_check=bool(FEDERAL.search(p["company"])))
+        # A local row listed in more than one zone shows under each; where stays the
+        # first of them, so the row's id (company|title|where) does not move.
+        if zs := regions(p["location"], p["remote"]):
+            p["regions"] = zs
+        # A remote job under Oregon or WA/ID is found by the Remote filter too.
+        if also_remote(p["location"], p["remote"]):
+            p["also_remote"] = True
         k = f"{norm(p['company'])}|{norm(p['title'])}|{w}"
         old = cands.get(k)
         # One row per role: the company's own board beats an aggregator's copy.
@@ -3165,14 +3582,24 @@ def carry_jev(cands: dict, jev_cache: dict) -> int:
     without this Jev was asked again the day a board took over, and a pm or se
     row it could not confirm that day (Jev down) left the page though its copy
     was confirmed. Stored under the row's own key, so the next days find it
-    there and the copy's key can age out. Returns how many were carried."""
+    there and the copy's key can age out. A source can name the row's own earlier
+    key too (jev_prev: an Amazon row's first-listed place, its location until
+    2026-12-17). Returns how many were carried."""
     n = 0
     for p in cands.values():
-        alt = p.get("jev_alt")
-        if alt and alt in jev_cache and (k := jev_key(p)) not in jev_cache:
-            jev_cache[k] = dict(jev_cache[alt])
-            n += 1
+        for alt in (p.get("jev_alt"), p.get("jev_prev")):
+            if alt and alt in jev_cache and (k := jev_key(p)) not in jev_cache:
+                jev_cache[k] = dict(jev_cache[alt])
+                n += 1
     return n
+
+
+def posting_key(j: dict) -> str:
+    """One posting whatever its where: company, title and URL. A row whose where
+    moves (a namesake read right, Amazon's full place list) gets a new id, since
+    the id hashes company|title|where; main() finds yesterday's row by this key so
+    the posting keeps its first_seen and does not count as new or dropped."""
+    return f"{norm(j.get('company') or '')}|{norm(j.get('title') or '')}|{j.get('url') or ''}"
 
 
 def listed_answered(stats: dict) -> tuple[int, int]:
@@ -3302,7 +3729,8 @@ def main() -> int:
     raw: list[tuple[str, dict]] = []
 
     for (sid, label, _, _), rows, err, secs, wd in fetch_sources(sources):
-        stats[sid] = source_stats(label, rows, err, secs, wd)
+        # SOURCE_NOTES: what a source adds about itself, such as Amazon's capped searches.
+        stats[sid] = source_stats(label, rows, err, secs, wd) | SOURCE_NOTES.pop(sid, {})
         raw += [(sid, r) for r in rows]
         print(source_line(sid, stats[sid]), file=sys.stderr)
 
@@ -3317,6 +3745,7 @@ def main() -> int:
     # drop costs neither.
     cands, older_by_board, workday_30_plus = rules_pass(raw, board_ledger)
     board_copies = drop_board_copies(cands)
+    region_copies = drop_region_copies(cands)
     tip_twins = drop_tip_twins(cands)
     folded = fold_remote_twins(cands)
     carry_jev(cands, jev_cache)   # a board row that replaced a copy takes its Jev answer
@@ -3328,7 +3757,7 @@ def main() -> int:
     if args.no_jev or not key:
         jev_stats["error"] = "skipped" if args.no_jev else "no TYPESAFE_API_KEY"
     else:
-        todo = [p for p in cands.values() if jev_key(p) not in jev_cache][:JEV_MAX_PER_RUN]
+        todo = by_zone([p for p in cands.values() if jev_key(p) not in jev_cache])[:JEV_MAX_PER_RUN]
         jev_stats["cached"] = len(cands) - len(todo)
         with ThreadPoolExecutor(16) as ex:
             for p, ans in zip(todo, ex.map(lambda p: ask_jev(p, key), todo)):
@@ -3358,7 +3787,8 @@ def main() -> int:
             with _JEV_LOCK:
                 _JEV_FAILS[0] = JEV_BREAK  # Jev is down today: read without it, cache nothing it owed
 
-        todo = [(k, p) for k, p in cands.items() if read_due(reads.get(read_key(k, p["url"])), p)][:READ_MAX_PER_RUN]
+        todo = by_zone([(k, p) for k, p in cands.items() if read_due(reads.get(read_key(k, p["url"])), p)],
+                       row=lambda kp: kp[1])[:READ_MAX_PER_RUN]
         read_stats["cached"] = len(cands) - len(todo)
         bodies: dict = {}
         # The pass gets READ_BUDGET. A worker still stuck after it (a host that never
@@ -3400,9 +3830,17 @@ def main() -> int:
     jobs: dict[str, dict] = {}
     keep_jev: set[str] = set()
     keep_read: set[str] = set()
+    prev_by_posting: dict[str, list[str]] = {}
+    for pjid, pj in prev_jobs.items():
+        if pj.get("url"):
+            prev_by_posting.setdefault(posting_key(pj), []).append(pjid)
+    moved: set[str] = set()   # yesterday's ids of postings that are under a new id today
     for k, p in cands.items():
         jid = hashlib.sha1(k.encode()).hexdigest()[:12]
-        old = prev_jobs.get(jid, {})
+        old = prev_jobs.get(jid)
+        was = [] if old is not None else prev_by_posting.get(posting_key(p), [])
+        if old is None:
+            old = min((prev_jobs[i] for i in was), key=lambda j: j.get("first_seen") or TODAY, default={})
         rk = read_key(k, p["url"])
         f = run_facts.get(rk) or reads.get(rk)  # today's read, when there was one, over an older cached one
         if rk in reads:
@@ -3427,12 +3865,15 @@ def main() -> int:
             "via": p["origin"], "clearance": p["clearance"], "checked": p["jev"],
             "sid": p["source"],   # the state's, for source_answered; not on the page
         }
+        moved.update(was)
         # Only when true, so a day-old page and this one read the same.
         if p.get("gate"):
             jobs[jid]["gate"] = p["gate"]  # a member's tip only on LinkedIn or Indeed
         for flag in ("clearance_check", "also_remote"):
             if p.get(flag):
                 jobs[jid][flag] = True
+        if p.get("regions"):
+            jobs[jid]["regions"] = p["regions"]   # only for a row in more than one local zone
         if f:
             apply_read(jobs[jid], f)
         if p["track"] == "pm" and not jobs[jid].get("sub"):
@@ -3442,7 +3883,7 @@ def main() -> int:
         stats[p["source"]]["kept"] += 1
     carried = 0
     for jid, j in prev_jobs.items():
-        if jid in jobs:
+        if jid in jobs or jid in moved:
             continue
         if source_answered(j, stats):
             continue  # the source answered and this job was not in it: removed
@@ -3463,7 +3904,7 @@ def main() -> int:
         "rules": {"max_age_days": MAX_AGE_DAYS, "remote_max_age_days": REMOTE_MAX_AGE_DAYS,
                   "grace_days": GRACE_DAYS},
         "counts": {"total": len(rows), "new_today": sum(1 for j in rows if j["first_seen"] == TODAY),
-                   "dropped_since_last_run": len(set(prev_jobs) - set(jobs)), "carried": carried,
+                   "dropped_since_last_run": len(set(prev_jobs) - set(jobs) - moved), "carried": carried,
                    "remote_twins_folded": folded, "tip_twins": tip_twins,
                    # aggregator copies too old by the employer's own board date (rules_pass)
                    "older_by_board": older_by_board,
@@ -3472,6 +3913,8 @@ def main() -> int:
                    # second rows of one board posting under another key: aggregator copies, or the
                    # board's remote row beside a local copy (drop_board_copies)
                    "board_copies": board_copies,
+                   # copies of one posting whose places its multi-region row already lists (drop_region_copies)
+                   "region_copies": region_copies,
                    "cyber": sum(1 for j in rows if j["track"] == "cyber"),
                    "entry": sum(1 for j in rows if j["level"] == "entry"),
                    "eng": sum(1 for j in rows if j["track"] == "eng"),
@@ -3480,6 +3923,10 @@ def main() -> int:
                    # "pnw" stays all three states so old counts and links mean what they did.
                    "pnw": sum(1 for j in rows if j["where"] in ("oregon", "pnw")),
                    "oregon": sum(1 for j in rows if j["where"] == "oregon"),
+                   # The new regions count what their chips show: where, or regions for a
+                   # row listed in more than one zone.
+                   **{z: sum(1 for j in rows if j["where"] == z or z in j.get("regions", ()))
+                      for z in ("northeast", "south", "southwest")},
                    "remote": sum(1 for j in rows if j["where"] == "remote" or j.get("also_remote")),
                    "read": sum(1 for j in rows if j.get("read")),
                    "pay": sum(1 for j in rows if j.get("salary"))},
