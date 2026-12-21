@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-15",
+ "reviewed": "2026-12-21",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -3892,33 +3892,6 @@
    "vt": null,
    "confidence": "high",
    "notes": "NASDAQ: SBUX. The postings are corporate tech roles at the Seattle Support Center."
-  },
-  {
-   "id": "shield-ai",
-   "names": [
-    "Shield AI"
-   ],
-   "kind": "private company",
-   "legal": [
-    "Shield AI, Inc.",
-    "Heron Systems, Inc."
-   ],
-   "avoid": [
-    "Shield Air Solutions, Inc.",
-    "Weathershield Air Conditioning, Inc."
-   ],
-   "avoid_notes": [],
-   "ueis": [
-    {
-     "uei": "DVEJNK717BB6",
-     "name": "SHIELD AI INC",
-     "level": "P"
-    }
-   ],
-   "exclude_ueis": [],
-   "vt": null,
-   "confidence": "high",
-   "notes": "Defense autonomy and drone company (Hivemind, V-BAT), headquartered in San Diego with offices in Dallas, DC and Seattle."
   },
   {
    "id": "vetsez",
@@ -10202,6 +10175,456 @@
    "vt": null,
    "confidence": "medium",
    "notes": "UK-headquartered software services group (NYSE: DAVA); its US operating company is Endava Inc. Cards link to jobs.smartrecruiters.com/Endava. No USAspending recipient found; Endavant, LLC is a different company. Levvel LLC (acquired 2021) and GalaxE (acquired 2024) are its own US units per its SEC filings."
+  },
+  {
+   "id": "akamai-technologies",
+   "names": [
+    "Akamai Technologies"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Akamai Technologies, Inc.",
+    "Linode, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "MN5ENSRLDVK5",
+     "name": "AKAMAI TECHNOLOGIES INC (145 Broadway, Cambridge MA; parent of its Reston VA registration D7YFQV9JFAT6)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Cambridge MA content delivery, cloud and security company. Its federal sales mostly run through resellers, so its own prime contract obligations are small. Linode, LLC (Philadelphia, bought March 2022) has a USAspending record with no UEI, so it cannot be listed by UEI. Noname Gate Ltd. (2024), Fermyon (2025) and LayerX (2026) acquisitions have no US federal records."
+  },
+  {
+   "id": "lincoln-financial",
+   "names": [
+    "Lincoln Financial"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Lincoln National Corporation",
+    "The Lincoln National Life Insurance Company",
+    "Lincoln Life & Annuity Company of New York",
+    "Lincoln Life Assurance Company of Boston"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "D81ZEDBA9H59",
+     "name": "LINCOLN NATIONAL CORPORATION",
+     "level": "P"
+    },
+    {
+     "uei": "MTXWM43Y21M5",
+     "name": "LINCOLN NATIONAL LIFE INS., CO (P O Box 71282, Chicago IL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Radnor PA insurer; Lincoln Financial Group is the marketing name for Lincoln National Corporation and its insurers, The Lincoln National Life Insurance Company (Fort Wayne IN) and Lincoln Life & Annuity Company of New York (Syracuse NY). Lincoln Life Assurance Company of Boston (formerly Liberty Life Assurance Company of Boston) merged into the Fort Wayne insurer on October 1, 2021. Neither UEI received contract money from FY2025 on. The Lincoln National Corporation record's old awards went to Lincoln Financial Media, the radio unit sold in 2015, and none fall in the years shown. The life insurer's record gives only a Chicago remittance box. Unrelated small firms named Lincoln Financial, Inc. and Lincoln Financial Group LLC are not listed."
+  },
+  {
+   "id": "motive",
+   "names": [
+    "Motive"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Motive Technologies, Inc.",
+    "KeepTruckin, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "San Francisco fleet management software company (board job-boards.greenhouse.io/gomotive), renamed from KeepTruckin, Inc. on April 12, 2022. USAspending has no record under either name. C-Motive Technologies, Inc. is a different company whose name does not match once normalized."
+  },
+  {
+   "id": "tektronix-ralliant",
+   "names": [
+    "Tektronix (Ralliant)"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Tektronix, Inc.",
+    "Keithley Instruments, LLC",
+    "EA Elektro-Automatik, Inc.",
+    "Ralliant Corporation"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "K9G2C434ARK8",
+     "name": "TEKTRONIX, INC. (13725 SW Karl Braun Dr, Beaverton OR)",
+     "level": "P"
+    },
+    {
+     "uei": "QARRM6NTUZD4",
+     "name": "KEITHLEY INSTRUMENTS, LLC (28775 Aurora Rd, Solon OH)",
+     "level": "C"
+    },
+    {
+     "uei": "DAQ3ZW3YAZA5",
+     "name": "EA ELEKTRO-AUTOMATIK, INC. (9845 Via Pasar, San Diego CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Beaverton OR test and measurement maker, a unit of Ralliant Corporation (Raleigh NC) since Fortive spun Ralliant off on June 28, 2025; the cards come from Ralliant's board, filtered to Oregon. Keithley Instruments (Solon OH) is part of Tektronix; USAspending still files it under stale Danaher, Fortive and Vontier parents, so it is listed by its own UEI. Tektronix bought EA Elektro-Automatik in January 2024; its US unit in San Diego is its own parent and is listed. Ralliant's other units (Pacific Scientific Energetic Materials, Setra, Iris Power and others) are not Tektronix and their UEIs are left out. Tektronix Service Solutions (Orlando FL, also filed as Selima Partners, LLC) is left out: no money in the years shown and its current owner is unconfirmed."
+  },
+  {
+   "id": "onebrief",
+   "names": [
+    "Onebrief"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Onebrief, Inc.",
+    "Battle Road Digital, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "CKJ1WPXZB4Y3",
+     "name": "ONEBRIEF, INC. (3161 Ala Ilima St, Honolulu HI)",
+     "level": "P"
+    },
+    {
+     "uei": "PPCESNLHLFF7",
+     "name": "BATTLE ROAD DIGITAL INC (Meridian ID)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Honolulu military planning software company. It bought Battle Road Digital (Meridian ID wargaming and simulation company) in January 2026 with its Series D, and that registration is its own parent, so both are listed."
+  },
+  {
+   "id": "life360",
+   "names": [
+    "Life360"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Life360, Inc.",
+    "Jio, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "EKS7AALYL2D3",
+     "name": "JIO, INC. (Jiobit, 30 N La Salle St, Chicago IL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "San Francisco family location app company, a Delaware corporation. Its own USAspending record (539 Bryant St) has no UEI and no awards. Jio, Inc. (Jiobit, Chicago, bought September 2021) is its own parent in USAspending and held Air Force contracts in 2019 and 2020, none in the years shown. Tile, Inc. (bought January 2022) is left out of legal: its name reduces to the common word tile, which a labor charge or court caption against an unrelated tile business could carry."
+  },
+  {
+   "id": "mirantis",
+   "names": [
+    "Mirantis"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Mirantis, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Campbell CA cloud infrastructure software company (k0rdent, Kubernetes and OpenStack), owned since August 3, 2026 by IREN Limited, an Australian Nasdaq-listed data center operator that has no US federal record. USAspending has no record of Mirantis."
+  },
+  {
+   "id": "cyera",
+   "names": [
+    "Cyera"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Cyera US, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Data security company: Cyera Ltd. of Tel Aviv, with its US arm Cyera US, Inc. in New York (named on its own subprocessor and contact pages). It reached FedRAMP High In Process in April 2026, but USAspending has no record of it, so federal sales, if any, run through resellers. Cyera Strategies, LLC is a different company. Confidence medium because the US entity name comes from the company's legal pages only."
+  },
+  {
+   "id": "interactive-process-technology",
+   "names": [
+    "Interactive Process Technology"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Interactive Process Technology, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "FECDBHGKD452",
+     "name": "INTERACTIVE PROCESS TECHNOLOGY, LLC (88 Stiles Rd, Salem NH)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Service-disabled veteran-owned defense IT and cybersecurity contractor (IPTA), Salem NH, with earlier Burlington and Billerica MA addresses; the cards (ipta.isolvedhire.com) are Army cyber roles at Fort Belvoir VA. Its Billerica record has no UEI."
+  },
+  {
+   "id": "sosi",
+   "names": [
+    "SOSi"
+   ],
+   "kind": "private company",
+   "legal": [
+    "SOS International LLC",
+    "SOS International Ltd.",
+    "Vykin LLC"
+   ],
+   "avoid": [
+    "SOS International, Inc."
+   ],
+   "avoid_notes": [
+    "SOS International, Inc. (Potomac MD nonprofit for Jewish youth exchanges, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "L3VCKMD7J585",
+     "name": "SOS INTERNATIONAL LLC (1881 Campus Commons Dr, Reston VA; parent of Defense Group LLC, New World Solutions LLC, Exovera LLC)",
+     "level": "P"
+    },
+    {
+     "uei": "G8CKFWF9KYH9",
+     "name": "SOS INTERNATIONAL LTD. (same Reston address)",
+     "level": "P"
+    },
+    {
+     "uei": "QHE4SW7QCEL5",
+     "name": "VYKIN LLC (same Reston address)",
+     "level": "P"
+    },
+    {
+     "uei": "UC4PNH5MVTF8",
+     "name": "STG LLC (2650 Park Tower Dr, Vienna VA)",
+     "level": "P"
+    },
+    {
+     "uei": "KHB8CL3TLLF4",
+     "name": "STG GROUP, INC. (11091 Sunset Hills Rd, Reston VA; parent of STG LLC)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Reston VA defense, intelligence and homeland security contractor. SOS International Ltd. is its earlier corporate form and Vykin (bought 2019) its DoD mission partner environment unit; both sit at its Reston address and are their own parents in USAspending. Defense Group Inc. (2017), New World Solutions (2016) and Exovera are filed under SOS International LLC. STG Group, Inc. (bought 2018) and its unit STG LLC of Vienna VA, a wholly owned SOSi subsidiary per SOSi's own release, are listed by their UEIs; STG LLC is its own parent for the years shown, and USAspending also gives it a stale Jacobs Solutions parent. Their names stay out of legal: STG LLC equals STG, Inc. of Anchorage AK, a different company, and STG Group equals several unrelated records. An unrelated Potomac MD nonprofit is also named SOS International, so the labor, court and PAC sources cannot tell the two apart under that name; contracts match by UEI."
+  },
+  {
+   "id": "seamless-migration",
+   "names": [
+    "Seamless Migration"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Seamless Migration LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "HJTECPJG6L17",
+     "name": "SEAMLESS MIGRATION LLC (1990 Main St Ste 750, Sarasota FL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Service-disabled veteran-owned cleared IT firm founded 2021, headquartered in Sarasota FL (its ServiceNow partner listing) and recruiting from Aurora CO for TS/SCI roles. Its GSA schedule 47QTCA24D00A0 is awarded to this UEI. Its work is mostly as a subcontractor, so prime obligations are near zero."
+  },
+  {
+   "id": "cvs-health",
+   "names": [
+    "CVS Health"
+   ],
+   "kind": "public company",
+   "legal": [
+    "CVS Health Corporation",
+    "CVS Pharmacy, Inc.",
+    "Aetna Life Insurance Company",
+    "Caremark Rx, L.L.C.",
+    "Caremark, L.L.C.",
+    "MinuteClinic, L.L.C."
+   ],
+   "avoid": [
+    "Aetna Corp"
+   ],
+   "avoid_notes": [
+    "Aetna Corp (175 Brookline St, Cambridge MA, USAspending record with no UEI, unrelated; it equals Aetna Inc. once the suffix drops, so Aetna Inc. is left out of legal)"
+   ],
+   "ueis": [
+    {
+     "uei": "ZK27LU473Y27",
+     "name": "CVS HEALTH CORPORATION (1 CVS Dr, Woonsocket RI; parent of CVS Healthspire Payor & Life Sciences, ProCare Pharmacy Direct, Caremark units)",
+     "level": "P"
+    },
+    {
+     "uei": "TXNJU9N2PHJ7",
+     "name": "CVS PHARMACY, INC (1 CVS Dr, Woonsocket RI)",
+     "level": "P"
+    },
+    {
+     "uei": "MMKYFJ5QGKM7",
+     "name": "PROCARE PHARMACY DIRECT, L.L.C. (dba CVS Specialty, 105 Mall Blvd, Monroeville PA)",
+     "level": "P"
+    },
+    {
+     "uei": "DAZFJEU4NLU3",
+     "name": "MINUTECLINIC, L.L.C. (1 CVS Dr, Woonsocket RI)",
+     "level": "P"
+    },
+    {
+     "uei": "ZB8EV6CUSNW1",
+     "name": "CAREMARK, L.L.C. (11162 Renner Blvd, Lenexa KS)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "HN5JBQ1NFDV8"
+   ],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Woonsocket RI pharmacy, pharmacy benefit manager and insurer. Several units are their own parents in USAspending (CVS Pharmacy, MinuteClinic, Caremark L.L.C. in Lenexa, ProCare Pharmacy Direct), so each is listed beside CVS Health Corporation. CVS Pharmacy and MinuteClinic hold only deobligations in FY2025 (a CDC COVID testing contract cut by $40.2M in May 2025, Executive Office of the President testing orders cut by $1.15M), so FY2025 nets negative. Most positive money is FDA biologics surveillance task orders to CVS Healthspire Payor & Life Sciences (formerly Healthagen), under the CVS Health parent. Superior Care Pharmacy, an Omnicare long-term-care pharmacy under the CVS parent, is excluded: Omnicare went bankrupt in September 2025 and was sold to GenieRx, closing December 2026. Aetna Inc., Signify Health, Omnicare and Oak Street Health hold no contracts in FY2025 to FY2027. Aetna Inc. is left out of legal because it equals an unrelated Aetna Corp record once the suffix drops."
+  },
+  {
+   "id": "danaher",
+   "names": [
+    "Danaher"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Danaher Corporation",
+    "Beckman Coulter, Inc.",
+    "Cepheid",
+    "Pall Corporation",
+    "Global Life Sciences Solutions USA LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "C81ZDK1LL4G7",
+     "name": "DANAHER CORP (parent of Cepheid, Leica Microsystems, AB SCIEX, Pall Aeropower, Cytiva, Molecular Devices, Radiometer, IDT, Phenomenex)",
+     "level": "P"
+    },
+    {
+     "uei": "MBFSJ8M4RQB6",
+     "name": "DANAHER CORPORATION (1250 24th St NW, Washington DC)",
+     "level": "P"
+    },
+    {
+     "uei": "PU6HHX2R11C7",
+     "name": "BECKMAN COULTER, INC (250 S Kraemer Blvd, Brea CA)",
+     "level": "P"
+    },
+    {
+     "uei": "XQY7U3MH1RH6",
+     "name": "BECKMAN COULTER INC (11800 SW 147th Ave, Miami FL)",
+     "level": "P"
+    },
+    {
+     "uei": "HRF9AWPZ5HP8",
+     "name": "BECKMAN COULTER, INC. (4510 Byrd Dr, Loveland CO; Beckman Coulter Life Sciences)",
+     "level": "P"
+    },
+    {
+     "uei": "DNC7SYWFNYH7",
+     "name": "GENEDATA (USA), INC. (Lexington MA)",
+     "level": "P"
+    },
+    {
+     "uei": "CCKFL5P2M9X3",
+     "name": "ABCAM INC (Waltham MA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "T2YFU8KKZVA7",
+    "WSPVZEN4KLP9",
+    "EVPXS4KTUE65",
+    "RZ1NGJXKHM23",
+    "CG83V2WP4Y85",
+    "GZWZLYNJJF22",
+    "JHAPUJLF9MM3",
+    "EZLRTNN3JWL7"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Washington DC life sciences and diagnostics holding company. Its federal contracts sit with its operating companies, most under parent UEI C81ZDK1LL4G7 (Danaher Corp): Cepheid, Leica Microsystems, SCIEX, Pall Aeropower, Beckman Coulter, Cytiva (Global Life Sciences Solutions USA LLC), Molecular Devices, Radiometer, Integrated DNA Technologies and Phenomenex. The older parent MBFSJ8M4RQB6 (Danaher Corporation, DC) now captures almost nothing of its own. Beckman Coulter's Brea, Miami and Loveland CO records, Genedata (USA) (bought 2024) and Abcam Inc are their own parents and are listed separately. Excluded: Veralto units spun off September 30, 2023 (Hach, Sea-Bird Electronics, OTT Hydromet, Esko-Graphics, Alltec, X-Ray Optical Systems) and Envista units spun off in 2019 (KaVo Dental Technologies, Kerr). Keithley Instruments, filed under the old parent, belongs to Tektronix and is listed there. Pall Corp, Aldevron, HemoCue and Leica Biosystems records are Danaher's own but received no contract money in FY2025 to FY2027, so they are not listed. Confidence medium because Danaher's unit list is long and a small self-parented unit may still be missing."
+  },
+  {
+   "id": "shield-ai",
+   "names": [
+    "Shield AI",
+    "Shield"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Shield AI, Inc.",
+    "Heron Systems, Inc.",
+    "Aechelon Technology, Inc."
+   ],
+   "avoid": [
+    "Shield Air Solutions, Inc.",
+    "Weathershield Air Conditioning, Inc."
+   ],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "DVEJNK717BB6",
+     "name": "SHIELD AI INC",
+     "level": "P"
+    },
+    {
+     "uei": "TSJ4LXARCH66",
+     "name": "AECHELON TECHNOLOGY INC (parent record)",
+     "level": "P"
+    },
+    {
+     "uei": "KTATKMFS5J31",
+     "name": "AECHELON TECHNOLOGY INC (611 Gateway Blvd, South San Francisco CA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Defense autonomy and drone company (Hivemind, V-BAT), headquartered in San Diego with offices in Dallas, DC and Seattle. Cards from its Ashby board (jobs.ashbyhq.com/shield) show the name Shield. It completed its purchase of Aechelon Technology (South San Francisco military simulation) in June 2026; both Aechelon records are listed. Its announced Echodyne purchase (November 2026) had not closed at review and is not included."
   }
  ],
  "unclear": [
@@ -10284,6 +10707,10 @@
   {
    "name": "Coalition",
    "why": "San Francisco cyber insurer Coalition, Inc., but its legal name reduces to the bare word 'Coalition', which many unrelated organizations share, so labor, court and PAC records could not be pinned to it."
+  },
+  {
+   "name": "Vailexa",
+   "why": "IT and data center staffing firm (Vailexa Technology, Plano TX per its job posts) with no USAspending record and no Texas franchise-tax registration under that name, so there is no legal entity to match."
   }
  ]
 }
