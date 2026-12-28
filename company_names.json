@@ -11515,6 +11515,275 @@
    "vt": null,
    "confidence": "high",
    "notes": "Federal IT and engineering contractor owned by OceanSound Partners. Smartronix, Trident Technologies, Datastrong and C2S Consulting Group took the SMX name in November 2021, and it bought Creoal Consulting (October 2023), Outside Analytics (November 2023) and cBEYONData (February 2025). Trident Technologies, LLC is also an unrelated Florida company's name, so it is left out of the legal names. PCG-SMX JV, LLC, a joint venture, is not included."
+  },
+  {
+   "id": "triumph-enterprises",
+   "names": [
+    "Triumph Enterprises, Inc."
+   ],
+   "kind": "private company",
+   "legal": [
+    "Triumph Enterprises, Incorporated"
+   ],
+   "avoid": [
+    "Triumph Enterprises, LLC"
+   ],
+   "avoid_notes": [
+    "Triumph Enterprises, LLC (USAspending lists LLC registrations under this name with no UEI; a different legal entity that reduces to the same name, so records cannot be told apart)"
+   ],
+   "ueis": [
+    {
+     "uei": "HHK2BC47LN24",
+     "name": "TRIUMPH ENTERPRISES INCORPORATED (2815 Old Lee Hwy, Fairfax VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Fairfax VA service-disabled veteran-owned IT and program-support contractor; the cards are a WHS (Washington Headquarters Services) support contract in Arlington VA. Other USAspending registrations named Triumph Enterprises LLC / Inc. carry no UEI and were not matched."
+  },
+  {
+   "id": "c5mi",
+   "names": [
+    "C5MI"
+   ],
+   "kind": "private company",
+   "legal": [
+    "C5MI Insight LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "M9XWK2TNKWW9",
+     "name": "C5MI INSIGHT LLC (120 5th St N, Jacksonville Beach FL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Jacksonville Beach FL federal IT contractor; its cards link to the Greenhouse board c5miinsightllc."
+  },
+  {
+   "id": "topsarge",
+   "names": [
+    "Topsarge"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Topsarge Business Solutions, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "J2C7HM92UDQ6",
+     "name": "TOPSARGE BUSINESS SOLUTIONS, LLC (Temple TX)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Service-disabled veteran-owned Army IT contractor in Temple TX; cards are Fort Sill (Lawton OK) mission command jobs."
+  },
+  {
+   "id": "vamonos-it",
+   "names": [
+    "Vamonos IT"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Vamonos IT LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "TXBAE4M9B534",
+     "name": "VAMONOS IT LLC (Alexandria VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Ashburn/Alexandria VA IT staffing and services firm, woman-owned small business registered in USAspending with no awards found. Unrelated to the many 'Vamonos' travel, tour and coaching businesses."
+  },
+  {
+   "id": "assurant",
+   "names": [
+    "Assurant"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Assurant, Inc.",
+    "American Bankers Insurance Company of Florida"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "DQ5XY3281MB8",
+     "name": "ASSURANT, INC",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Public insurance and specialty-risk company (New York, Atlanta). Its federal money sits with American Bankers Insurance Company of Florida, a child of the parent UEI, so the P record covers it. Cards are from Himalayas."
+  },
+  {
+   "id": "baker-tilly",
+   "names": [
+    "Baker Tilly"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Baker Tilly US, LLP",
+    "Baker Tilly Advisory Group, LP",
+    "Baker Tilly Virchow Krause, LLP",
+    "Baker Tilly Beers & Cutler, LLC",
+    "Moss Adams LLP"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "J54PPKN9GWG9",
+     "name": "BAKER TILLY BEERS & CUTLER LLC (McLean VA)",
+     "level": "P"
+    },
+    {
+     "uei": "MJMYQ4KVG9J5",
+     "name": "BAKER TILLY VIRCHOW KRAUSE, LLP (Madison WI)",
+     "level": "P"
+    },
+    {
+     "uei": "V8ALF56RH4L3",
+     "name": "MOSS ADAMS LLP (Seattle WA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "US accounting and advisory firm. Baker Tilly Virchow Krause, LLP was renamed Baker Tilly US, LLP; Moss Adams combined with it on 3 June 2025 (audit side Baker Tilly US, LLP; advisory side Baker Tilly Advisory Group, LP). Baker Tilly's foreign member firms (Kosovo, Armenia, Liberia and others in USAspending) are separate legal entities and are not included."
+  },
+  {
+   "id": "blue-rose-consulting-group",
+   "names": [
+    "Blue Rose Consulting Group"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Blue Rose Consulting Group, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "W44MU5WNCXU7",
+     "name": "BLUE ROSE CONSULTING GROUP INC (Manassas VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Manassas VA IT and identity-governance consulting firm. Blue Rose Consulting Corp is a different registration and is not matched."
+  },
+  {
+   "id": "trupanion",
+   "names": [
+    "Trupanion"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Trupanion, Inc.",
+    "American Pet Insurance Company"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "RE2NLAENTA46",
+     "name": "AMERICAN PET INSURANCE COMPANY (6100 4th Ave S, Seattle WA, Trupanion's HQ address)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Seattle pet medical insurer. Its federal contract money sits with its insurance subsidiary American Pet Insurance Company, recorded at Trupanion's headquarters address (about $21M in FY24-26 by USAspending). No USAspending recipient exists under the name Trupanion itself."
+  },
+  {
+   "id": "athelas",
+   "names": [
+    "Athelas"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Athelas, Inc."
+   ],
+   "avoid": [
+    "Athelas Institute, Inc."
+   ],
+   "avoid_notes": [
+    "Athelas Institute, Inc. (different organization with a federal record)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "low",
+   "notes": "Mountain View CA health-technology startup (cards from Work at a Startup). Athelas Institute Inc in USAspending is a different organization. Athelas was reported (profile sites, not a primary source) to have been acquired by Commure in October 2023; the legal entity may since have changed, which is why confidence is low. No USAspending record was found for it."
+  },
+  {
+   "id": "bank-of-america",
+   "names": [
+    "Bank of America"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Bank of America Corporation",
+    "Bank of America, N.A.",
+    "Merrill Lynch & Co., Inc.",
+    "Merrill Lynch, Pierce, Fenner & Smith Incorporated"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "NQF3VGCEKKP5",
+     "name": "BANK OF AMERICA CORPORATION (Charlotte NC)",
+     "level": "P"
+    },
+    {
+     "uei": "X8EKQ3N69KR6",
+     "name": "BANK OF AMERICA NATIONAL ASSOCIATION",
+     "level": "P"
+    },
+    {
+     "uei": "WYG4XTTLN8G5",
+     "name": "BANK OF AMERICA, N A (300 Convent St, San Antonio TX)",
+     "level": "P"
+    },
+    {
+     "uei": "Y447ZK6EB1K9",
+     "name": "BANK OF AMERICA NA (Chicago IL)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [
+    "KATZRK1DYCP1",
+    "K79YS876MJ18"
+   ],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Charlotte NC bank holding company. Federal contract money sits with Bank of America, N.A. units (San Antonio and others) under the corporation's parent UEI. Two non-Bank of America recipients sit under the parent UEI's children and are excluded: Riverfront Partners, LLC (KATZRK1DYCP1) and Ichor Systems Limited (K79YS876MJ18). Net obligations in the recent window are near zero or negative (de-obligations); the San Antonio N.A. unit (WH2NJX9GKDV5) received roughly $4M a year through FY2023 and nothing since."
   }
  ],
  "unclear": [
@@ -11605,6 +11874,26 @@
   {
    "name": "Dhaka Technologies Limited",
    "why": "Cards are DHS desktop-support jobs on a Zoho board, but USAspending has only UEI-less records at a Washington DC apartment address and no registration or contract could be found, so the entity cannot be identified."
+  },
+  {
+   "name": "Simple Software Solutions Group",
+   "why": "SAP and Linux consulting posts on a Zoho Recruit board, a staffing-style firm with no USAspending record or legal entity that could be confirmed."
+  },
+  {
+   "name": "Air National Guard Units",
+   "why": "A federal military organization posting on USAJOBS, not a company with legal entity, labor or contract records of its own."
+  },
+  {
+   "name": "5C",
+   "why": "Two-character name that could not be tied to one legal entity from its isolvedhire board and generic data-center job titles."
+  },
+  {
+   "name": "AeroVect",
+   "why": "South San Francisco autonomous-vehicle startup whose legal name (AeroVect Technologies Inc. in trade press) could not be confirmed from a filing."
+  },
+  {
+   "name": "BetterHelp",
+   "why": "Online-therapy subsidiary of Teladoc Health with no USAspending record of its own, and the bare name BetterHelp is also an unrelated USAspending registration (McDonough GA), so records could not be pinned to it."
   }
  ]
 }
