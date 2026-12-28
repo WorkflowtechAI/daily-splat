@@ -1,6 +1,6 @@
 {
  "version": 1,
- "reviewed": "2026-12-21",
+ "reviewed": "2026-12-28",
  "how": "Job-board names -> legal names and USAspending UEIs, researched by agents against live USAspending data and spot-checked. Numbers show only for employers listed here; a legal name matches a record only when equal after normalizing case, punctuation and the corporate suffix. exclude_ueis are joint ventures or units that are not the employer, subtracted from contract totals.",
  "employers": [
   {
@@ -11045,6 +11045,476 @@
    "vt": null,
    "confidence": "medium",
    "notes": "draft; Buffalo NY"
+  },
+  {
+   "id": "akhiok-kaguyak",
+   "names": [
+    "Akhiok-Kaguyak"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Akhiok-Kaguyak, Inc.",
+    "Sugpiat Defense, LLC",
+    "Sugpiat Group, LLC",
+    "Jadin Tech, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "LM6EN6AED963",
+     "name": "AKHIOK-KAGUYAK, INC. (1400 W Benson Blvd, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "F83ZMCMXRA83",
+     "name": "SUGPIAT DEFENSE, LLC (1400 W Benson Blvd, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "H1J6Q1X16W91",
+     "name": "JADIN TECH, LLC (1400 W Benson Blvd, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "MZ8QNNSC6NS1",
+     "name": "SUGPIAT GROUP, LLC (1400 W Benson Blvd, Anchorage AK)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Alaska Native village corporation in Anchorage; its site (aki-kodiak.com) lists Sugpiat Defense, Sugpiat Group and Jadin Tech as its government-services subsidiaries, and USAspending has a separate parent record for each at the corporation's address. The cards link to an ADP board and do not say which subsidiary hires."
+  },
+  {
+   "id": "nebius",
+   "names": [
+    "Nebius"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Nebius Inc.",
+    "AlphaAI Technologies, Inc.",
+    "MagicByte AI, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "US arm of Nebius Group N.V., the Amsterdam AI-cloud company (NASDAQ: NBIS). Its privacy policy names Nebius Inc. (Wilmington DE) as the US subsidiary. It bought Tavily (AlphaAI Technologies, Inc.) in February 2026 and Eigen AI (MagicByte AI, Inc.) in June 2026. None has a USAspending record. It hired Clarifai's team and licensed its technology in May 2026 but did not buy the company, so Clarifai's contracts are not included."
+  },
+  {
+   "id": "zermount",
+   "names": [
+    "Zermount"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Zermount, Inc.",
+    "Zermount Consulting, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "ML65Z3L75MQ1",
+     "name": "ZERMOUNT, INC. (2111 Wilson Blvd, Arlington VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Service-disabled veteran-owned IT and cybersecurity contractor in Arlington VA; the cards carry its street address. USAspending lists Zermount Consulting LLC as an earlier name of the same record. No subsidiary or joint venture found."
+  },
+  {
+   "id": "aledade",
+   "names": [
+    "Aledade"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Aledade PBC",
+    "Aledade, Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Bethesda MD company that runs accountable care organizations with primary care practices. Its terms and privacy pages now name Aledade PBC; it was Aledade, Inc. before. It bought Iris Healthcare in 2022 and later Medical Advantage of Michigan; their exact legal names were not confirmed. No USAspending contract record; Medicare shared-savings payments are not contracts."
+  },
+  {
+   "id": "transamerica",
+   "names": [
+    "Transamerica"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Transamerica Corporation",
+    "Transamerica Life Insurance Company",
+    "Transamerica Capital, LLC",
+    "Transamerica Financial Life Insurance Company",
+    "Transamerica Retirement Solutions, LLC",
+    "Aegon USA, LLC"
+   ],
+   "avoid": [
+    "Transamerica LLC"
+   ],
+   "avoid_notes": [
+    "Transamerica LLC (Burnsville MN small business, unrelated)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "US insurance and retirement business of Aegon Ltd. (NYSE: AEG), which plans to take the name Transamerica Inc. Transamerica Corporation shares its bare name with an unrelated Minnesota company, so records under that name alone are not matched, among them its PAC (FEC committee C00236414, connected organization 'Transamerica') and a closed 2024 labor charge (10-CA-350790). World Financial Group agents are independent and not included. No federal contracts in the years shown; an affiliate's GSA leases ended in 2011."
+  },
+  {
+   "id": "censys",
+   "names": [
+    "Censys"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Censys, Inc."
+   ],
+   "avoid": [
+    "Censys Technologies Corporation",
+    "uCensys Research LLC"
+   ],
+   "avoid_notes": [
+    "Censys Technologies Corporation (Daytona Beach FL drone maker, unrelated)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Internet-scanning security company in Ann Arbor MI; its terms name Censys, Inc. It announced a contract with the Office of the Director of National Intelligence in October 2024, but has no USAspending record as a prime contractor; intelligence contracts and sales through resellers may not show. Censys Technologies Corporation is a Florida drone maker."
+  },
+  {
+   "id": "socket",
+   "names": [
+    "Socket"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Socket, Inc."
+   ],
+   "avoid": [
+    "Socket Mobile, Inc.",
+    "Bluesocket, Inc."
+   ],
+   "avoid_notes": [
+    "Socket Mobile, Inc. (barcode-scanner maker, unrelated)"
+   ],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Software supply-chain security company (socket.dev); its privacy page names Socket, Inc. All cards link to jobs.ashbyhq.com/socket. It bought Coana of Denmark in 2025 and Secure Annex in 2026; Secure Annex's legal name was not confirmed. The legal name is one common word, so a record under it could belong to someone else. No USAspending record."
+  },
+  {
+   "id": "socure",
+   "names": [
+    "Socure"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Socure Inc.",
+    "Berbix Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Identity-verification company; its privacy page names Socure Inc. It bought Berbix in 2023, Effectiv in 2024 and Qlarifi in 2025 (the last two's exact legal names were not confirmed). It sells to government agencies, but has no USAspending contract record as a prime contractor."
+  },
+  {
+   "id": "nightwing",
+   "names": [
+    "Nightwing"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Nightwing Technologies, LLC",
+    "Nightwing Intelligence Solutions, LLC",
+    "Nightwing Group, LLC",
+    "Raytheon Blackbird Technologies, Inc.",
+    "Raytheon Cyber Solutions, Inc.",
+    "Roka Security, LLC"
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "NG4MZLB25W46",
+     "name": "NIGHTWING TECHNOLOGIES, LLC (Dulles VA)",
+     "level": "P"
+    },
+    {
+     "uei": "HTRDMAMY71C6",
+     "name": "NIGHTWING INTELLIGENCE SOLUTIONS, LLC (Indialantic FL)",
+     "level": "P"
+    },
+    {
+     "uei": "WJ11TE8ERKT1",
+     "name": "NIGHTWING INTELLIGENCE SOLUTIONS, LLC (Huntsville AL)",
+     "level": "P"
+    },
+    {
+     "uei": "KNKJLKUX8JU4",
+     "name": "NIGHTWING INTELLIGENCE SOLUTIONS, LLC (Dulles VA)",
+     "level": "P"
+    },
+    {
+     "uei": "XEV2NVQBNAS5",
+     "name": "ROKA SECURITY, LLC (Dulles VA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Cyber and intelligence contractor in Dulles VA, sold by RTX in March 2024 (to Blackstone, by press reports); the Workday postings name Nightwing Technologies, LLC. Its units were Raytheon Blackbird Technologies and Raytheon Cyber Solutions. It bought Roka Security in March 2025. RTX is a different employer. Classified contracts are not in USAspending."
+  },
+  {
+   "id": "caresource",
+   "names": [
+    "CareSource"
+   ],
+   "kind": "nonprofit or university",
+   "legal": [
+    "CareSource Management Services LLC",
+    "CareSource",
+    "CareSource Mission",
+    "CareSource Military & Veterans Co."
+   ],
+   "avoid": [
+    "CareSource LLC",
+    "CareSource Inc"
+   ],
+   "avoid_notes": [
+    "CareSource LLC (Durham NC, unrelated)",
+    "CareSource Inc (Plano TX, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "NUE4AX7DXG31",
+     "name": "CARESOURCE MILITARY & VETERANS CO. (230 N Main St, Dayton OH)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "medium",
+   "notes": "Dayton OH nonprofit health insurer; its Workday postings name CareSource Management Services LLC as the employer, and its PAC lists CareSource Mission. Unrelated companies in Texas and North Carolina are also named CareSource, so records under the bare name are not matched, among them two closed 2022 Dayton labor charges (09-CA-299208, 09-CA-300443). Its contracts are CareSource Military & Veterans Co.'s TRICARE Prime demonstration in Atlanta and Tampa, awarded in November 2024; Medicaid and Medicare plan payments are not contracts."
+  },
+  {
+   "id": "gci",
+   "names": [
+    "GCI"
+   ],
+   "kind": "public company",
+   "legal": [
+    "GCI Communication Corp.",
+    "GCI Communications Corporation",
+    "GCI Holdings, LLC",
+    "GCI Liberty, Inc.",
+    "United Utilities, Inc.",
+    "Yukon Telephone Company, Inc."
+   ],
+   "avoid": [
+    "GCI Inc",
+    "Unicom LLC"
+   ],
+   "avoid_notes": [
+    "GCI Inc (Navy contractor, unrelated)",
+    "Unicom LLC (Baton Rouge LA, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "GKBKXSM976Q9",
+     "name": "GCI COMMUNICATION CORPORATION (2550 Denali St, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "L5ANNJF4BKS5",
+     "name": "GCI COMMUNICATION CORP. (2550 Denali St, Anchorage AK)",
+     "level": "C"
+    },
+    {
+     "uei": "VC3VM8XZMWD4",
+     "name": "GCI LIBERTY INC",
+     "level": "P"
+    },
+    {
+     "uei": "UEGMLCNPQWK6",
+     "name": "UNITED UTILITIES, INC. (2550 Denali St, Anchorage AK)",
+     "level": "C"
+    },
+    {
+     "uei": "NDRNBF8PQPL3",
+     "name": "YUKON TELEPHONE COMPANY, INC. (2550 Denali St, Anchorage AK)",
+     "level": "P"
+    },
+    {
+     "uei": "PMNXK3C9EDL1",
+     "name": "UNICOM, INC. (2550 Denali St, Anchorage AK)",
+     "level": "C"
+    },
+    {
+     "uei": "SLD6CDRH2N44",
+     "name": "GCI CABLE, INC.",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Alaska telecom company, spun off from Liberty Broadband as GCI Liberty, Inc. in July 2025. That parent renamed itself Liberty Capital Corporation on 2026-05-21, a name too common to match on. GCI's purchase of Quintillion was reported closed in November 2026; Quintillion has no contracts in the years shown. Labor-board cases spell it GCI Communications Corporation. Its large federal totals are mostly FCC subsidies, not contracts. GCI, LLC and Unicom, Inc. share their bare names with unrelated companies, so they are left out of the legal names. Former parent Liberty Broadband is not included."
+  },
+  {
+   "id": "hercules",
+   "names": [
+    "Hercules"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Zeus AI Labs, Inc."
+   ],
+   "avoid": [
+    "Hercules LLC",
+    "Hercules Fence Company, Inc.",
+    "Hercules Employer LLC"
+   ],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "AI app builder at hercules.app, San Francisco, founded in 2025 by Brendan Falk and Grant Gurvis; its site gives the legal name Zeus AI Labs, Inc., and the Himalayas listing links to hercules.app. No USAspending record. Many unrelated companies are named Hercules."
+  },
+  {
+   "id": "nintendo-of-america",
+   "names": [
+    "Nintendo of America"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Nintendo of America Inc.",
+    "Nintendo Technology Development Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [
+    {
+     "uei": "LYMNFQN9SP17",
+     "name": "NINTENDO OF AMERICA INC (4820 150th Ave NE, Redmond WA)",
+     "level": "P"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "US subsidiary of Nintendo Co., Ltd. in Redmond WA. Cards marked NTD are for Nintendo Technology Development, a sister company on the same campus. Its one USAspending record is a single $3,802 purchase in 2008. Two 2022 labor charges filed jointly against a staffing firm and Nintendo of America (19-CA-294207, 19-CA-301021) carry a combined name and are not matched."
+  },
+  {
+   "id": "quicken-loans",
+   "names": [
+    "Quicken Loans"
+   ],
+   "kind": "public company",
+   "legal": [
+    "Rocket Mortgage, LLC",
+    "Rocket Limited Partnership",
+    "Rocket Companies, Inc.",
+    "Quicken Loans, LLC",
+    "Quicken Loans Inc."
+   ],
+   "avoid": [],
+   "avoid_notes": [],
+   "ueis": [],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Quicken Loans, LLC became Rocket Mortgage, LLC on 2021-07-31; the cards link to the Rocket careers board on Workday, whose postings name Rocket Limited Partnership as the employer. Part of Rocket Companies, Inc. (NYSE: RKT), Detroit. Redfin and Mr. Cooper, bought in 2025, are not included. Its USAspending records are federal loan guarantees, not contracts."
+  },
+  {
+   "id": "smx",
+   "names": [
+    "SMX"
+   ],
+   "kind": "private company",
+   "legal": [
+    "Smartronix, LLC",
+    "SMX Group, LLC",
+    "Datastrong, LLC",
+    "C2S Consulting Group, LLC",
+    "cBEYONData, LLC",
+    "Creoal Consulting, LLC",
+    "Outside Analytics, Inc."
+   ],
+   "avoid": [
+    "Trident Technologies LLC",
+    "SMX Inc"
+   ],
+   "avoid_notes": [
+    "Trident Technologies LLC (Bradenton FL, unrelated)",
+    "SMX Inc (Wilder ID, unrelated)"
+   ],
+   "ueis": [
+    {
+     "uei": "CMBKC2MHJFK5",
+     "name": "SMARTRONIX, LLC (Hollywood MD)",
+     "level": "P"
+    },
+    {
+     "uei": "CWYHY6SLG8F3",
+     "name": "SMARTRONIX LLC (parent record)",
+     "level": "P"
+    },
+    {
+     "uei": "CLBUNVMCNN98",
+     "name": "CBEYONDATA LLC (Arlington VA)",
+     "level": "P"
+    },
+    {
+     "uei": "MEJ9MNNCK4C1",
+     "name": "OUTSIDE ANALYTICS INC (Broomfield CO)",
+     "level": "P"
+    },
+    {
+     "uei": "Z4Y8L2REYWN3",
+     "name": "CREOAL CONSULTING LLC (Herndon VA)",
+     "level": "P"
+    },
+    {
+     "uei": "Q21TPXX7LCF7",
+     "name": "TRIDENT TECHNOLOGIES, LLC (Huntsville AL)",
+     "level": "P"
+    },
+    {
+     "uei": "FVS5XMMJZML7",
+     "name": "DATASTRONG, LLC (Herndon VA)",
+     "level": "P"
+    },
+    {
+     "uei": "H9SPMNLAYCA5",
+     "name": "C2SCONSULTINGGROUP LLC (Herndon VA)",
+     "level": "C"
+    }
+   ],
+   "exclude_ueis": [],
+   "vt": null,
+   "confidence": "high",
+   "notes": "Federal IT and engineering contractor owned by OceanSound Partners. Smartronix, Trident Technologies, Datastrong and C2S Consulting Group took the SMX name in November 2021, and it bought Creoal Consulting (October 2023), Outside Analytics (November 2023) and cBEYONData (February 2025). Trident Technologies, LLC is also an unrelated Florida company's name, so it is left out of the legal names. PCG-SMX JV, LLC, a joint venture, is not included."
   }
  ],
  "unclear": [
