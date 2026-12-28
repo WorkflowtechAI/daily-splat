@@ -4,7 +4,8 @@
 the job-hunt cabal: cybersecurity openings plus the infrastructure engineering
 next to them (cloud, network, systems, DevOps, sysadmin, IT support), and the
 project, program and product managers of technology work, entry to senior
-level, in Washington, Oregon and Idaho or remote within the US. It is rebuilt
+level, in Washington, Oregon and Idaho, the US South, Northeast and Southwest,
+or remote within the US. It is rebuilt
 every morning, and a posting its source stopped listing is gone that day.
 
 The server pulls `main` before each daily run (05:30 Pacific), so a merged PR is
@@ -20,7 +21,9 @@ meaning or shape updates API.md in the same PR.
   and does all filtering in the browser. Filters live in the URL hash, so a view
   like `#track=cyber&where=oregon,remote` can be pasted into the group chat, and
   the last view is remembered on each device (localStorage). Where takes more
-  than one place; an old `where=pnw` link still means Oregon plus WA/ID.
+  than one place (`oregon`, `waid`, `southwest`, `south`, `northeast`,
+  `remote`); an old `where=pnw` link still means Oregon plus WA/ID. A job
+  listed in several local regions (its `regions` list) shows under each.
   Only takes `new`, `week` (posted in the last 7 days), `pay` and `noclr`.
   "New" is new since this morning, or since the device's last visit when that
   was before yesterday ("New since Thu"); the visit date stays in the browser
@@ -45,10 +48,10 @@ meaning or shape updates API.md in the same PR.
 
 | kind | sources | how removal works |
 |---|---|---|
-| Company boards | Greenhouse, Lever, Ashby, Workday tenants, Eightfold (Autodesk, Lam Research, Tektronix, Fortive), Amazon and Providence (Oracle HCM), listed in `splat.py`. The Portland-area governments on NEOGOV (City of Portland, TriMet, Port of Portland, Beaverton, Metro) were dropped 2026-11-11: NEOGOV's terms (effective 2025-09-02) forbid republishing content from the career pages it hosts, public or not, and its robots.txt disallows all but search engines. The page links to their job pages instead, and the reader never fetches governmentjobs.com (`NO_FETCH`) | the board stops returning the job |
+| Company boards | Greenhouse, Lever, Ashby, Workday tenants, Eightfold (Autodesk, Lam Research, Tektronix, Fortive), Amazon and Providence (Oracle HCM), listed in `splat.py`. Amazon is searched in WA, OR and ID one state at a time and in each new region with all its states in one call (`AMAZON_STATES`); a search that reaches its 1,000-row cap is named in the source's `capped` stat. The Workday tenants are searched only at PNW and remote location facets, so the South, Northeast and Southwest get their rows from the boards read in full, Amazon, USAJOBS, Workable and the aggregators. The Portland-area governments on NEOGOV (City of Portland, TriMet, Port of Portland, Beaverton, Metro) were dropped 2026-11-11: NEOGOV's terms (effective 2025-09-02) forbid republishing content from the career pages it hosts, public or not, and its robots.txt disallows all but search engines. The page links to their job pages instead, and the reader never fetches governmentjobs.com (`NO_FETCH`) | the board stops returning the job |
 | Found boards | An employer's own Ashby, Greenhouse or Lever board that the aggregators' cards link to, read directly (added 2026-11-12, `auto_boards`; see "Found boards" below) | the board stops returning the job; the board stops being read a week after the census last read it |
-| Shared by members | The page's "Share a job" form (added 2026-11-11). `infra/intake.py` checks the tip with `splat.py`'s own rules before taking it, and says why when it refuses: an https link on a host name (IDNA-normalized, so a look-alike spelling is not a way around the rules), not a short link, not a middleman site (`MIDDLEMAN`) or one the Splat may not read (`NO_FETCH`), an employer that is not a staffing firm, a place in WA/OR/ID or remote US, a title in the tracks. It stores the tip in `/var/lib/daily-splat/tips.json` (`TIPS_FILE`; 40 new a day and 300 held at most) and emails David links signed with `TIP_SECRET` (one per action) to remove it and, for a link that needs it, to approve it; with no `TIP_SECRET` it takes no tips. The member's note goes only to that email. `src_tips` reads the file each morning; tips pass the same rules and Jev on the title, employer and place the member typed. A LinkedIn or Indeed link is never fetched (`NO_FETCH`; their terms forbid scraping, and one member pointing at one job is not copying their listings): the Splat looks for the employer's own posting (`find_source`: a Greenhouse board whose own name is the employer's, or a Lever or Ashby board named exactly for it, with the same title in the same place; 40 lookups a run) and links there, else the card says "LinkedIn only" (`gate`). Any other link shows only when it is a posting on a tracking system the reader reads through the vendor's API (`ats_link`) and was read, or when David approved it (`not_verified`, `reader.tip_unverified`): a page that merely carries JobPosting data could sit beside a fake sign-in form. A tip of a job already on the page is dropped (`drop_tip_twins`, `counts.tip_twins`) | 30 days after it was shared (14 for LinkedIn/Indeed), or when David removes it |
-| Federal government | USAJOBS Search API (added 2026-11-11, `src_usajobs`): jobs open to the public in the IT series (2210, 0854, 1550, 0391) in OR, WA and ID, plus remote (none on 2026-11-11). Free with a key; OPM's terms allow republishing ("Prior OPM approval is not required"). Each row links to the official usajobs.gov posting, and the text, pay, grade (as a level hint) and clearance come with the list | the posting closes or is pulled |
+| Shared by members | The page's "Share a job" form (added 2026-11-11). `infra/intake.py` checks the tip with `splat.py`'s own rules before taking it, and says why when it refuses: an https link on a host name (IDNA-normalized, so a look-alike spelling is not a way around the rules), not a short link, not a middleman site (`MIDDLEMAN`) or one the Splat may not read (`NO_FETCH`), an employer that is not a staffing firm, a place in Oregon, WA/ID, the South, the Northeast or the Southwest, or remote US, a title in the tracks. It stores the tip in `/var/lib/daily-splat/tips.json` (`TIPS_FILE`; 40 new a day and 300 held at most) and emails David links signed with `TIP_SECRET` (one per action) to remove it and, for a link that needs it, to approve it; with no `TIP_SECRET` it takes no tips. The member's note goes only to that email. `src_tips` reads the file each morning; tips pass the same rules and Jev on the title, employer and place the member typed. A LinkedIn or Indeed link is never fetched (`NO_FETCH`; their terms forbid scraping, and one member pointing at one job is not copying their listings): the Splat looks for the employer's own posting (`find_source`: a Greenhouse board whose own name is the employer's, or a Lever or Ashby board named exactly for it, with the same title in the same place; 40 lookups a run) and links there, else the card says "LinkedIn only" (`gate`). Any other link shows only when it is a posting on a tracking system the reader reads through the vendor's API (`ats_link`) and was read, or when David approved it (`not_verified`, `reader.tip_unverified`): a page that merely carries JobPosting data could sit beside a fake sign-in form. A tip of a job already on the page is dropped (`drop_tip_twins`, `counts.tip_twins`) | 30 days after it was shared (14 for LinkedIn/Indeed), or when David removes it |
+| Federal government | USAJOBS Search API (added 2026-11-11, `src_usajobs`): jobs open to the public in the IT series (2210, 0854, 1550, 0391) in OR, WA, ID and each state of the South, Northeast and Southwest (one search a state, DC as "District of Columbia"; added 2026-12-17), plus remote (none on 2026-11-11). Free with a key; OPM's terms allow republishing ("Prior OPM approval is not required"). Each row links to the official usajobs.gov posting, and the text, pay, grade (as a level hint) and clearance come with the list | the posting closes or is pulled |
 | Open aggregators | RemoteOK, Jobicy, Himalayas, Working Nomads, Workable search. Remotive was dropped 2026-11-04: its API returns the same ~11 jobs whatever is asked, and it asks that its jobs not be republished on third-party sites. The Muse was dropped 2026-11-10: since 2026-11-09 its public jobs API answers every script with a Cloudflare browser challenge (403/404) | the feed stops returning the job |
 | Foorilla (keyed) | PNW location queries over 30 days; remote-US over 14 days from its InfoSec & Privacy (102) and Cybersecurity (26) categories plus security and infra title queries | `expired` flag, or it ages out of the window |
 
@@ -172,8 +175,33 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
 ## The filters
 
 1. **Rules** (`where`, `rule_track`, `rule_level` in `splat.py`). Location in
-   WA/OR/ID (cities, state names, `, WA`-style codes; `Washington, DC` is not
-   Washington), or remote with a US mention. Title reads as security, or as
+   one of five local regions, or remote with a US mention. The regions:
+   `oregon`; `pnw` (Washington and Idaho); `northeast` (CT ME MA NH RI VT NJ
+   NY PA); `south` (DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX);
+   `southwest` (AZ NM NV). A place counts by state code (`, TX`, `US-TX`,
+   `TX 75001`, a leading `TX, United States`), state name, DC (`Washington,
+   DC`, `Washington Navy Yard`, `Greater Washington`, `Washington Dulles` and
+   the Washington metro area are South, never Washington State), or a short list of big cities when
+   the segment names no state. City names that are also Oregon, Washington
+   or Idaho towns (Dallas, Albany, Salem...) need their state. A PNW city or
+   state name in the city another state's code is tied to, or with another
+   state's name after it, is a namesake there (`Winston-Salem, NC`,
+   `Washington, PA`, `Hillsboro, Texas`); a city listed beside that one still
+   counts (`Seattle or Austin, TX` is both). Precedence: Oregon, then WA/ID,
+   then remote, then northeast, south, southwest. So a remote job that names
+   Texas stays remote, and a Seattle job also listed in Austin is `pnw` with
+   `regions` ["pnw", "south"]. A new region counts toward `regions` only from
+   a part of the location that does not say remote: "Seattle | Remote -
+   Texas" is `pnw` alone. A remote job, by its words or its source's remote
+   flag, never shows under a new region: one that names Oregon or WA/ID shows
+   there, marked `also_remote` so the Remote filter finds it. A copy of a
+   multi-region job (the same link) in only some of its places is dropped,
+   so each chip lists the job once (`drop_region_copies`, counted in
+   `counts.region_copies`). No state code counts in a segment that names a
+   country abroad (`Chennai, TN, India`), unless the country's name is the
+   coded town itself (`Mexico, NY`); codes that are also countries' (DE, AR,
+   MA, PA, MD, GA, AZ, SC) never count beside a city abroad (`Berlin, DE`),
+   and `LA` is Louisiana only after a city name (`SF, LA, NYC` is New York). Title reads as security, or as
    infrastructure next to it: an infra word (cloud, network, systems,
    platform, DevOps/SRE, identity, endpoint...) AND an engineering role word.
    General product software development is out: the first live run took every
@@ -186,7 +214,8 @@ Workday source's `requests` and `http_429` are in `jobs.json` under
    ZipRecruiter, Lensa... in `MIDDLEMAN`) is dropped, except a member's LinkedIn or Indeed tip, which shows labelled as such (see "Shared by members"). A remote row whose own
    posting says hybrid or onsite (the reader's `mode`, from the employer's
    text or ATS field) is dropped too (`not_remote`, counted in
-   `reader.not_remote`): that job is in an office outside the PNW. On
+   `reader.not_remote`): kept, it would list an office job under Remote US,
+   and the row is not moved to a city its listing names. On
    2026-11-11 97% of links already went to the employer, and 53 of 984
    remote rows said otherwise in their own posting, 46 of them Foorilla's
    remote flag.

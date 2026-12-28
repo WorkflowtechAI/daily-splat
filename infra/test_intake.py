@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,12 +80,20 @@ eq("clean_tip note length", len(t["note"]), 500)
 eq("clean_tip keys", sorted(t), ["company", "location", "note", "title", "url"])
 for k in ("title", "company", "location"):
     err(f"clean_tip without {k}", lambda k=k: intake.clean_tip({**good, k: " "}))
-err("clean_tip outside the PNW", lambda: intake.clean_tip({**good, "location": "Austin, TX"}))
+err("clean_tip outside the covered regions", lambda: intake.clean_tip({**good, "location": "Denver, CO"}))
 err("clean_tip a place nobody can read", lambda: intake.clean_tip({**good, "location": "PNW"}))
 err("clean_tip outside the tracks", lambda: intake.clean_tip({**good, "title": "Barista"}))
 err("clean_tip an internship", lambda: intake.clean_tip({**good, "title": "Security Engineering Intern"}))
 err("clean_tip a staffing firm", lambda: intake.clean_tip({**good, "company": "Robert Half"}))
 eq("clean_tip Portland", intake.clean_tip({**good, "location": "Portland, OR"})["location"], "Portland, OR")
+for place in ("Austin, TX", "New York, NY", "Phoenix, AZ"):
+    eq(f"clean_tip {place}", intake.clean_tip({**good, "location": place})["location"], place)
+try:
+    intake.clean_tip({**good, "location": "Denver, CO"})
+    eq("the refusal names the regions", "no error", "TipError")
+except intake.TipError as e:
+    eq("the refusal names the regions", all(w in str(e) for w in ("Oregon", "South", "Northeast", "Southwest", "Phoenix, AZ")),
+       True)
 
 # Only the link is required: the rest comes from the posting when the Splat can read it.
 gh = "https://boards.greenhouse.io/okta/jobs/7103874"
@@ -102,7 +111,30 @@ try:
 except intake.NeedDetails as e:
     eq("LinkedIn link alone asks for details", "LinkedIn" in str(e), True)
 err("no link at all", lambda: intake.clean_tip({"url": "a great job at Okta"}))
-err("details read but outside the area", lambda: intake.clean_tip({"url": gh}, look=lambda u: {**seen, "location": "Austin, TX"}))
+err("details read but outside the area", lambda: intake.clean_tip({"url": gh}, look=lambda u: {**seen, "location": "Denver, CO"}))
+
+# The place a tip hands where() is cut to TIP_FIELDS' 120 characters, typed or read
+# from the posting: "Seattle " and 112 hyphens held the intake 142 s in a regex
+# (review, 2026-12-17), so the longest place a tip can carry has to be fast.
+long_place = "Seattle " + "-" * 4992
+where_lens = []
+real_where = intake.splat.where
+intake.splat.where = lambda loc, flag=False: (where_lens.append(len(loc)), real_where(loc, flag))[1]
+old_get = intake.quick_get
+intake.quick_get = lambda url, as_json=True: (
+    {"title": "Security Engineer", "location": {"name": long_place}} if "/jobs/" in url else {"name": "Okta"})
+try:
+    t0 = time.perf_counter()
+    typed = intake.clean_tip({**good, "location": long_place})
+    took = time.perf_counter() - t0
+    read = intake.clean_tip({"url": gh})
+finally:
+    intake.splat.where = real_where
+    intake.quick_get = old_get
+eq("a long typed place is cut, not refused", len(typed["location"]), intake.TIP_FIELDS["location"])
+eq("a long place read from the posting is cut", len(read["location"]), intake.TIP_FIELDS["location"])
+eq("where() never sees more than the cap", max(where_lens), intake.TIP_FIELDS["location"])
+eq("the longest tip place is checked in under 0.2 s", took < 0.2, True)
 
 # describe: each reader, with the fetch stubbed.
 pages = {
